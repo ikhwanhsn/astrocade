@@ -118,7 +118,7 @@ function glossSprite(r) {
   return canvas;
 }
 
-export function drawBall(c, { x, y, r, n, armour = false, face = Math.PI / 2, hero = false, scale = 1, shadow = true }) {
+export function drawBall(c, { x, y, r, n, armour = false, face = Math.PI / 2, hero = false, boss = false, scale = 1, shadow = true }) {
   const R = Math.round(r);
   c.save();
   c.translate(x, y);
@@ -139,7 +139,7 @@ export function drawBall(c, { x, y, r, n, armour = false, face = Math.PI / 2, he
     c.font = `800 ${Math.round(R * (armour ? 0.5 : 0.62))}px ${FONT}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(n === 0 ? '?' : armour ? n + 8 : n, -Math.cos(face) * R * 0.22, -Math.sin(face) * R * 0.22 + 1);
+    c.fillText(n === 0 ? '?' : armour && !boss ? n + 8 : n, -Math.cos(face) * R * 0.22, -Math.sin(face) * R * 0.22 + 1);
   }
   const gloss = glossSprite(R);
   c.drawImage(gloss, -gloss.width / 2, -gloss.height / 2);
@@ -149,7 +149,7 @@ export function drawBall(c, { x, y, r, n, armour = false, face = Math.PI / 2, he
 export function ballIcon(n, armour, size, boss = false) {
   const canvas = makeCanvas(size, size);
   canvas.className = 'ball';
-  drawBall(canvas.getContext('2d'), { x: size / 2, y: size / 2 - 2, r: size * (boss ? 0.36 : 0.34), n, armour, face: Math.PI / 2 });
+  drawBall(canvas.getContext('2d'), { x: size / 2, y: size / 2 - 2, r: size * (boss ? 0.36 : 0.34), n, armour, boss, face: Math.PI / 2 });
   return canvas;
 }
 
