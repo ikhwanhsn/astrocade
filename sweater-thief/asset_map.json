@@ -1,0 +1,179 @@
+{
+  "bg": {
+    "animation": null,
+    "aspect_ratio": [
+      940,
+      1672
+    ],
+    "compression_suggestion": "original",
+    "description": "Vertical portrait 9:16 game background, dreamy night sky above snowy rolling hills, deep indigo to teal gradient, soft large moon near the upper left, few small stars, calm uncluttered empty middle, low snowy pine hills only along the bottom quarter. Soft storybook gouache style, no characters, no text.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "Vertical portrait 9:16 game background, dreamy night sky above snowy rolling hills, deep indigo to teal gradient, soft large moon near the upper left, few small stars, calm uncluttered empty middle, low snowy pine hills only along the bottom quarter. Soft storybook gouache style, no characters, no text.",
+    "subtype": "background",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAET3YZRC7P24N44P4DVAHQQ_0b810a9a-639f-4588-9ae7-926ce8bef52e_77aa45c1-a8be-40ed-8bd5-354a44c4dc8a.webp"
+  },
+  "music": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Cozy sneaky night-time lullaby groove, plucked pizzicato strings, soft marimba, light brushed drums, playful and mischievous, mid tempo",
+    "duration_secs": 38.846979166666664,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAET3ZBT1PQZCHHB3F56C0FR_7b69a4a0-f6ca-4cc0-8a9b-dab90778580a_912c5ec9-4562-460c-83ab-26c030e04fb8.ogg",
+    "prompt": "Cozy sneaky night-time lullaby groove, plucked pizzicato strings, soft marimba, light brushed drums, playful and mischievous, mid tempo",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAET3ZBT1PQZCHHB3F56C0FR_7b69a4a0-f6ca-4cc0-8a9b-dab90778580a_912c5ec9-4562-460c-83ab-26c030e04fb8.mp3"
+  },
+  "sheep": {
+    "animation": null,
+    "aspect_ratio": [
+      985,
+      837
+    ],
+    "compression_suggestion": "original",
+    "description": "A tiny floating cloud-sheep, side view, very fluffy cream wool ball body, small dark indigo face, sleepy eyes, tiny legs. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A tiny floating cloud-sheep, side view, very fluffy cream wool ball body, small dark indigo face, sleepy eyes, tiny legs. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "subtype": "character",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAET3WKM1QC5Z3N3N5ZHENFM_b31005f9-912e-4e8a-8df0-eb50368af9e6_96265da0-133a-4fb6-873f-ce3ebe9a56d1.webp"
+  },
+  "goldsheep": {
+    "animation": null,
+    "aspect_ratio": [
+      1031,
+      890
+    ],
+    "compression_suggestion": "original",
+    "description": "A tiny floating cloud-sheep, side view, very fluffy glowing golden wool ball body, small dark indigo face, happy eyes, tiny legs, little sparkle. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A tiny floating cloud-sheep, side view, very fluffy glowing golden wool ball body, small dark indigo face, happy eyes, tiny legs, little sparkle. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "subtype": "character",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAET3WZBK75Z5CDP9J7QEN4C_bf67c81d-e4b5-474a-ba9d-75a1010c8fd8_f807e0c6-6e9b-4ee5-b0f6-886a5255faad.webp"
+  },
+  "moth": {
+    "animation": null,
+    "aspect_ratio": [
+      1237,
+      991
+    ],
+    "compression_suggestion": "original",
+    "description": "A mischievous hungry moth seen from above, wings spread, crimson and magenta wings with eye spots, big round greedy eyes, small open mouth. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A mischievous hungry moth seen from above, wings spread, crimson and magenta wings with eye spots, big round greedy eyes, small open mouth. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "subtype": "character",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAET3XCP6XS8SFAVQFKQ95Z4_f5586288-ab4a-487c-bc47-d7d08f72a23c_1eb0a502-e260-4ed0-b76b-363b851642ce.webp"
+  },
+  "hedgehog": {
+    "animation": null,
+    "aspect_ratio": [
+      1063,
+      1139
+    ],
+    "compression_suggestion": "original",
+    "description": "A grumpy round hedgehog curled up like a spiky ball, sharp teal-green spines all around, face in the middle, dangling from nothing, front view. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A grumpy round hedgehog curled up like a spiky ball, sharp teal-green spines all around, face in the middle, dangling from nothing, front view. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "subtype": "character",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAET3Y7CZ40ZAY2VCVBRHR14_6c7f107b-d609-40a2-a097-baea0236dad4_1e095085-29a8-4da0-a22c-197b7860e26e.webp"
+  },
+  "mouse": {
+    "animation": null,
+    "aspect_ratio": [
+      836,
+      1461
+    ],
+    "compression_suggestion": "original",
+    "description": "A tiny cheeky orange mouse burglar with a little purple scarf holding a big silver knitting needle upright, front view, full body. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A tiny cheeky orange mouse burglar with a little purple scarf holding a big silver knitting needle upright, front view, full body. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, warm cozy colors, original character design, mobile game sprite, single subject centered, no text.",
+    "subtype": "character",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAET3YM1PZMQ32XCV0KEYATD_6c3234dd-f5bb-40ab-84de-35f866dc8cdf_fb627242-f280-4625-b3ff-8e463d7ee97f.webp"
+  },
+  "sfx_catch": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "soft woolly pop with a cute tiny sheep baa and sparkle",
+    "duration_secs": 1.45,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAET4FZ0R5J2F51G9B9HSRPF_8177fffa-9229-4f25-8232-5fb7cb9b6e1c_fde37266-4661-4daa-8510-bde44407ccf5.ogg",
+    "prompt": "soft woolly pop with a cute tiny sheep baa and sparkle",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAET4FZ0R5J2F51G9B9HSRPF_8177fffa-9229-4f25-8232-5fb7cb9b6e1c_fde37266-4661-4daa-8510-bde44407ccf5.mp3"
+  },
+  "sfx_snip": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "quick scissors snip and thread twang snapping",
+    "duration_secs": 2,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAET4GVWZWBBQHPTKG3XFD1B_4eb87e27-0a06-42e3-b4cc-296b3f38d081_01e20e27-a35e-43bf-a36e-0664f3bed885.ogg",
+    "prompt": "quick scissors snip and thread twang snapping",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAET4GVWZWBBQHPTKG3XFD1B_4eb87e27-0a06-42e3-b4cc-296b3f38d081_01e20e27-a35e-43bf-a36e-0664f3bed885.mp3"
+  },
+  "sfx_sneeze": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "giant cartoon creature wakes up shivering and does one enormous funny sneeze",
+    "duration_secs": 3.23,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAET4HQ4XCRZ7AVVK8XPQ44J_32910db2-5d67-4f25-a6fe-7e496739d7c6_dedd4cf2-8309-4969-a76a-ced265e2a7b9.ogg",
+    "prompt": "giant cartoon creature wakes up shivering and does one enormous funny sneeze",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAET4HQ4XCRZ7AVVK8XPQ44J_32910db2-5d67-4f25-a6fe-7e496739d7c6_dedd4cf2-8309-4969-a76a-ced265e2a7b9.mp3"
+  },
+  "sfx_newsweater": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "magical warm knitting flourish, harp glissando and cozy chime, achievement",
+    "duration_secs": 2.33,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAET4JHFXYS7126BB7HTWTTM_1bbdfc22-072f-4486-b21c-6c20d46bd5e9_f205c351-e1b7-424d-ab47-d23fc5137d24.ogg",
+    "prompt": "magical warm knitting flourish, harp glissando and cozy chime, achievement",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAET4JHFXYS7126BB7HTWTTM_1bbdfc22-072f-4486-b21c-6c20d46bd5e9_f205c351-e1b7-424d-ab47-d23fc5137d24.mp3"
+  },
+  "giant": {
+    "animation": null,
+    "aspect_ratio": [
+      1214,
+      1123
+    ],
+    "compression_suggestion": "original",
+    "description": "A huge round friendly snow monster fast asleep, original storybook creature: fluffy lavender-blue fur all over, two tiny twig horns with leaves, big round pink nose, closed sleepy eyes, content smile. Shaped like a wide egg, sitting facing the viewer, symmetrical front view, with one large smooth pale oval tummy patch in the middle and small paws far out at each side. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, cozy colors, mobile game sprite, single subject centered, no text.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A huge round friendly snow monster fast asleep, original storybook creature: fluffy lavender-blue fur all over, two tiny twig horns with leaves, big round pink nose, closed sleepy eyes, content smile. Shaped like a wide egg, sitting facing the viewer, symmetrical front view, with one large smooth pale oval tummy patch in the middle and small paws far out at each side. Soft storybook gouache style, rounded chunky shapes, thick dark indigo outline, cozy colors, mobile game sprite, single subject centered, no text.",
+    "subtype": "character",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAET5B64HF57DH9YGDATGR32_fdfae7d9-e289-4fae-acd2-bb290952f2d8_6944a02a-5b6f-4298-bc44-28717800040f.webp"
+  }
+}
