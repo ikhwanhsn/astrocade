@@ -7,7 +7,7 @@ export const BALL_COLOURS = { 0: '#22252b', 1: '#f2b71f', 2: '#2f6fd0', 3: '#dd3
 const CREAM = '#f7efdc';
 const RED = '#e0322f';
 const GOLD = '#ffcf4a';
-const HOT = '#ff7a3c';
+const HOT = '#7dffd6';
 const FONT = "'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif";
 
 export function makeCanvas(w, h) {
@@ -515,7 +515,7 @@ function drawPlayer(c, world, clock) {
 
 function drawShots(c, world) {
   for (const s of world.shots) {
-    const colour = s.mine ? [CREAM, GOLD, HOT, '#ff4f8b'][Math.min(3, s.bounced)] : s.bounces ? '#ff6ad5' : '#ff4a3d';
+    const colour = s.mine ? [CREAM, GOLD, HOT, '#c8ff5e'][Math.min(3, s.bounced)] : s.bounces ? '#ff6ad5' : '#ff4a3d';
     const r = s.mine ? (s.splash ? 11 : 5.5 + s.bounced * 2) : s.size;
     const [tx, ty] = s.trail[s.trail.length - 1];
     const d = Math.min(s.mine ? 70 : 30, Math.hypot(s.x - tx, s.y - ty));

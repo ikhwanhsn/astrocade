@@ -39,12 +39,12 @@ export class Effects {
         this.burst(x + Math.cos(event.a) * 26, y + Math.sin(event.a) * 26, 3, '#ffe9b0', 160, 4);
         break;
       case 'bounce':
-        this.burst(x, y, event.mine ? 5 : 2, event.mine ? '#ffcf4a' : '#ff8ad8', 190, 4);
+        this.burst(x, y, event.mine ? 5 : 2, event.mine ? (event.bounced > 1 ? '#7dffd6' : '#ffcf4a') : '#ff8ad8', 190, 4);
         if (event.mine) this.ring(x, y, 20 + event.bounced * 8, '#ffcf4a', 0.22);
         break;
       case 'hit':
         this.burst(x, y, 5 + event.bounced * 3, event.bounced ? '#ffcf4a' : '#ffffff', 240, 5);
-        this.word(x, y - 26, event.damage, event.bounced > 1 ? '#ff9a4a' : event.bounced ? '#ffd75e' : '#ffffff', 26 + event.bounced * 9);
+        this.word(x, y - 26, event.damage, event.bounced > 1 ? '#7dffd6' : event.bounced ? '#ffd75e' : '#ffffff', 26 + event.bounced * 9);
         break;
       case 'clank':
         this.burst(x, y, 6, '#d5dbe3', 260, 4);

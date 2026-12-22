@@ -2,7 +2,7 @@ import { GADGETS, MAX_LEVEL, UPGRADES, WEAPONS, levelPrice } from './arsenal.js'
 import { scoreFor, starsFor } from './missions.js';
 
 const fresh = () => ({
-  v: 1, coins: 0, stars: [], best: [], weapons: { rifle: 0 }, gadgets: [], weapon: 'rifle', gadget: null, hearts: 0, dash: 0, endless: 0, wave: 0, muted: false, seen: [],
+  v: 1, coins: 0, stars: [], best: [], weapons: { rifle: 0 }, gadgets: [], weapon: 'rifle', gadget: null, hearts: 0, dash: 0, endless: 0, wave: 0, muted: false,
 });
 
 // The player's save. It is plain data plus the few rules for earning and spending.
