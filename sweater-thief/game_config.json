@@ -1,0 +1,14 @@
+{
+  "yarn": { "start": 65, "threadLength": 5600, "drain": 1.5, "perSheep": 5 },
+  "sheep": { "count": 7, "speed": 34, "goldChance": 0.12 },
+  "danger": { "mothSpeed": 105, "maxMoths": 5, "maxHedgehogs": 3 },
+  "giant": { "x": 360, "y": 1046 },
+  "openingSheep": [
+    { "x": 250, "y": 430, "gold": false },
+    { "x": 390, "y": 380, "gold": false },
+    { "x": 350, "y": 540, "gold": false },
+    { "x": 560, "y": 610, "gold": false },
+    { "x": 140, "y": 660, "gold": false }
+  ],
+  "persistent_storage_config": { "leaderboard": { "sort_ascending": false } }
+}
