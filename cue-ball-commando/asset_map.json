@@ -1,0 +1,224 @@
+{
+  "title_bg": {
+    "animation": null,
+    "aspect_ratio": [
+      940,
+      1672
+    ],
+    "compression_suggestion": "original",
+    "description": "Vertical portrait mobile game key art, 9:16. A tough little white cue ball character with a red bandana tied around it (two flapping tails), determined cartoon eyes and a chunky brass toy blaster, seen from behind and slightly above in the lower third, standing on green billiard table felt. Facing it across the table, a menacing rack of numbered billiard-ball robots (yellow 1, blue 2, red 3, purple 4, orange 5, green 6, striped ones) with glowing angry eyes and small gun barrels, and a giant black 8-ball robot looming behind them under a hanging brass pool lamp. Warm smoky pool hall, dramatic lamp light cone, polished wood rails, stylised chunky 3D cartoon render, rich greens, amber and cream. Leave the top quarter fairly empty and dark for a logo. No text, no letters.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "Vertical portrait mobile game key art, 9:16. A tough little white cue ball character with a red bandana tied around it (two flapping tails), determined cartoon eyes and a chunky brass toy blaster, seen from behind and slightly above in the lower third, standing on green billiard table felt. Facing it across the table, a menacing rack of numbered billiard-ball robots (yellow 1, blue 2, red 3, purple 4, orange 5, green 6, striped ones) with glowing angry eyes and small gun barrels, and a giant black 8-ball robot looming behind them under a hanging brass pool lamp. Warm smoky pool hall, dramatic lamp light cone, polished wood rails, stylised chunky 3D cartoon render, rich greens, amber and cream. Leave the top quarter fairly empty and dark for a logo. No text, no letters.",
+    "subtype": "background",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAFENSBJGK4FN2P4DWRBYQPR_0e5dcb40-48e3-4512-b854-1ebf498e2492_47a084ba-6742-4330-bef6-c5dacd1d7b87.webp"
+  },
+  "logo": {
+    "animation": null,
+    "aspect_ratio": [
+      1635,
+      596
+    ],
+    "compression_suggestion": "original",
+    "description": "Game logo lettering that reads exactly \"CUE BALL COMMANDO\" stacked on three lines: CUE BALL small on top, COMMANDO huge below. Chunky cream-ivory 3D letters with thick dark brown outline and red accent shadow, vintage pool hall sign style, a small red bandana ribbon tied at the corner. Wide format, centered, no other text.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "Game logo lettering that reads exactly \"CUE BALL COMMANDO\" stacked on three lines: CUE BALL small on top, COMMANDO huge below. Chunky cream-ivory 3D letters with thick dark brown outline and red accent shadow, vintage pool hall sign style, a small red bandana ribbon tied at the corner. Wide format, centered, no other text.",
+    "subtype": "ui",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAFENT7HQN8DQV6TAGJWQ7R4_6310a631-5b73-4aaf-bde9-ce5f855ce863_3dd3e2f5-a0f1-4aa8-949e-42055248c3b0.webp"
+  },
+  "music_menu": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Smoky pool hall lounge groove, upright bass walking line, brushed drums, muted trumpet hints, finger snaps, cool and confident, 96 bpm, seamless loop",
+    "duration_secs": 25.007895833333333,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAFENSVS02RQPVZ2ME2V90JF_86281092-f4e3-447c-bd55-0e79202b2891_b79c9f6a-45fb-4430-a788-be926a0540ca.ogg",
+    "prompt": "Smoky pool hall lounge groove, upright bass walking line, brushed drums, muted trumpet hints, finger snaps, cool and confident, 96 bpm, seamless loop",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAFENSVS02RQPVZ2ME2V90JF_86281092-f4e3-447c-bd55-0e79202b2891_b79c9f6a-45fb-4430-a788-be926a0540ca.mp3"
+  },
+  "music_fight": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Fast surf-rock spy action theme, twangy tremolo guitar, driving drums, funky bass, brass stabs, tense and playful, 150 bpm, seamless loop, no slow intro",
+    "duration_secs": 57.63191666666667,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAFENSP8D3FG34EK87P7MCQV_125e34ee-d839-4d52-92b7-1e6bf3bfedde_d34f9c31-790f-4150-a7a6-674495e3793f.ogg",
+    "prompt": "Fast surf-rock spy action theme, twangy tremolo guitar, driving drums, funky bass, brass stabs, tense and playful, 150 bpm, seamless loop, no slow intro",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAFENSP8D3FG34EK87P7MCQV_125e34ee-d839-4d52-92b7-1e6bf3bfedde_d34f9c31-790f-4150-a7a6-674495e3793f.mp3"
+  },
+  "music_boss": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Heavy boss battle surf-rock with distorted baritone guitar riff, pounding toms, ominous brass hits and organ, 160 bpm, seamless loop, no slow intro",
+    "duration_secs": 47.995645833333334,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAFENSC37WF2FM2TWCMX3G49_16f000e8-8b89-4d13-91e3-6f7c070cf03d_52faf206-d989-42e2-be94-d693ec2ea791.ogg",
+    "prompt": "Heavy boss battle surf-rock with distorted baritone guitar riff, pounding toms, ominous brass hits and organ, 160 bpm, seamless loop, no slow intro",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAFENSC37WF2FM2TWCMX3G49_16f000e8-8b89-4d13-91e3-6f7c070cf03d_52faf206-d989-42e2-be94-d693ec2ea791.mp3"
+  },
+  "sfx_clack": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "single sharp billiard balls clack, one crisp hit, dry, no reverb",
+    "duration_secs": 0.43,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAFENSQ8B8EDPYSA855CBK1W_750eb2ab-5831-42cc-aa5f-d89dd0677213_eef02dd1-b5a7-4256-a64d-3e5631135ab1.ogg",
+    "prompt": "single sharp billiard balls clack, one crisp hit, dry, no reverb",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAFENSQ8B8EDPYSA855CBK1W_750eb2ab-5831-42cc-aa5f-d89dd0677213_eef02dd1-b5a7-4256-a64d-3e5631135ab1.mp3"
+  },
+  "sfx_boom": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "short punchy cartoon explosion with a chalky dust puff",
+    "duration_secs": 1.15,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAFENSYN8DJK3G0729MSGYTT_f71f5661-889d-4ee6-b3f2-29b011170b69_8bb8db65-f699-41cc-82c6-6099a38043dd.ogg",
+    "prompt": "short punchy cartoon explosion with a chalky dust puff",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAFENSYN8DJK3G0729MSGYTT_f71f5661-889d-4ee6-b3f2-29b011170b69_8bb8db65-f699-41cc-82c6-6099a38043dd.mp3"
+  },
+  "sfx_break": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "billiard ball shatters into pieces, short robot power-down blip, satisfying",
+    "duration_secs": 1.32,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAFENT35VJXCVPF7Y0BSHXCX_47875ca4-e2a3-4572-839f-c945b1d27ffb_722a13be-e3f4-4c9c-bafa-9e033b8d9279.ogg",
+    "prompt": "billiard ball shatters into pieces, short robot power-down blip, satisfying",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAFENT35VJXCVPF7Y0BSHXCX_47875ca4-e2a3-4572-839f-c945b1d27ffb_722a13be-e3f4-4c9c-bafa-9e033b8d9279.mp3"
+  },
+  "gun_scatter": {
+    "animation": null,
+    "aspect_ratio": [
+      1120,
+      489
+    ],
+    "compression_suggestion": "original",
+    "description": "A stubby wide double-barrel blunderbuss blaster made of wood and brass, holding a small triangle rack of tiny coloured billiard balls, single game item icon, chunky stylised 3D cartoon render, polished wood, brass and red leather, vintage pool hall theme, three-quarter side view pointing right, centered, plain, no text",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A stubby wide double-barrel blunderbuss blaster made of wood and brass, holding a small triangle rack of tiny coloured billiard balls, single game item icon, chunky stylised 3D cartoon render, polished wood, brass and red leather, vintage pool hall theme, three-quarter side view pointing right, centered, plain, no text",
+    "subtype": "object",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAFFCFMQNQH6WWV0XFMG28K3_aa9b58f1-f474-414d-8dd4-1187185f78a8_d3bac8f4-5fbe-4d5a-a70d-50b494c79937.webp"
+  },
+  "gun_popper": {
+    "animation": null,
+    "aspect_ratio": [
+      1114,
+      513
+    ],
+    "compression_suggestion": "original",
+    "description": "A round-drum launcher blaster that fires blue billiard chalk cubes, a blue chalk cube visible in the muzzle, single game item icon, chunky stylised 3D cartoon render, polished wood, brass and red leather, vintage pool hall theme, three-quarter side view pointing right, centered, plain, no text",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A round-drum launcher blaster that fires blue billiard chalk cubes, a blue chalk cube visible in the muzzle, single game item icon, chunky stylised 3D cartoon render, polished wood, brass and red leather, vintage pool hall theme, three-quarter side view pointing right, centered, plain, no text",
+    "subtype": "object",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAFFCFSAET57DNB6EJ9VAPJG_d94206e9-c411-43e3-9003-fdd6c8c60b50_0acd9138-4e78-402d-b184-a33e4dfd0890.webp"
+  },
+  "gad_rack": {
+    "animation": null,
+    "aspect_ratio": [
+      1169,
+      1048
+    ],
+    "compression_suggestion": "original",
+    "description": "A wooden billiard triangle rack glowing with a golden energy shield inside, single game item icon, chunky stylised 3D cartoon render, centered, no text",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A wooden billiard triangle rack glowing with a golden energy shield inside, single game item icon, chunky stylised 3D cartoon render, centered, no text",
+    "subtype": "object",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAFFCFRSCA7TQFHEQ9578K1C_e5f8347a-349c-44a0-97dd-66ce1e3a55a1_f7a3cc89-988e-40a8-b7ef-123ebbf9d447.webp"
+  },
+  "gad_focus": {
+    "animation": null,
+    "aspect_ratio": [
+      810,
+      1175
+    ],
+    "compression_suggestion": "original",
+    "description": "A brass pocket stopwatch with a cream dial and a blue chalk cube on top, single game item icon, chunky stylised 3D cartoon render, centered, no numbers, no text",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A brass pocket stopwatch with a cream dial and a blue chalk cube on top, single game item icon, chunky stylised 3D cartoon render, centered, no numbers, no text",
+    "subtype": "object",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAFFCGAERZTTYA8BY4H20Y16_b36207b4-c905-4df3-8a87-9957abad4753_28967605-d18e-4c26-a9fa-c78593e9cb49.webp"
+  },
+  "gun_rifle": {
+    "animation": null,
+    "aspect_ratio": [
+      1470,
+      800
+    ],
+    "compression_suggestion": "original",
+    "description": "A compact toy blaster rifle built from a wooden billiard cue with a brass barrel and a blue chalk tip, single game item icon, chunky stylised 3D cartoon render, polished wood, brass and red leather, vintage pool hall theme, three-quarter side view pointing right, centered, plain, no text",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A compact toy blaster rifle built from a wooden billiard cue with a brass barrel and a blue chalk tip, single game item icon, chunky stylised 3D cartoon render, polished wood, brass and red leather, vintage pool hall theme, three-quarter side view pointing right, centered, plain, no text",
+    "subtype": "object",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAFFCG79XPN5AGDQK93CWVZX_3357deb1-7fd4-4bde-b9b8-e457ac1768e1_3b80a4ca-cd16-4ad2-ada4-cff1f0e47916.webp"
+  },
+  "gad_decoy": {
+    "animation": null,
+    "aspect_ratio": [
+      1043,
+      1108
+    ],
+    "compression_suggestion": "original",
+    "description": "An inflatable white cue ball balloon dummy with a red bandana and a painted-on face, on a small brass stand, single game item icon, chunky stylised 3D cartoon render, centered, no text",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "An inflatable white cue ball balloon dummy with a red bandana and a painted-on face, on a small brass stand, single game item icon, chunky stylised 3D cartoon render, centered, no text",
+    "subtype": "object",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAFFCGAS39G5R1S7RC61M3EA_01389601-c605-489d-ad07-4c317f0ef406_bbeb91db-ce1f-4f80-ad34-695b5a623c62.webp"
+  },
+  "gun_longcue": {
+    "animation": null,
+    "aspect_ratio": [
+      1222,
+      407
+    ],
+    "compression_suggestion": "original",
+    "description": "A very long slim sniper blaster made from a full-length billiard cue with a brass scope, single game item icon, chunky stylised 3D cartoon render, polished wood, brass and red leather, vintage pool hall theme, three-quarter side view pointing right, centered, plain, no text",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "A very long slim sniper blaster made from a full-length billiard cue with a brass scope, single game item icon, chunky stylised 3D cartoon render, polished wood, brass and red leather, vintage pool hall theme, three-quarter side view pointing right, centered, plain, no text",
+    "subtype": "object",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAFFCG86QWGDZDQ8F7A8VHBV_f6cfb3c9-f01e-45c8-bf02-d0055c375e95_86381256-7db1-4b1f-99c7-69c2a696fd8e.webp"
+  }
+}
