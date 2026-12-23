@@ -334,6 +334,7 @@ export class Stage {
     mesh.position.set(s.x, s.y - box.bottom * s.scale + lift, s.z);
     mesh.rotation.set(0, 0, angle);
     mesh.scale.setScalar(s.scale);
+    piece.onPlank = 1;
   }
 
   // Between plank and tower while being lifted: t = 0 on the plank, t = 1 in the tower's plane.
@@ -346,6 +347,7 @@ export class Stage {
     mesh.position.set(s.x + (x - s.x) * t, s.y + (y - s.y) * t, s.z * (1 - t));
     mesh.scale.setScalar(s.scale + (1 - s.scale) * t);
     mesh.rotation.set(0, 0, angle);
+    piece.onPlank = 1 - t;
   }
 
   // Finger position (720 x 1280) to a point in the tower's plane.
@@ -413,6 +415,7 @@ export class Stage {
         }
       }
       piece.mesh.layers.set(0);
+      piece.onPlank = 0;
       piece.look.uDry.value = 0;
       piece.mesh.position.set(p.x, p.y, piece.z);
       piece.mesh.rotation.set(piece.roll, piece.tilt, s.body.getAngle());
@@ -497,7 +500,11 @@ export class Stage {
     c.position.set(Math.sin(drift) * far + Math.sin(this.time * 61) * this.shake * 0.03, this.lookY - Math.tan(PITCH) * far * 0.62 + Math.sin(this.time * 53) * this.shake * 0.03, Math.cos(drift) * far);
     c.rotation.set(PITCH, drift, 0, 'YXZ');
     c.updateMatrixWorld();
+    // Stones were laid on the plank before the camera moved, so they move with it.
+    const was = this.plank.position.clone();
     this.plank.position.set(c.position.x, this.slot(1).y - 0.075, this.slot(1).z);
+    const moved = was.subVectors(this.plank.position, was);
+    for (const p of this.pieces.values()) if (p.onPlank) p.mesh.position.addScaledVector(moved, p.onPlank);
     const u = this.sky.material.uniforms;
     u.basis.value.copy(c.matrixWorld);
     const h = Math.tan((FOV * Math.PI) / 360);
