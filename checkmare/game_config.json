@@ -1,0 +1,21 @@
+{
+  "tuning": { "undos": 3, "hints": 3, "music": 0.4, "pace": 1, "light": 1, "quality": "auto" },
+  "levels": [
+    { "realm": "obsidian", "brain": { "depth": 1, "noise": 200, "slip": 0.6, "ms": 300 } },
+    { "realm": "obsidian", "brain": { "depth": 1, "noise": 130, "slip": 0.45, "ms": 300 } },
+    { "realm": "obsidian", "brain": { "depth": 1, "noise": 80, "slip": 0.25, "ms": 300 } },
+    { "realm": "iron", "brain": { "depth": 2, "noise": 80, "slip": 0.2, "ms": 300 } },
+    { "realm": "iron", "brain": { "depth": 2, "noise": 60, "slip": 0.12, "ms": 400 } },
+    { "realm": "iron", "brain": { "depth": 2, "noise": 40, "slip": 0.07, "ms": 400 } },
+    { "realm": "bone", "brain": { "depth": 3, "noise": 45, "slip": 0.06, "ms": 500 } },
+    { "realm": "bone", "brain": { "depth": 3, "noise": 30, "slip": 0.03, "ms": 500 } },
+    { "realm": "bone", "brain": { "depth": 4, "noise": 30, "slip": 0.03, "ms": 600 } },
+    { "realm": "deep", "brain": { "depth": 4, "noise": 20, "slip": 0.01, "ms": 600 } },
+    { "realm": "deep", "brain": { "depth": 5, "noise": 18, "slip": 0, "ms": 800 } },
+    { "realm": "deep", "brain": { "depth": 6, "noise": 14, "slip": 0, "ms": 900 } },
+    { "realm": "mare", "brain": { "depth": 7, "noise": 10, "slip": 0, "ms": 1000 } },
+    { "realm": "mare", "brain": { "depth": 8, "noise": 8, "slip": 0, "ms": 1200 } },
+    { "realm": "mare", "brain": { "depth": 10, "noise": 3, "slip": 0, "ms": 1500 } }
+  ],
+  "persistent_storage_config": { "leaderboard": { "sort_ascending": false } }
+}
