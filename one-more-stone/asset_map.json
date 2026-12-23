@@ -1,0 +1,196 @@
+{
+  "env_cove": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983912429_01MAG32GFD9VFNRMS2FV044ENB.jpg",
+    "type": "image",
+    "description": "env_cove texture, see README.md for source and licence"
+  },
+  "env_dawn": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983914038_01MAG32J1PB6RGB3QDRB1H3A78.jpg",
+    "type": "image",
+    "description": "env_dawn texture, see README.md for source and licence"
+  },
+  "env_grotto": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983915639_01MAG32KKQDQRTZKQB1GNBTWWT.jpg",
+    "type": "image",
+    "description": "env_grotto texture, see README.md for source and licence"
+  },
+  "env_lake": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983917053_01MAG32MZXYGGQ19GBXDT4VJ42.jpg",
+    "type": "image",
+    "description": "env_lake texture, see README.md for source and licence"
+  },
+  "env_tide": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983919248_01MAG32Q4GXV8W8Y9GD0D41CG7.jpg",
+    "type": "image",
+    "description": "env_tide texture, see README.md for source and licence"
+  },
+  "tex_grain": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983921316_01MAG32S5484J09DM7ASY4M8Z3.jpg",
+    "type": "image",
+    "description": "tex_grain texture, see README.md for source and licence"
+  },
+  "plate_cove": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983922822_01MAG32TM6DS9HC8WGE619VNYT.jpg",
+    "type": "image",
+    "description": "plate_cove texture, see README.md for source and licence"
+  },
+  "plate_dawn": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983924317_01MAG32W2XJ6CSCENMD80AXJEN.jpg",
+    "type": "image",
+    "description": "plate_dawn texture, see README.md for source and licence"
+  },
+  "plate_grotto": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983926139_01MAG32XVVCFJGKD7E4QAD3Y16.jpg",
+    "type": "image",
+    "description": "plate_grotto texture, see README.md for source and licence"
+  },
+  "plate_lake": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983927711_01MAG32ZCZF6AA00C6YRGWVYSP.jpg",
+    "type": "image",
+    "description": "plate_lake texture, see README.md for source and licence"
+  },
+  "plate_tide": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983929141_01MAG330SNCHVVSSJ689HTQZ0F.jpg",
+    "type": "image",
+    "description": "plate_tide texture, see README.md for source and licence"
+  },
+  "plinth_arm": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983931262_01MAG332VYG481PZB60YR78Y10.jpg",
+    "type": "image",
+    "description": "plinth_arm texture, see README.md for source and licence"
+  },
+  "plinth_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983932905_01MAG334F91DCYEK8R9BN7XRV5.jpg",
+    "type": "image",
+    "description": "plinth_diff texture, see README.md for source and licence"
+  },
+  "plinth_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983934563_01MAG33633VV0BPX2Q29QK0P89.jpg",
+    "type": "image",
+    "description": "plinth_nor texture, see README.md for source and licence"
+  },
+  "shelf_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983936181_01MAG337NN7HGKQT0TNXZ0NFQ9.jpg",
+    "type": "image",
+    "description": "shelf_diff texture, see README.md for source and licence"
+  },
+  "shelf_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983937622_01MAG3392PTHTG6W0EP9X4PRPF.jpg",
+    "type": "image",
+    "description": "shelf_nor texture, see README.md for source and licence"
+  },
+  "wood_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983939937_01MAG33BB1B3EW7K5A72TNR041.jpg",
+    "type": "image",
+    "description": "wood_diff texture, see README.md for source and licence"
+  },
+  "wood_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1797983941607_01MAG33CZ7D8JJJG1B6W3JJY4M.jpg",
+    "type": "image",
+    "description": "wood_nor texture, see README.md for source and licence"
+  },
+  "sfx_place1": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "single river stone gently set down on another stone, close dry clack, natural recording, no reverb, one hit at the very start",
+    "duration_secs": 0.95,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J6X0PB30SM51MX3FJY3C_b23ebd05-d31a-497a-bc54-1cf6dd2961c6_6197c2ae-c7ba-4ba4-8856-0526a2ae39f9.ogg",
+    "prompt": "single river stone gently set down on another stone, close dry clack, natural recording, no reverb, one hit at the very start",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J6X0PB30SM51MX3FJY3C_b23ebd05-d31a-497a-bc54-1cf6dd2961c6_6197c2ae-c7ba-4ba4-8856-0526a2ae39f9.mp3"
+  },
+  "sfx_place2": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "heavy smooth granite cobble placed on top of a boulder, one deep solid stone knock at the very start, close mic, dry",
+    "duration_secs": 1.71,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J770HGXRF9M4NAVX4FZA_737cbd47-aefb-48b4-a291-58b7305c068f_ff7097fa-a209-4e20-aff3-3f2b9dc87c10.ogg",
+    "prompt": "heavy smooth granite cobble placed on top of a boulder, one deep solid stone knock at the very start, close mic, dry",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J770HGXRF9M4NAVX4FZA_737cbd47-aefb-48b4-a291-58b7305c068f_ff7097fa-a209-4e20-aff3-3f2b9dc87c10.mp3"
+  },
+  "sfx_scrape": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "stone lightly scraping and grinding against another stone, short, close mic, dry",
+    "duration_secs": 2,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J7FM4E9TFVDFFKW180X9_644a8d40-0091-499b-87b2-3b7977e05822_1a66461b-47bc-419a-b9ea-97fd59ee534b.ogg",
+    "prompt": "stone lightly scraping and grinding against another stone, short, close mic, dry",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J7FM4E9TFVDFFKW180X9_644a8d40-0091-499b-87b2-3b7977e05822_1a66461b-47bc-419a-b9ea-97fd59ee534b.mp3"
+  },
+  "sfx_splash": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "fist sized rock dropping into calm lake water, deep plunk splash, one hit at the very start, close mic",
+    "duration_secs": 1.3,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J6Z6BNDTR2MZHD3C2HE9_a400b12b-e5ac-4546-9d26-030106acb467_457e22e6-9db3-44af-aee5-1e08263568e6.ogg",
+    "prompt": "fist sized rock dropping into calm lake water, deep plunk splash, one hit at the very start, close mic",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J6Z6BNDTR2MZHD3C2HE9_a400b12b-e5ac-4546-9d26-030106acb467_457e22e6-9db3-44af-aee5-1e08263568e6.mp3"
+  },
+  "sfx_collapse": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "a small tower of stacked stones collapsing, rocks tumbling and clacking then several splashes into water",
+    "duration_secs": 2.78,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J77G92W7ET9W0R0ZP4BH_f6ab77bb-cd00-42fc-97f9-77e78d2cf6e4_2c5cb9c5-2261-4b37-ac2f-00f0459dc8dc.ogg",
+    "prompt": "a small tower of stacked stones collapsing, rocks tumbling and clacking then several splashes into water",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J77G92W7ET9W0R0ZP4BH_f6ab77bb-cd00-42fc-97f9-77e78d2cf6e4_2c5cb9c5-2261-4b37-ac2f-00f0459dc8dc.mp3"
+  },
+  "amb_lake": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "calm lake shore ambience at dawn, very gentle water lapping, distant birds, light breeze, peaceful",
+    "duration_secs": 20,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J744P1TR1DHMGGMN90KZ_8627433c-cfa4-4786-9da7-a9a269d667fe_3235aeaf-371a-4628-9910-24789c0c5349.ogg",
+    "prompt": "calm lake shore ambience at dawn, very gentle water lapping, distant birds, light breeze, peaceful",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J744P1TR1DHMGGMN90KZ_8627433c-cfa4-4786-9da7-a9a269d667fe_3235aeaf-371a-4628-9910-24789c0c5349.mp3"
+  },
+  "music": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "sparse calm ambient piece, soft felt piano notes, warm bowed strings, handpan touches, slow, spacious, focused and hopeful, seamless loop, no drums",
+    "duration_secs": 68.01125,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAG1J72KHE7YJ5XV2HAXRGCQ_9b1eef8b-58e3-44ca-afb8-26e28f79195b_c5dfb47b-317f-471e-bcef-f45fb24d2900.ogg",
+    "prompt": "sparse calm ambient piece, soft felt piano notes, warm bowed strings, handpan touches, slow, spacious, focused and hopeful, seamless loop, no drums",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAG1J72KHE7YJ5XV2HAXRGCQ_9b1eef8b-58e3-44ca-afb8-26e28f79195b_c5dfb47b-317f-471e-bcef-f45fb24d2900.mp3"
+  },
+  "sfx_chime": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "soft warm singing bowl strike with a gentle shimmer, rewarding, one hit at the very start",
+    "duration_secs": 2.51,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J6DTER93YQJ08CQ0G7Z4_6c414694-ca7a-45b9-9894-73d011bec8f1_0abce315-4295-44e7-865a-a487672ccd0c.ogg",
+    "prompt": "soft warm singing bowl strike with a gentle shimmer, rewarding, one hit at the very start",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J6DTER93YQJ08CQ0G7Z4_6c414694-ca7a-45b9-9894-73d011bec8f1_0abce315-4295-44e7-865a-a487672ccd0c.mp3"
+  }
+}

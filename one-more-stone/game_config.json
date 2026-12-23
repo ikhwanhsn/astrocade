@@ -1,0 +1,13 @@
+{
+  "tuning": { "gravity": 16, "grip": 0.85, "slips": 2, "stoneSize": 1, "rareChance": 0.12, "music": 0.4, "quality": "auto" },
+  "dailyTries": 3,
+  "opening": [{ "form": "slab", "type": "granite" }, { "form": "loaf", "type": "greywacke" }, { "form": "slab", "type": "sandstone" }],
+  "places": {
+    "dawn": { "unlock": 0, "sun": [0.88, 0.2, 0.43], "light": 1 },
+    "grotto": { "unlock": 4, "sun": [0.5, 0.8, 0.45], "light": 1 },
+    "cove": { "unlock": 12, "sun": [0.62, 0.53, 0.35], "light": 1 },
+    "lake": { "unlock": 25, "sun": [0.75, 0.42, 0.5], "light": 1 },
+    "tide": { "unlock": 45, "sun": [-0.55, 0.34, -0.35], "light": 1 }
+  },
+  "persistent_storage_config": { "leaderboard": { "sort_ascending": false } }
+}
