@@ -14,9 +14,9 @@ export class Post {
     this.bright = pass({ map: { value: null }, px: { value: new Vector2() } }, `varying vec2 vUv; uniform sampler2D map; uniform vec2 px;
       void main(){ vec3 c=vec3(0.); for(int y=-1;y<=1;y+=2)for(int x=-1;x<=1;x+=2)c+=min(texture2D(map,vUv+px*vec2(x,y)).rgb,vec3(12.));
         c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.75,2.2,l),1.); }`);
-    this.blur = pass({ map: { value: null }, step: { value: new Vector2() } }, `varying vec2 vUv; uniform sampler2D map; uniform vec2 step;
-      void main(){ vec3 c=texture2D(map,vUv).rgb*.196; c+=(texture2D(map,vUv+step*1.41).rgb+texture2D(map,vUv-step*1.41).rgb)*.297;
-        c+=(texture2D(map,vUv+step*3.29).rgb+texture2D(map,vUv-step*3.29).rgb)*.094; c+=(texture2D(map,vUv+step*5.2).rgb+texture2D(map,vUv-step*5.2).rgb)*.011; gl_FragColor=vec4(c,1.); }`);
+    this.blur = pass({ map: { value: null }, along: { value: new Vector2() } }, `varying vec2 vUv; uniform sampler2D map; uniform vec2 along;
+      void main(){ vec3 c=texture2D(map,vUv).rgb*.196; c+=(texture2D(map,vUv+along*1.41).rgb+texture2D(map,vUv-along*1.41).rgb)*.297;
+        c+=(texture2D(map,vUv+along*3.29).rgb+texture2D(map,vUv-along*3.29).rgb)*.094; c+=(texture2D(map,vUv+along*5.2).rgb+texture2D(map,vUv-along*5.2).rgb)*.011; gl_FragColor=vec4(c,1.); }`);
     this.final = pass({ map: { value: null }, glow: { value: null }, time: { value: 0 } }, `varying vec2 vUv; uniform sampler2D map,glow; uniform float time;
       float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       void main(){ vec3 c=texture2D(map,vUv).rgb+texture2D(glow,vUv).rgb*.22;
@@ -48,10 +48,10 @@ export class Post {
     this.draw(renderer, bright, glow[0]);
     for (const spread of [1, 2.4]) {
       blur.uniforms.map.value = glow[0].texture;
-      blur.uniforms.step.value.set(spread / glow[0].width, 0);
+      blur.uniforms.along.value.set(spread / glow[0].width, 0);
       this.draw(renderer, blur, glow[1]);
       blur.uniforms.map.value = glow[1].texture;
-      blur.uniforms.step.value.set(0, spread / glow[0].height);
+      blur.uniforms.along.value.set(0, spread / glow[0].height);
       this.draw(renderer, blur, glow[0]);
     }
     final.uniforms.map.value = main.texture;
