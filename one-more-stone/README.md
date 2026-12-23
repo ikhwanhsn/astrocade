@@ -1,6 +1,6 @@
 # One More Stone
 
-A photoreal stone-balancing game. River stones wait on a plank; lift one, feel for the balance point, let go, and hope. The run ends the moment any stone hits the water.
+A photoreal stone-balancing game. River stones wait on a plank; lift one, feel for the balance point, let go, and hope. A stone that slips off costs one of three chances. If the tower itself gives way, the run is over.
 
 ## How to play
 
@@ -12,7 +12,7 @@ A photoreal stone-balancing game. River stones wait on a plank; lift one, feel f
 
 ## Coming back
 
-- **Today**: nine stones, the same for every player, three tries, three medals. The set, the place and the day's mineral change at midnight UTC.
+- **Today**: nine stones, the same for every player, three tries, three medals. A stone that slips off is gone from the set. The set, the place and the day's mineral change at midnight UTC.
 - **Streak**: consecutive days bring four minerals found nowhere else (days 3, 7, 14, 30).
 - **Minerals**: 24 to collect. Twenty turn up in runs, four in each place; place one safely to keep it. They are slippery.
 - **Places**: every centimetre stacked counts towards the next of five places.

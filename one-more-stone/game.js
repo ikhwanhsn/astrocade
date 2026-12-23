@@ -20,6 +20,7 @@ function run(mode) {
     params: {
       Gravity: { key: 'tuning.gravity', type: 'slider', min: 8, max: 26, step: 1 },
       Grip: { key: 'tuning.grip', type: 'slider', min: 0.4, max: 1.3, step: 0.05 },
+      'Slips allowed': { key: 'tuning.slips', type: 'slider', min: 0, max: 5, step: 1 },
       'Stone size': { key: 'tuning.stoneSize', type: 'slider', min: 0.8, max: 1.2, step: 0.05 },
       'Mineral chance': { key: 'tuning.rareChance', type: 'slider', min: 0, max: 0.5, step: 0.02 },
       'Daily tries': { key: 'dailyTries', type: 'slider', min: 1, max: 9, step: 1 },

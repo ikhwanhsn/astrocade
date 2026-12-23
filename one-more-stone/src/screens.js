@@ -53,11 +53,11 @@ export class Screens {
       </div></div>`));
   }
 
-  hud({ mode, goals }) {
+  hud({ mode, goals, slips }) {
     this.show(el(`<div class="screen hud">
       <button class="round top left" data-do="leave" aria-label="Leave">${ICONS.back}</button>
       <div class="height"><b>0</b><em>cm</em></div>
-      ${mode === 'daily' ? pebbles(0, goals) : ''}
+      ${mode === 'daily' ? pebbles(0, goals) : `<div class="slips">${'<i class="on"></i>'.repeat(slips + 1)}</div>`}
       <div class="float"></div><div class="note"></div><div class="hand">${ICONS.hand}</div></div>`));
     this.shown = 0;
   }
@@ -78,6 +78,11 @@ export class Screens {
     void b.offsetWidth;
     b.parentElement.classList.add('pop');
     if (goals) this.root.querySelectorAll('.medal').forEach((m, i) => m.classList.toggle('on', cm >= goals[i]));
+  }
+
+  // Chances left: the last one means the next stone in the water ends the run.
+  slip(left) {
+    this.root.querySelectorAll('.slips i').forEach((dot, i) => dot.classList.toggle('on', i <= left));
   }
 
   float(text, { x, y }) {

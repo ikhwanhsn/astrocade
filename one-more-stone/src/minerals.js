@@ -3,8 +3,8 @@
 const rock = (o) => ({ a: [0.3, 0.29, 0.27], b: [0.2, 0.2, 0.19], c: [0.6, 0.58, 0.54], v: [0.7, 0.68, 0.64], speck: 0, speckSize: 16, band: 0, bandFreq: 5, warp: 0.5, vein: 0, veinSize: 1.1, cell: 0, fleck: 0, rough: 0.72, bump: 1, grain: 1, gloss: 0, ...o });
 
 export const ROCKTYPES = {
-  granite: rock({ a: [0.4, 0.38, 0.36], b: [0.3, 0.29, 0.28], c: [0.07, 0.07, 0.075], speck: 0.8, speckSize: 15, rough: 0.68 }),
-  pinkgranite: rock({ a: [0.46, 0.27, 0.2], b: [0.42, 0.34, 0.29], c: [0.09, 0.08, 0.08], speck: 0.75, speckSize: 12, rough: 0.66 }),
+  granite: rock({ a: [0.4, 0.38, 0.36], b: [0.3, 0.29, 0.28], c: [0.07, 0.07, 0.075], speck: 0.8, speckSize: 19, rough: 0.68 }),
+  pinkgranite: rock({ a: [0.46, 0.27, 0.2], b: [0.42, 0.34, 0.29], c: [0.09, 0.08, 0.08], speck: 0.75, speckSize: 16, rough: 0.66 }),
   basalt: rock({ a: [0.06, 0.062, 0.066], b: [0.1, 0.1, 0.1], c: [0.2, 0.2, 0.19], speck: 0.3, speckSize: 22, rough: 0.8, bump: 1.4 }),
   sandstone: rock({ a: [0.46, 0.3, 0.17], b: [0.38, 0.22, 0.12], c: [0.3, 0.13, 0.07], band: 0.55, bandFreq: 7, warp: 0.35, rough: 0.88, bump: 0.8 }),
   limestone: rock({ a: [0.52, 0.48, 0.4], b: [0.42, 0.38, 0.31], v: [0.3, 0.24, 0.17], vein: 0.35, veinSize: 1.4, rough: 0.8 }),

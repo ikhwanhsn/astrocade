@@ -12,7 +12,7 @@ const CENTRED = 0.13;
 
 export class Tower {
   constructor(tuning = {}) {
-    this.t = { gravity: 16, grip: 0.8, steady: 1, ...tuning };
+    this.t = { gravity: 16, grip: 0.85, steady: 1, slips: 2, ...tuning };
     this.world = new World({ gravity: new Vec2(0, -this.t.gravity), allowSleep: true });
     this.stones = [];
     this.held = null;
@@ -23,6 +23,7 @@ export class Tower {
     this.time = 0;
     this.spare = 0;
     this.fallen = false;
+    this.slips = this.t.slips;
     this.streak = 0;
     const ground = this.world.createBody();
     const { points } = plinthLedge();
@@ -116,7 +117,7 @@ export class Tower {
   under(x, y, skip) {
     let found = null;
     for (const s of this.stones) {
-      if (s === skip) continue;
+      if (s === skip || s.lost) continue;
       const p = s.body.getPosition();
       const box = bounds(s.shape.outline, s.body.getAngle(), p.x, p.y);
       if (p.y < y && x > box.left && x < box.right && (!found || p.y > found.y)) found = { stone: s, x: p.x, y: p.y, top: box.top };
@@ -133,7 +134,7 @@ export class Tower {
   measure() {
     let top = 0;
     for (const s of this.stones) {
-      if (s === this.held?.stone) continue;
+      if (s === this.held?.stone || s.lost) continue;
       const p = s.body.getPosition();
       top = Math.max(top, bounds(s.shape.outline, s.body.getAngle(), p.x, p.y).top);
     }
@@ -156,8 +157,12 @@ export class Tower {
       if (s === this.held?.stone || s.lost) continue;
       if (s.body.getPosition().y < -0.95) {
         s.lost = true;
-        this.events.push({ type: 'lost', stone: s });
-        if (!this.fallen) {
+        // A stone that never settled is only a slip. Losing one the tower stood on ends it.
+        if (!s.settled && this.slips > 0 && !this.fallen) {
+          this.slips--;
+          this.streak = 0;
+          this.events.push({ type: 'slip', stone: s, left: this.slips });
+        } else if (!this.fallen) {
           this.fallen = true;
           this.waiting = null;
           this.events.push({ type: 'fall' });
@@ -168,7 +173,7 @@ export class Tower {
     if (!w || this.fallen) return;
     w.time += STEP;
     const calm = this.stones.every((s) => {
-      if (s === this.held?.stone) return true;
+      if (s === this.held?.stone || s.lost) return true;
       const v = s.body.getLinearVelocity();
       return Math.hypot(v.x, v.y) < STILL && Math.abs(s.body.getAngularVelocity()) < STILL;
     });
@@ -177,6 +182,11 @@ export class Tower {
     this.waiting = null;
     this.height = this.measure();
     this.best = Math.max(this.best, this.height);
+    if (w.stone.lost) {
+      this.events.push({ type: 'recovered' });
+      return;
+    }
+    w.stone.settled = true;
     const centred = this.centred(w.stone);
     this.streak = centred ? this.streak + 1 : 0;
     if (centred) {

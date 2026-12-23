@@ -401,7 +401,7 @@ export class Stage {
       const piece = this.pieces.get(s.id);
       if (!piece) continue;
       const p = s.body.getPosition();
-      if (tower.fallen) {
+      if (tower.fallen || s.lost) {
         const v = s.body.getLinearVelocity();
         const speed = Math.hypot(v.x, v.y);
         if (!piece.tumble && speed > 0.8) piece.tumble = { z: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.5), turn: (Math.random() - 0.5) * 1.6, yaw: (Math.random() - 0.5) * 1.2 };

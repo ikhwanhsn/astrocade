@@ -1,5 +1,5 @@
 {
-  "tuning": { "gravity": 16, "grip": 0.85, "stoneSize": 1, "rareChance": 0.12, "music": 0.4, "quality": "auto" },
+  "tuning": { "gravity": 16, "grip": 0.85, "slips": 2, "stoneSize": 1, "rareChance": 0.12, "music": 0.4, "quality": "auto" },
   "dailyTries": 3,
   "opening": [{ "form": "slab", "type": "granite" }, { "form": "loaf", "type": "greywacke" }, { "form": "slab", "type": "sandstone" }],
   "places": {

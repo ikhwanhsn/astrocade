@@ -51,10 +51,11 @@ Rock rockAt(vec3 p,vec3 n){
       t=smoothstep(.36,.66,fine);
     }
     o.col=mix(o.col,c,t*band*(.75+.25*vn(q*9.)));
-    o.h+=(t-.5)*.012*band;
+    o.h+=(t-.5)*.012*band*min(1.,.15+bump);
   }
   if(speck>0.){
-    vec4 k=voro(q*speckSize*1.05+w*2.);vec4 k2=voro(q*speckSize*2.3+3.);
+    vec3 rag=(vec3(vn(q*speckSize*2.6),vn(q*speckSize*2.6+31.),vn(q*speckSize*2.6+67.))-.5)*1.15;
+    vec4 k=voro(q*speckSize*1.05+w*2.+rag);vec4 k2=voro(q*speckSize*2.3+3.+rag);
     float on=step(1.-speck*.42,k.x)*smoothstep(.02,.12,k.w);
     float on2=step(1.-speck*.3,k2.x)*smoothstep(.02,.14,k2.w);
     o.col*=mix(1.,.72+.56*k.y,speck);
@@ -66,7 +67,7 @@ Rock rockAt(vec3 p,vec3 n){
     float r1=1.-abs(vn(s)*2.-1.),r2=1.-abs(vn(s*2.1+13.)*2.-1.);
     float wide=.03+.05*vn(q*2.+30.);
     float t=smoothstep(1.-wide,1.-wide*.35,r1)+.6*smoothstep(1.-wide*.6,1.-wide*.15,r2)*step(.45,vn(q*1.4+4.));
-    t=clamp(t*vein,0.,1.); o.col=mix(o.col,v*(.8+.3*vn(q*14.)),t); o.h+=t*.012; o.r=mix(o.r,o.r*.8,t);
+    t=clamp(t*vein,0.,1.); o.col=mix(o.col,v*(.8+.3*vn(q*14.)),t); o.h+=t*.01*min(1.,.1+bump); o.r=mix(o.r,o.r*.8,t);
   }
   if(fleck>0.){
     vec4 k=voro(q*36.);float t=step(1.-fleck*.14,k.x)*smoothstep(.05,.2,k.w);

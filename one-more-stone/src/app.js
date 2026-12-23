@@ -171,7 +171,7 @@ export class App {
     this.standing = null;
     this.photo.getContext('2d').clearRect(0, 0, 480, 720);
     this.photoBest = -1;
-    this.screens.hud({ mode, goals: mode === 'daily' ? this.goals : null });
+    this.screens.hud({ mode, goals: mode === 'daily' ? this.goals : null, slips: this.config.tuning?.slips ?? 2 });
     this.round = new Round({ stage: this.stage, sound: this.sound, deck, mode, tuning: this.config.tuning, best, goal, found: () => this.progress.data.stones, notify: (what, data) => this.heard(what, data) });
   }
 
@@ -213,6 +213,8 @@ export class App {
     } else if (what === 'height') {
       screens.height(data.cm, round.mode === 'daily' ? this.goals : null);
       if (data.centred && data.streak > 1) screens.float(`×${data.streak}`, stage.screen(data.at.x + 1, data.at.y));
+    } else if (what === 'slip') {
+      screens.slip(data.left);
     } else if (what === 'kept') {
       const { type } = data.stone;
       const first = progress.keep(type);
@@ -226,6 +228,7 @@ export class App {
       }
     } else if (what === 'fell') {
       screens.hand('');
+      screens.slip(-1);
       if (round.mode === 'daily' && !round.started) this.gift = progress.startTry();
     } else if (what === 'over') this.finish(data.cm);
   }

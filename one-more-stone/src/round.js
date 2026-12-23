@@ -6,12 +6,13 @@ import { Tower } from './tower.js';
 const TRAY_TOP = 965;
 const FREE = 860;
 const ABOVE = 120;
+const BACK = 1030;
 const haptic = (effect) => window.lib.haptics?.play(effect);
 
 export class Round {
   constructor({ stage, sound, deck, mode, tuning, best, goal, found, notify }) {
     Object.assign(this, { stage, sound, deck, mode, notify, found });
-    this.tower = new Tower(tuning);
+    this.tower = new Tower({ ...tuning, slips: mode === 'daily' ? Infinity : tuning?.slips });
     this.tray = [null, null, null];
     this.angles = [0, 0, 0];
     this.turning = [0, 0, 0];
@@ -46,6 +47,14 @@ export class Round {
       this.stage.piece(stone);
       this.stage.rest(stone, slot, 0, 0.7);
     }
+  }
+
+  refill() {
+    this.deal(this.lastSlot);
+    if (this.tray.some(Boolean)) return;
+    this.over = true;
+    this.complete = true;
+    this.stage.zoom = 1.18;
   }
 
   get busy() {
@@ -104,8 +113,9 @@ export class Round {
       this.sound.play('sfx_scrape', 0.12, 1.5);
       haptic('tick');
     } else if (f.mode === 'turn') this.notify('turned');
-    else if (f.inPlane) this.letGo(f);
+    else if (f.inPlane && f.y <= BACK) this.letGo(f);
     else {
+      if (f.inPlane) this.tower.takeBack();
       this.angles[f.slot] = f.angle;
       this.turning[f.slot] = f.angle;
       this.lift[f.slot] = 0.3;
@@ -151,7 +161,7 @@ export class Round {
       }
       return;
     }
-    if (f.y > 1030) {
+    if (f.y > BACK) {
       tower.takeBack();
       f.inPlane = false;
       stage.showPlumb(null);
@@ -185,13 +195,15 @@ export class Round {
       }
       this.notify('height', { cm: this.cm, centred: e.centred, streak: e.streak, at: e.stone.body.getPosition() });
       stage.focus = Math.max(0.9, tower.height + 0.6);
-      this.deal(this.lastSlot);
-      if (this.tray.every((s) => !s)) {
-        this.over = true;
-        this.complete = true;
-        stage.zoom = 1.18;
-      }
+      this.refill();
       this.notify('photo');
+    } else if (e.type === 'slip') {
+      stage.shake = 0.35;
+      haptic('warning');
+      this.notify('slip', { left: e.left });
+    } else if (e.type === 'recovered') {
+      stage.focus = Math.max(0.9, tower.height + 0.6);
+      this.refill();
     } else if (e.type === 'fall') {
       if (this.finger?.inPlane) {
         tower.held.stone.body.setGravityScale(1);

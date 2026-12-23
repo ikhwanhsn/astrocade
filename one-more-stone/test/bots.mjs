@@ -29,14 +29,14 @@ function rests({ outline }) {
   return out;
 }
 
-export function play(deck, skill, random, limit = 60) {
+export function play(deck, skill, random, slips = 2) {
   const s = SKILLS[skill];
-  const tower = new Tower({ grip: Number(process.argv[3]) || 0.85 });
+  const tower = new Tower({ grip: Number(process.argv[3]) || 0.85, slips });
   const tray = [deck.next(), deck.next(), deck.next()];
   let placed = 0;
   let centred = 0;
-  while (placed < limit && tray.some(Boolean) && !tower.fallen) {
-    const last = tower.stones[tower.stones.length - 1];
+  while (placed < 80 && tray.some(Boolean) && !tower.fallen) {
+    const last = tower.stones.filter((t) => !t.lost).at(-1);
     const base = last ? last.body.getPosition().x : 0;
     let best = null;
     tray.forEach((stone, slot) => {
@@ -63,7 +63,7 @@ export function play(deck, skill, random, limit = 60) {
     tower.drop();
     while (tower.waiting && !tower.fallen) tower.tick();
     if (tower.fallen) break;
-    placed++;
+    if (!stone.lost) placed++;
     if (tower.events.some((e) => e.type === 'settled' && e.centred)) centred++;
     tower.events.length = 0;
     tray[slot] = deck.next();
@@ -87,7 +87,7 @@ if (process.argv[1]?.endsWith('bots.mjs')) {
     for (let d = 0; d < count; d++) {
       const deck = new DailyDeck({ day: 20800 + d, place: 'dawn' });
       const { goals } = deck;
-      const best = Math.max(...[0, 1, 2].map((t) => play(t ? new DailyDeck({ day: 20800 + d, place: 'dawn' }) : deck, skill, seeded(d * 97 + t)).height));
+      const best = Math.max(...[0, 1, 2].map((t) => play(t ? new DailyDeck({ day: 20800 + d, place: 'dawn' }) : deck, skill, seeded(d * 97 + t), Infinity).height));
       goals.forEach((g, i) => (won[i] += best >= g ? 1 : 0));
     }
     console.log(`daily ${skill.padEnd(9)} medals within three tries: ${won.map((w) => `${Math.round((w / count) * 100)}%`).join(' / ')}`);
