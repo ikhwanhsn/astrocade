@@ -1,0 +1,320 @@
+{
+  "music_court": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "elegant dark chess duel in a candlelit marble hall, slow solo cello and soft harpsichord, restrained pulse, refined, mysterious, loopable background music, no drums",
+    "duration_secs": 45.00027083333333,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAHXCBA1CXQ9RPVYHXKSPYQS_acc82ef1-ec26-4ad7-89f5-e9630dc0a7f6_19e1ded2-230b-42ad-b4a5-085080d5df67.ogg",
+    "prompt": "elegant dark chess duel in a candlelit marble hall, slow solo cello and soft harpsichord, restrained pulse, refined, mysterious, loopable background music, no drums",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAHXCBA1CXQ9RPVYHXKSPYQS_acc82ef1-ec26-4ad7-89f5-e9630dc0a7f6_19e1ded2-230b-42ad-b4a5-085080d5df67.mp3"
+  },
+  "music_crypt": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "gothic crypt ambience music, low male choir drone, distant iron bells, slow heartbeat drum, creaking metal, tense and ominous but calm enough to think, loopable",
+    "duration_secs": 68.98647916666667,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAHXCAZME6ESX2WM062CMN81_717826e2-2155-462c-94c4-4550aa127460_b9b38a79-fd66-4a2f-8090-a0ada914b6c9.ogg",
+    "prompt": "gothic crypt ambience music, low male choir drone, distant iron bells, slow heartbeat drum, creaking metal, tense and ominous but calm enough to think, loopable",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAHXCAZME6ESX2WM062CMN81_717826e2-2155-462c-94c4-4550aa127460_b9b38a79-fd66-4a2f-8090-a0ada914b6c9.mp3"
+  },
+  "music_abyss": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "horror nightmare underscore, deep sub drones, detuned strings, whispering textures, slow pounding war drum far away, menacing, building dread, loopable",
+    "duration_secs": 62.99572916666666,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAHXCAWMNFJZ49ZGMRQP0Y6Q_d9903e79-b2d5-4ca9-a377-9b92cc8a3a55_8448fda4-30bd-4eef-942e-44fdf1718e7d.ogg",
+    "prompt": "horror nightmare underscore, deep sub drones, detuned strings, whispering textures, slow pounding war drum far away, menacing, building dread, loopable",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAHXCAWMNFJZ49ZGMRQP0Y6Q_d9903e79-b2d5-4ca9-a377-9b92cc8a3a55_8448fda4-30bd-4eef-942e-44fdf1718e7d.mp3"
+  },
+  "sfx_step": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "heavy marble chess piece set down firmly on a stone board, one solid clack at the very start, dry",
+    "duration_secs": 0.84,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCBDFEK4QQJVRFY8G6WJD_eb2fa3d1-623b-4d67-918a-302d18a819f3_7c69775f-d05d-45da-a3c5-0e384e16dd3c.ogg",
+    "prompt": "heavy marble chess piece set down firmly on a stone board, one solid clack at the very start, dry",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCBDFEK4QQJVRFY8G6WJD_eb2fa3d1-623b-4d67-918a-302d18a819f3_7c69775f-d05d-45da-a3c5-0e384e16dd3c.mp3"
+  },
+  "sfx_slam": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "massive stone tower slamming down on stone floor, deep boom with rubble, one hit at the very start",
+    "duration_secs": 1.62,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCBGWGRZSY1YCCF4STYBW_0a4e59ed-326f-4f4e-8497-865b373e5557_5d475802-f689-4b42-b659-d20015ae8257.ogg",
+    "prompt": "massive stone tower slamming down on stone floor, deep boom with rubble, one hit at the very start",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCBGWGRZSY1YCCF4STYBW_0a4e59ed-326f-4f4e-8497-865b373e5557_5d475802-f689-4b42-b659-d20015ae8257.mp3"
+  },
+  "sfx_leap": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "fast heavy whoosh leap ending in armored hoof stomp on stone, punchy, immediate start",
+    "duration_secs": 1.62,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCAWSWYVAXXT0TXH9WP29_d4a679e9-ee68-4df4-aac9-211b25c1c5bf_ad55ec7d-8885-4d16-b95b-fd042b2c9bf2.ogg",
+    "prompt": "fast heavy whoosh leap ending in armored hoof stomp on stone, punchy, immediate start",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCAWSWYVAXXT0TXH9WP29_d4a679e9-ee68-4df4-aac9-211b25c1c5bf_ad55ec7d-8885-4d16-b95b-fd042b2c9bf2.mp3"
+  },
+  "sfx_glide": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "magical spectral glide, airy shimmering whoosh with soft choir tail, immediate start",
+    "duration_secs": 1.67,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCBKVZ092XVG8MTJQ60A6_579f822e-14f6-4791-9036-c05505be8a1f_2f3ef8af-98ad-4a3b-9420-79ea38d66117.ogg",
+    "prompt": "magical spectral glide, airy shimmering whoosh with soft choir tail, immediate start",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCBKVZ092XVG8MTJQ60A6_579f822e-14f6-4791-9036-c05505be8a1f_2f3ef8af-98ad-4a3b-9420-79ea38d66117.mp3"
+  },
+  "sfx_storm": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "powerful magical teleport burst, swirling energy then electric snap, immediate start",
+    "duration_secs": 1.5,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCBGGNEK8C6AA3QKRJH37_cf78d720-94b9-4253-bf3c-8439c37689bb_97226c39-9392-4c64-a03e-8f3c0b722028.ogg",
+    "prompt": "powerful magical teleport burst, swirling energy then electric snap, immediate start",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXCBGGNEK8C6AA3QKRJH37_cf78d720-94b9-4253-bf3c-8439c37689bb_97226c39-9392-4c64-a03e-8f3c0b722028.mp3"
+  },
+  "back_obsidian": {
+    "animation": null,
+    "aspect_ratio": [
+      940,
+      1672
+    ],
+    "compression_suggestion": "original",
+    "description": "Portrait 9:16 game background painting, realistic dark fantasy concept art: a vast elegant black marble and gold throne hall at night, tall candelabras, moonlight through high windows, refined and luxurious. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "Portrait 9:16 game background painting, realistic dark fantasy concept art: a vast elegant black marble and gold throne hall at night, tall candelabras, moonlight through high windows, refined and luxurious. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "subtype": "background",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAHXGR1HJKCCY7V35KSM2K16_21c4fc55-29dd-413f-be5c-812c5a77d26b_c8ab9ce2-e355-4b70-93f6-d459441010d7.webp"
+  },
+  "back_iron": {
+    "animation": null,
+    "aspect_ratio": [
+      940,
+      1672
+    ],
+    "compression_suggestion": "original",
+    "description": "Portrait 9:16 game background painting, realistic dark fantasy concept art: a colossal rusted iron foundry cathedral, hanging chains, furnace glow behind barred gothic windows, smoke, oppressive. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "Portrait 9:16 game background painting, realistic dark fantasy concept art: a colossal rusted iron foundry cathedral, hanging chains, furnace glow behind barred gothic windows, smoke, oppressive. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "subtype": "background",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAHXGQW5GAJSSHHQSANKH766_d1fe84a8-b5a4-48ce-ab5e-d554514bca83_1cc1df10-adfb-4ffd-b355-52538647c507.webp"
+  },
+  "back_bone": {
+    "animation": null,
+    "aspect_ratio": [
+      940,
+      1672
+    ],
+    "compression_suggestion": "original",
+    "description": "Portrait 9:16 game background painting, realistic dark fantasy concept art: an endless catacomb cathedral with walls built from stacked skulls and bones, eerie green light, cobwebs, mist. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "Portrait 9:16 game background painting, realistic dark fantasy concept art: an endless catacomb cathedral with walls built from stacked skulls and bones, eerie green light, cobwebs, mist. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "subtype": "background",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAHXGQ9C623SMVCSTDWCBKCN_6d9fef9f-7c14-492a-a1f0-b149f31ca741_b8ba3e5c-1a5a-4183-adc2-6d84f4039bf1.webp"
+  },
+  "back_deep": {
+    "animation": null,
+    "aspect_ratio": [
+      941,
+      1672
+    ],
+    "compression_suggestion": "original",
+    "description": "Portrait 9:16 game background painting, realistic dark fantasy concept art: a drowned sunken temple in the deep sea, enormous tentacle silhouettes and coral columns, faint cyan light shafts from above, murky teal water. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "Portrait 9:16 game background painting, realistic dark fantasy concept art: a drowned sunken temple in the deep sea, enormous tentacle silhouettes and coral columns, faint cyan light shafts from above, murky teal water. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "subtype": "background",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAHXGQY36TFV4JW689Z15SRY_5d6203c7-db33-4a34-85ca-c98066a7fe04_7a0906e2-7f4c-4e0b-ab80-6f5f77120413.webp"
+  },
+  "back_mare": {
+    "animation": null,
+    "aspect_ratio": [
+      941,
+      1672
+    ],
+    "compression_suggestion": "original",
+    "description": "Portrait 9:16 game background painting, realistic dark fantasy concept art: a hellish nightmare gate, a gigantic horned silhouette with fanged maw in burning red smoke, jagged black spires, embers, terrifying but no gore. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "Portrait 9:16 game background painting, realistic dark fantasy concept art: a hellish nightmare gate, a gigantic horned silhouette with fanged maw in burning red smoke, jagged black spires, embers, terrifying but no gore. View from above looking slightly down a long hall. All architecture and points of interest are in the top quarter of the picture; the lower three quarters fade into a very dark, empty, low-contrast misty floor. No characters in the foreground, no text, no chess board, no border.",
+    "subtype": "background",
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAHXGQB71N0VAMW144XF0C7E_09ea032f-1761-4ec1-a8fe-3e9c0ca77793_0b56cf87-5464-48cd-a973-da3caa6137ed.webp"
+  },
+  "sfx_royal": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "deep regal low brass swell with a heavy footstep, short, immediate start",
+    "duration_secs": 1.38,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXGQAEHJ44T7PQCXRAHD29_f801ec62-ba7c-43dd-9a96-aaa247e07012_2b0bc2c8-4eb4-4816-8ee3-875a03f1e31e.ogg",
+    "prompt": "deep regal low brass swell with a heavy footstep, short, immediate start",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXGQAEHJ44T7PQCXRAHD29_f801ec62-ba7c-43dd-9a96-aaa247e07012_2b0bc2c8-4eb4-4816-8ee3-875a03f1e31e.mp3"
+  },
+  "sfx_shatter": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "stone statue shattering into many chunks, violent crack then debris falling, immediate start, punchy",
+    "duration_secs": 2,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXGQ9DQHG0H88Q52706HJ6_21d4d4c4-3ce3-425f-827e-13a1f118f743_fb1e8688-8fda-4c4e-884e-3ca6c15ef412.ogg",
+    "prompt": "stone statue shattering into many chunks, violent crack then debris falling, immediate start, punchy",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXGQ9DQHG0H88Q52706HJ6_21d4d4c4-3ce3-425f-827e-13a1f118f743_fb1e8688-8fda-4c4e-884e-3ca6c15ef412.mp3"
+  },
+  "sfx_check": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "ominous horror sting, low bell strike with dissonant string stab, short, immediate start",
+    "duration_secs": 1.04,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXGQ9EXR0RSZPKZ5BSXNP2_0ae1160e-b89f-4ac5-9a6e-6e715069926a_86a6398f-d289-4122-b076-329834c526c7.ogg",
+    "prompt": "ominous horror sting, low bell strike with dissonant string stab, short, immediate start",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXGQ9EXR0RSZPKZ5BSXNP2_0ae1160e-b89f-4ac5-9a6e-6e715069926a_86a6398f-d289-4122-b076-329834c526c7.mp3"
+  },
+  "sfx_crown": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "triumphant magical ascension, rising choir and shimmering light burst, coronation",
+    "duration_secs": 2.41,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSW09YR7G49EEZ5TYXCWH_72d0a6f1-2af0-4347-93a0-228ac654781c_269ae421-8fcc-4f91-81fc-ac9dc6451a4a.ogg",
+    "prompt": "triumphant magical ascension, rising choir and shimmering light burst, coronation",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSW09YR7G49EEZ5TYXCWH_72d0a6f1-2af0-4347-93a0-228ac654781c_269ae421-8fcc-4f91-81fc-ac9dc6451a4a.mp3"
+  },
+  "sfx_fall": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "huge stone statue slowly cracking then colossal collapse with deep boom and echoing rubble",
+    "duration_secs": 3.63,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSWF28PAFDT0625KJYS07_148687ac-cf42-40e2-9dd2-177166e5f7f8_0283d1d3-0b68-4ac2-a082-d2243e1df99e.ogg",
+    "prompt": "huge stone statue slowly cracking then colossal collapse with deep boom and echoing rubble",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSWF28PAFDT0625KJYS07_148687ac-cf42-40e2-9dd2-177166e5f7f8_0283d1d3-0b68-4ac2-a082-d2243e1df99e.mp3"
+  },
+  "sfx_loss": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "dark defeat sting, low monster growl with descending horror brass and a dull bell",
+    "duration_secs": 3.27,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSWWKNPDFZHVQXS7YVBMK_f4373047-af1e-48bf-ba97-34e8b54b15ae_f73d2744-069c-40b4-9fe6-9efcffb9361e.ogg",
+    "prompt": "dark defeat sting, low monster growl with descending horror brass and a dull bell",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSWWKNPDFZHVQXS7YVBMK_f4373047-af1e-48bf-ba97-34e8b54b15ae_f73d2744-069c-40b4-9fe6-9efcffb9361e.mp3"
+  },
+  "sfx_rise": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "monstrous army awakening, deep ground rumble rising with ghostly breath and metal scraping, ends in a low hit",
+    "duration_secs": 3.79,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSXMFAVSKV19CCGZ7MVMC_b797f2dd-474e-44d2-9e85-8e0bc28e87ea_5bf2226e-b70b-4239-9771-7479f83bb770.ogg",
+    "prompt": "monstrous army awakening, deep ground rumble rising with ghostly breath and metal scraping, ends in a low hit",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSXMFAVSKV19CCGZ7MVMC_b797f2dd-474e-44d2-9e85-8e0bc28e87ea_5bf2226e-b70b-4239-9771-7479f83bb770.mp3"
+  },
+  "sfx_pick": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "tiny soft crystal tick, user interface select, very short",
+    "duration_secs": 1.41,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSYVSD1DJ0G0KZDY66DDA_293c203f-c372-447c-84a2-f0bfb2b384b1_6f98d745-8241-42e1-82d9-03d4714bfd2e.ogg",
+    "prompt": "tiny soft crystal tick, user interface select, very short",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAHXSYVSD1DJ0G0KZDY66DDA_293c203f-c372-447c-84a2-f0bfb2b384b1_6f98d745-8241-42e1-82d9-03d4714bfd2e.mp3"
+  },
+  "army_dawn": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798048767939_01MAJ0XQY3QDPEPBSXB38NEHT8.glb",
+    "type": "model_3d",
+    "description": "dawn army: six sculpted pieces with textures, made for this game"
+  },
+  "army_obsidian": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798048771335_01MAJ0XV874QRGAJFYMYMNBFR2.glb",
+    "type": "model_3d",
+    "description": "obsidian army: six sculpted pieces with textures and the realm's board, made for this game"
+  },
+  "army_iron": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798048774820_01MAJ0XYN4BH7WEA3RE1SQ13K3.glb",
+    "type": "model_3d",
+    "description": "iron army: six sculpted pieces with textures and the realm's board, made for this game"
+  },
+  "army_bone": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798048777957_01MAJ0Y1Q55VQM2YXRJ1F8NG5K.glb",
+    "type": "model_3d",
+    "description": "bone army: six sculpted pieces with textures and the realm's board, made for this game"
+  },
+  "army_deep": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798048782075_01MAJ0Y5QV3FCWR5KBKXHQG2VR.glb",
+    "type": "model_3d",
+    "description": "deep army: six sculpted pieces with textures and the realm's board, made for this game"
+  },
+  "army_mare": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798048785458_01MAJ0Y91JTTVWV9AT5DXR6CQ1.glb",
+    "type": "model_3d",
+    "description": "mare army: six sculpted pieces with textures and the realm's board, made for this game"
+  }
+}
