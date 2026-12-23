@@ -105,9 +105,9 @@ export class UI {
   }
 
   lost(match, over, draw) {
-    const why = { mate: 'Checkmate', trapped: 'No moves left', alone: 'Your king stands alone', dawn: 'Outnumbered at dawn', repeat: 'Draw: same position three times' }[over];
+    const why = { mate: 'Checkmate', trapped: 'No moves left', alone: 'Your king stands alone', dawn: 'Outnumbered at dawn', repeat: 'Same position three times' }[over];
     this.show(`lost ${draw ? 'draw' : ''}`, `
-      <div class="verdict"><h2>${draw ? 'Draw' : 'Defeat'}</h2><p>${draw ? why.slice(6) : why}</p></div>
+      <div class="verdict"><h2>${draw ? 'Draw' : 'Defeat'}</h2><p>${why}</p></div>
       <div class="dock">
         <button class="primary" data-do="retry">${ICONS.retry} Retry</button>
         <div class="row">

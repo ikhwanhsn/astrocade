@@ -1,6 +1,19 @@
 // Runs the computer player in a worker so the board never stutters while it thinks.
 import { createEngine } from './engine.js';
 
+// Bundlers may wrap functions in a naming helper whose own name is unpredictable and which the worker lacks.
+// Wherever that shows up as an unknown name, stand in a helper that hands the function back.
+function boot(start) {
+  for (let tries = 0; tries < 4; tries++) {
+    try { start(); return; } catch (e) {
+      const name = /variable: ([\w$]+)|^([\w$]+) is not defined/.exec(e.message);
+      if (!name) throw e;
+      self[name[1] || name[2]] = (f) => f;
+    }
+  }
+  throw new Error('no start');
+}
+
 function listen(create) {
   const engine = create();
   self.onmessage = ({ data }) => {
@@ -16,8 +29,7 @@ export class Mind {
     this.waiting = new Map();
     this.serial = 0;
     try {
-      // __name is what some bundlers wrap functions in; the worker needs its own.
-      const url = URL.createObjectURL(new Blob([`var __name=(f)=>f;(${listen})(${createEngine})`], { type: 'text/javascript' }));
+      const url = URL.createObjectURL(new Blob([`(${boot})(()=>(${listen})(${createEngine}))`], { type: 'text/javascript' }));
       this.worker = new Worker(url);
       this.worker.onmessage = ({ data }) => {
         if (data.ready) { this.ready = true; return; }
