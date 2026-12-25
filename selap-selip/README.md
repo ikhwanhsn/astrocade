@@ -1,0 +1,54 @@
+# Selap Selip
+
+A 3D motorbike game set in Indonesian traffic jams. The throttle looks after itself; the player slides a thumb to steer, holds the brake and taps the horn. The words in the game are Indonesian.
+
+## How to play
+
+- **Steer**: slide any finger left or right, anywhere on the screen, including a finger that is resting on a button.
+- **Brake**: hold the red button. Letting go accelerates again.
+- **Horn**: drivers ahead move over, doors close, stopped angkot pull away, and people on foot either hurry or wait. Each toot uses up a quarter of the street's patience, shown as the ring round the button; it refills slowly. Run it dry and the drivers close in while the horn stays dead for seven seconds. Tooting beside a school costs double. Big buses answer once, for a bonus.
+- **Selip**: passing close scores, and passes in a row build a combo up to ×5.
+- **Three chances**: running into something costs one. Brushing a car's side ends the combo and sets the bike swaying; a second brush before it settles is a fall. Hitting a person ends the ride.
+- Speed bumps want slowing for, potholes and floods cost speed, and at the level crossing the barrier has to be waited out.
+- Keyboard: arrows or A and D steer, Down or Space brakes, H or Enter toots, C changes the camera, P pauses, R retries.
+
+## Modes
+
+- **Antaran**: 24 errands in six areas. Each has three stars: arrive, arrive in time, and a goal of its own (passes, combo, few toots, no falls, no scrapes). Arriving opens the next.
+- **Bebas**: endless, one area flowing into the next every 700 m, faster and denser as it goes. The best score goes to the leaderboard.
+- **Garasi**: four bikes that ride differently, seven paints, six helmets and five batik shirts, bought with money earned riding.
+- One errand a day pays extra, more on a streak.
+
+## Comfort
+
+Four cameras (behind, over the handlebars, above, low behind the wheel), changed with one tap and remembered. Buttons on either side, five steering sensitivities, a relaxed mode (slower, one more chance), less camera movement, separate sound, music and vibration switches, graphics that adjust themselves, a pause when the game is left, and a countdown on return. The first errand teaches each control as it is needed.
+
+## Code
+
+The builders in `tools` and the checks in `test` live in the source repository, not in the published game.
+
+- `game.js` starts the app; `src/app.js` runs the loop and connects everything.
+- `src/sim.js` is the ride: bike, traffic, hazards, horn, score. It draws nothing. `src/areas.js` says who drives where and sets each area's light.
+- `src/stage.js` is the scene, cameras and weather; `src/flock.js` draws many copies of a model in one call; `src/look.js` holds the shaders; `src/ground.js` paints the roads; `src/scenery.js` deals out the roadside; `src/rig.js` is the player's bike and rider.
+- `src/atlas.js` paints everything printed: signs, stickers, plates, truck backs, batik.
+- `src/ui.js`, `src/input.js`, `src/sound.js`, `src/progress.js` (the save) and `src/editor.js` (edit mode) do what their names say.
+- `src/models.js` is generated. `tools/models` builds it, with soft shading worked out in advance: `node tools/models/build.mjs` (needs `three`, `three-mesh-bvh` and `meshoptimizer`).
+- `game_config.json` holds the tuning and every errand with its hazards. Edit mode changes the same data: drag a hazard along the road, add or bin one, change the area, length, goal, time and crowd.
+
+Lanes hold still in the rules: the road's bends and dips are only drawn. Distant models use fewer triangles, reflections on wet roads are the same models drawn upside down, and dry-road shadows are the models flattened along the sunlight.
+
+## Assets and licences
+
+| Asset ids | Source | Licence |
+| --- | --- | --- |
+| `sky_*` (6) | Generated with Astrocade's image tool for this game, resized | Astrocade generation |
+| `truk` | Two paintings generated with Astrocade's image tool, combined | Astrocade generation |
+| `music_*` (3), `amb_*` (2), `sfx_*` (3) | Generated with Astrocade's audio tools for this game | Astrocade generation |
+| `v_*` (6) | Voice lines generated with Astrocade's speech tool | Astrocade generation |
+| Every 3D model, road, sign, icon, the engine, horn, bus melody and chimes | Made by this game's own code | None needed |
+
+Fonts embedded in `index.html`, all SIL Open Font License 1.1: Shrikhand (Jonny Pinhorn), Titan One (Rodrigo Fuenzalida), Baloo 2 (Ek Type).
+
+Library in `vendor/`: Three.js 0.188, MIT.
+
+Every business, place, number plate and bus destination is invented. Phrases on vehicles and signs are everyday ones.
