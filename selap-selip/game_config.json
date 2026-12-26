@@ -12,6 +12,7 @@
    "name": "Antar nasi uduk",
    "len": 340,
    "heat": 0.02,
+   "gentle": true,
    "par": 29,
    "goal": { "type": "selip", "n": 6
    },
@@ -100,6 +101,7 @@
    "name": "Telat absen",
    "len": 368,
    "heat": 0.05,
+   "gentle": true,
    "par": 36,
    "goal": { "type": "selip", "n": 9
    },

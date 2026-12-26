@@ -255,6 +255,7 @@ export class App {
       if (d.why === 'mobil' && au.play('v_spion', 0.9, 9000)) this.talk('Aduh, spion gue!', d.c); else if (d.why === 'pintu') this.talk('Eh, maaf!', null);
     }
     if (n === 'senggol') { stage.jolt = Math.max(stage.jolt, 0.55); stage.puff(sim.x + d.side * 0.35, 0.7, 0, 9, [1, 0.75, 0.3], { size: 0.045, rise: 2.4, spread: 1.8, life: 0.4, alpha: 1 }); au.scrape(); haptic(set.buzz, { intensity: 0.8, sharpness: 0.3, duration: 90 }); if (au.play('v_bapak', 0.9, 11000)) this.talk('Woi! Sabar dong, Bang!', d.c); }
+    if (n === 'awas') { stage.jolt = Math.max(stage.jolt, 0.7); stage.puff(sim.x, 0.6, -0.9, 8, [1, 0.75, 0.3], { size: 0.05, rise: 2.4, spread: 1.8, life: 0.4, alpha: 1 }); au.thud(); haptic(set.buzz, 'thud'); ui.pop('Awas!', 0, 360, 560, 'bad'); }
     if (n === 'orang') { this.slow = 0.25; stage.jolt = 0.8; au.thud(); au.play('sfx_jatuh', 0.7); haptic(set.buzz, 'error'); }
     if (n === 'habis') { this.dead = 1; this.input.on = false; }
     if (n === 'sampai') { this.dead = 0.7; this.input.on = false; au.win(); haptic(set.buzz, 'success'); this.confetti(6); }
@@ -370,17 +371,25 @@ export class App {
     this.film.getContext('2d').drawImage(this.view, 0, this.view.height * 0.1, this.view.width, this.view.height * (1080 / 1280), 0, 0, 720, 1080);
   }
 
+  // A small print of the kept picture, or nothing when the capture failed: an empty frame must never be shown or sent.
   print() {
     if (!this.film) return null;
     const c = document.createElement('canvas');
     c.width = 200; c.height = 250;
-    c.getContext('2d').drawImage(this.film, 0, 90, 720, 900, 0, 0, 200, 250);
+    const g = c.getContext('2d');
+    g.drawImage(this.film, 0, 90, 720, 900, 0, 0, 200, 250);
+    const d = g.getImageData(0, 0, 200, 250).data;
+    let [low, high] = [255, 0];
+    for (let i = 0; i < d.length; i += 404) { const ink = d[i + 3] < 255 ? 0 : d[i + 1]; low = Math.min(low, ink); high = Math.max(high, ink); }
+    if (high - low < 24) { this.film = null; return null; }
     return c;
   }
 
   share() {
     if (!window.lib.share) return;
-    if (!this.film) { this.stage.draw(this.sim, 0, { wear: this.outfit() }); this.expose(); }
+    if (!this.film) { this.stage.draw(this.sim, 0, { wear: this.outfit() }); this.expose(); this.print(); }
+    const words = { title: 'Selap Selip', description: this.last_.m ? t('Aku lolos dari kemacetan ini!') : t('Skorku') + ' ' + number(this.last_.points) + '. ' + t('Berani selip?') };
+    if (!this.film) { Promise.resolve(window.lib.share(words)).catch(() => {}); return; }
     const c = document.createElement('canvas');
     c.width = 720; c.height = 1080;
     const g = c.getContext('2d');
@@ -391,7 +400,7 @@ export class App {
     g.save(); g.translate(360, 170); g.rotate(-0.07); g.strokeText('Selap Selip', 0, 0, 640); g.fillText('Selap Selip', 0, 0, 640); g.restore();
     const line = r.m ? r.selips + ' ' + t('selip') : number(r.points);
     g.font = "68px 'Titan One', sans-serif"; g.lineWidth = 16; g.fillStyle = '#fff'; g.strokeText(line, 360, 280, 640); g.fillText(line, 360, 280, 640);
-    Promise.resolve(window.lib.share({ image: c, title: 'Selap Selip', description: r.m ? t('Aku lolos dari kemacetan ini!') : t('Skorku') + ' ' + number(r.points) + '. ' + t('Berani selip?') })).catch(() => {});
+    Promise.resolve(window.lib.share({ image: c, ...words })).catch(() => {});
   }
 
   menuRide(dt) {

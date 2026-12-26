@@ -22,7 +22,7 @@ A 3D motorbike game set in Indonesian traffic jams. The throttle looks after its
 
 ## Comfort
 
-Four cameras (behind, over the handlebars, above, low behind the wheel), changed with one tap and remembered. Buttons on either side, five steering sensitivities, a relaxed mode (slower, one more chance), less camera movement, separate sound, music and vibration switches, graphics that adjust themselves, a pause when the game is left, and a countdown on return. The first errand teaches each control on the move and is staged in `tools/missions.mjs`. The closest pass of a ride is kept as a picture that can be shared.
+Four cameras (behind, over the handlebars, above, low behind the wheel), changed with one tap and remembered. Buttons on either side, five steering sensitivities, a relaxed mode (slower, one more chance), less camera movement, separate sound, music and vibration switches, graphics that adjust themselves, a pause when the game is left, and a countdown on return. The first two errands (`gentle` in `game_config.json`) have calmer drivers and forgive small knocks. The first teaches each control on the move and is staged in `tools/missions.mjs`. The closest pass of a ride is kept as a picture that can be shared.
 
 ## Code
 

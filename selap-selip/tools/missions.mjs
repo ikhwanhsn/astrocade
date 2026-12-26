@@ -52,6 +52,6 @@ config.missions = plan.flatMap(([area, ...days]) => days.map((d) => [area, ...d]
     if (type === 'palang') at += 40;
     events.push(e);
   }
-  return { area, name, len, heat, par: Math.round(len / PACE[area] + heat * 6 + 3), goal: { type, n }, events };
+  return { area, name, len, heat, ...(place < 2 && { gentle: true }), par: Math.round(len / PACE[area] + heat * 6 + 3), goal: { type, n }, events };
 });
 fs.writeFileSync(file, JSON.stringify(config, null, 1).replace(/\n\s{4,}/g, ' ').replace(/ (\}|\])/g, ' $1') + '\n');

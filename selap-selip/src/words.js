@@ -3,7 +3,7 @@
 const EN = {
   'Papan skor': 'Leaderboard', 'Papan Skor': 'Leaderboard', Setelan: 'Settings', Antaran: 'Errands', Bebas: 'Endless', Garasi: 'Garage', Kembali: 'Back', 'Gas!': 'Ride!',
   Selip: 'Slip!', 'Polisi tidur mulus': 'Smooth bumps', Jarak: 'Distance', Jepit: 'Squeezes', 'Antaran sampai': 'Errands done', Telolet: 'Bus horns', Kombo: 'Combo',
-  'Tipis!': 'So close!', 'Jepit!': 'Squeeze!', 'Nekat!': 'Daring!', Mulus: 'Smooth', Sabar: 'Patient', 'Telolet!': 'Telolet!', 'Emosi!': 'Too angry!', 'Warga emosi!': 'Street is angry!', 'Sekolah, ssst!': 'School, shhh!', 'Mantap!': 'Awesome!',
+  'Tipis!': 'So close!', 'Jepit!': 'Squeeze!', 'Nekat!': 'Daring!', Mulus: 'Smooth', Sabar: 'Patient', 'Telolet!': 'Telolet!', 'Emosi!': 'Too angry!', 'Warga emosi!': 'Street is angry!', 'Sekolah, ssst!': 'School, shhh!', 'Mantap!': 'Awesome!', 'Awas!': 'Careful!',
   'Aduh, spion gue!': 'Ouch, my mirror!', 'Eh, maaf!': 'Oops, sorry!', 'Woi! Sabar dong, Bang!': 'Hey! Easy there, mate!', 'Berisik amat, sih!': 'So noisy!', 'Iya, iya, minggir nih!': 'OK, OK, moving over!', 'Hati-hati, Mas!': 'Careful there!', 'Pelan-pelan, Mas!': 'Slow down, mister!',
   Jeda: 'Pause', 'Ganti kamera': 'Change camera', Klakson: 'Horn', Rem: 'Brake', REM: 'BRAKE', 'km/j': 'km/h', Geser: 'Slide', 'Tahan rem': 'Hold to brake', 'Klakson!': 'Honk!',
   Belakang: 'Behind', Setang: 'Handlebar', Atas: 'Above', Sinema: 'Low',

@@ -56,7 +56,9 @@ export class Sim {
     this.endlessAt = 90; this.odd = 0;
     this.rain = 0;
     // Someone's very first metres: bumping into things slows the bike but does not bring it down.
-    this.soft = first ? 100 : 0;
+    this.soft = first ? 100 : ride.gentle ? 60 : 0;
+    // A gentle errand: drivers rarely do anything sudden and leave more room, brushes do not add up to a fall and late braking is a bump.
+    this.kind = !!ride.gentle;
     LANES.forEach((_, i) => { this.front[i] = 16 + this.rnd() * 10 + (i === 1 ? 6 : 0); });
     this.fill(true);
   }
@@ -83,7 +85,7 @@ export class Sim {
       while (edge < far) {
         const kind = this.pick(this.look(edge).mix);
         const k = KINDS[kind];
-        const gap = against ? 26 + this.rnd() * 44 : (k.slow ? 3 : 1.7) + (this.rnd() * (5.8 - heat * 2.8) + (this.rnd() < 0.15 ? 7 : 0)) / this.crowd;
+        const gap = against ? 26 + this.rnd() * 44 : (k.slow ? 3 : 1.7) + (this.rnd() * (5.8 - heat * 2.8) + (this.rnd() < 0.15 ? 7 : 0)) / this.crowd + (this.kind ? 2.5 : 0);
         const s = edge + gap + k.l / 2;
         this.front[i] = edge = s + k.l / 2;
         if (this.reserved(s, k.l) || s > this.end) continue;
@@ -256,7 +258,7 @@ export class Sim {
       c.bumped = this.t;
       this.scrapes++;
       // One brush sets the bike swaying; another before it settles brings it down.
-      if (this.sway > 0 && this.s > this.soft && this.v - c.v * c.dir > 4) { this.fall('oleng', c); return; }
+      if (this.sway > 0 && !this.kind && this.s > this.soft && this.v - c.v * c.dir > 4) { this.fall('oleng', c); return; }
       this.sway = 2.6;
       this.v *= 0.62;
       this.wobble = 0.45;
@@ -265,7 +267,10 @@ export class Sim {
       return;
     }
     const slam = this.v - c.v * c.dir;
-    if (c.dir > 0 && (slam < 4.2 || this.s < this.soft)) {
+    // The first hard knock from behind on a gentle errand is a warning, not a fall.
+    const spare = c.dir > 0 && this.kind && !this.warned;
+    if (c.dir > 0 && (slam < (this.kind ? 8 : 4.2) || this.s < this.soft || spare)) {
+      if (slam >= 4.2) { if (slam >= 8 && this.s >= this.soft) this.warned = true; this.lose('awas'); this.on('awas', { c }); }
       // Rolling up to a bumper is not a crash.
       this.s = Math.min(this.s, c.s - c.k.l / 2 - LONG - 0.01);
       this.v = Math.max(0, Math.min(this.v, c.v * 0.9));
@@ -445,7 +450,7 @@ export class Sim {
     if (!able.length) return;
     const c = this.pick(able);
     const twoWay = this.look(c.s).twoWay;
-    const start = (act, tx) => { c.act = act; c.actT = 0; c.tx = tx; this.nextAct = (3.0 - heat * 2.1) * (0.7 + this.rnd() * 0.6); this.on('ulah', { c, act }); };
+    const start = (act, tx) => { c.act = act; c.actT = 0; c.tx = tx; this.nextAct = (this.kind ? 9 : 3.0 - heat * 2.1) * (0.7 + this.rnd() * 0.6); this.on('ulah', { c, act }); };
     if (c.k.bike) {
       const to = twoWay ? null : -c.home;
       if (to !== null && !this.cars.some((o) => o !== c && !o.k.bike && Math.abs(o.x) < 1.2 && Math.abs(o.s - c.s - 3) < o.k.l / 2 + 3.2)) start('potong', to);
