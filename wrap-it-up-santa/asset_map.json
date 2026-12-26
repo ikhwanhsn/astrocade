@@ -1,0 +1,55 @@
+{
+ "music_main": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Original cheerful winter holiday game music, upbeat and driving at 132 BPM, sleigh bells on every beat, pizzicato strings, glockenspiel and celesta lead with a catchy brand new melody, bouncy tuba and light brushed drums, warm brass stabs, playful cartoon chase feeling, magical and cosy. Entirely original composition, not quoting or resembling any existing Christmas song or carol.",
+  "duration_secs": 54.5204375,
+  "loop": true,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MARWRKGYAW0YEJKZD8B9RCNR_cc5e65bd-c525-4728-a436-e64c1bd089ef_af388434-dfb7-45a5-8562-8e12ad499329.ogg",
+  "prompt": "Original cheerful winter holiday game music, upbeat and driving at 132 BPM, sleigh bells on every beat, pizzicato strings, glockenspiel and celesta lead with a catchy brand new melody, bouncy tuba and light brushed drums, warm brass stabs, playful cartoon chase feeling, magical and cosy. Entirely original composition, not quoting or resembling any existing Christmas song or carol.",
+  "subtype": "music",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MARWRKGYAW0YEJKZD8B9RCNR_cc5e65bd-c525-4728-a436-e64c1bd089ef_af388434-dfb7-45a5-8562-8e12ad499329.mp3"
+ },
+ "sfx_cheer": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "small group of happy children cheering a short joyful yay, bright, close, no music",
+  "duration_secs": 1.9,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MARWRKGQ116B1W2TBNFVC6MD_67ae6899-e532-46cd-aa12-d9c8b01dde37_3a4ed8e8-6983-4659-994c-a01415c077d3.ogg",
+  "prompt": "small group of happy children cheering a short joyful yay, bright, close, no music",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MARWRKGQ116B1W2TBNFVC6MD_67ae6899-e532-46cd-aa12-d9c8b01dde37_3a4ed8e8-6983-4659-994c-a01415c077d3.mp3"
+ },
+ "sfx_sleigh": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "sleigh runners gliding fast on fresh snow with soft steady jingling harness bells and light trotting hooves, seamless loop, no music",
+  "duration_secs": 8,
+  "loop": true,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MARWRKHNNFZ1S273PCGM7DGY_cf7e4d77-4755-4828-a6ce-ee3db4970ab9_121eb7cd-60f2-4a4f-8e16-356a19c423e7.ogg",
+  "prompt": "sleigh runners gliding fast on fresh snow with soft steady jingling harness bells and light trotting hooves, seamless loop, no music",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MARWRKHNNFZ1S273PCGM7DGY_cf7e4d77-4755-4828-a6ce-ee3db4970ab9_121eb7cd-60f2-4a4f-8e16-356a19c423e7.mp3"
+ },
+ "voice_ho": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "[jolly] Ho, ho, ho!",
+  "duration_secs": 1.54,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/speech/direct_asset_generation_01MARWWG0PJQ0ZC96DEY7SNP3J_68287299-dcce-41ea-8955-2177ce137909_b4798b7b-b699-4933-ad59-9ec8be408b6c.ogg",
+  "prompt": "[jolly] Ho, ho, ho!",
+  "subtype": "speech",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/speech/direct_asset_generation_01MARWWG0PJQ0ZC96DEY7SNP3J_68287299-dcce-41ea-8955-2177ce137909_b4798b7b-b699-4933-ad59-9ec8be408b6c.mp3",
+  "voice_id": "aurelio_gentle_and_tender"
+ }
+}
