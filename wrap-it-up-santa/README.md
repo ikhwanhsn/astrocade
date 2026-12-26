@@ -34,6 +34,7 @@ The picture shrinks by itself when a phone cannot keep up.
 | `music_main` | Generated with Astrocade's music tool for this game; prompted as an original composition, not an existing song | Astrocade generation |
 | `sfx_cheer`, `sfx_sleigh` | Generated with Astrocade's sound tool for this game | Astrocade generation |
 | `voice_ho` | "Ho, ho, ho!", generated with Astrocade's speech tool | Astrocade generation |
+| Thumbnail | Generated with Astrocade's thumbnail tool from a screenshot of this game | Astrocade generation |
 | Every 3D model, shader, icon, bell and effect | Made by this game's own code | None needed |
 
 The font embedded in `index.html` is Titan One by Rodrigo Fuenzalida, SIL Open Font License 1.1. The library in `vendor/` is Three.js 0.180, MIT, cut down to the parts used.
