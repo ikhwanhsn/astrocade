@@ -116,7 +116,7 @@ export class UI {
     while (p.children.length > 3) p.firstChild.remove();
     const e = document.createElement('div');
     e.className = 'pop ' + cls;
-    e.style.left = Math.max(110, Math.min(610, x)) + 'px'; e.style.top = Math.max(380, Math.min(980, y)) + 'px';
+    e.style.left = Math.max(180, Math.min(540, x)) + 'px'; e.style.top = Math.max(380, Math.min(980, y)) + 'px';
     e.innerHTML = '<b>' + t(text) + '</b>' + (gain ? '<i>+' + number(gain) + '</i>' : '');
     e.onanimationend = () => e.remove();
     p.append(e);
