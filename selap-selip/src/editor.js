@@ -3,8 +3,9 @@ import { AREAS, ORDER, missionRide } from './areas.js';
 import { ICONS } from './icons.js';
 import { Sim } from './sim.js';
 import { GOALS, clock } from './ui.js';
+import { t } from './words.js';
 
-const KIT = { polisi: 'bump', lubang: 'hole', zebra: 'people', nyebrang: 'hand', sekolah: 'school', palang: 'train', galian: 'dig', banjir: 'flood', ayam: 'chicken' };
+const KIT = { polisi: 'bump', lubang: 'hole', zebra: 'people', nyebrang: 'hand', sekolah: 'school', palang: 'train', galian: 'dig', banjir: 'flood', ayam: 'chicken', mobil: 'selip', konvoi: 'horn', gerimis: 'rain' };
 const GOAL_LIST = [['selip', 15], ['kombo', 10], ['klakson', 3], ['mulus', 0], ['bersih', 0]];
 
 export class Editor {
@@ -50,7 +51,7 @@ export class Editor {
     const { m } = this;
     const b = (act, icon, label, of = '') => '<button class="round" data-act="' + act + '" data-of="' + of + '" aria-label="' + label + '">' + ICONS[icon] + '</button>';
     const [gi, gt] = GOALS[m.goal.type](m.goal.n);
-    this.app.ui.show('edit', '<div class="chips"></div><div class="etop"><div class="row">' + b('step', 'back', 'Sebelumnya', -1) + '<b>' + (this.n + 1) + ' · ' + m.name + '</b>' + b('step', 'next', 'Berikutnya', 1) + '</div><div class="row small"><button data-act="area">' + AREAS[m.area].name + '</button><button data-act="len" data-of="-50">−</button><i>' + m.len + ' m</i><button data-act="len" data-of="50">+</button></div>' +
+    this.app.ui.show('edit', '<div class="chips"></div><div class="etop"><div class="row">' + b('step', 'back', 'Sebelumnya', -1) + '<b>' + (this.n + 1) + ' · ' + t(m.name) + '</b>' + b('step', 'next', 'Berikutnya', 1) + '</div><div class="row small"><button data-act="area">' + t(AREAS[m.area].name) + '</button><button data-act="len" data-of="-50">−</button><i>' + m.len + ' m</i><button data-act="len" data-of="50">+</button></div>' +
       '<div class="row small"><button data-act="goal">' + ICONS[gi] + gt + '</button><button data-act="par" data-of="-5">−</button><i>' + clock(m.par) + '</i><button data-act="par" data-of="5">+</button></div><div class="row small"><button data-act="heat" data-of="-0.05">−</button><i>Padat ' + Math.round(m.heat * 100) + '%</i><button data-act="heat" data-of="0.05">+</button></div></div>' +
       '<div class="ekit">' + Object.entries(KIT).map(([k, ic]) => b('add', ic, k, k)).join('') + (this.pick >= 0 ? '<button class="round bin" data-act="bin" aria-label="Hapus">' + ICONS.bin + '</button>' : '') + '</div>');
     this.chips = this.app.ui.q('.chips');
@@ -65,7 +66,7 @@ export class Editor {
     if (a === 'par') m.par = clampTo(m.par + Number(of), 15, 600);
     if (a === 'heat') m.heat = Math.round(clampTo(m.heat + Number(of), 0, 1) * 100) / 100;
     if (a === 'goal') { const i = GOAL_LIST.findIndex(([t]) => t === m.goal.type); const [type, n] = GOAL_LIST[(i + 1) % GOAL_LIST.length]; m.goal = { type, n }; }
-    if (a === 'add') { const e = { type: of, at: Math.round(clampTo(this.s + 4, 40, m.len - 20)) }; if (of === 'galian' || of === 'lubang') e.x = 0; if (of === 'banjir') e.len = 40; m.events.push(e); this.pick = m.events.length - 1; }
+    if (a === 'add') { const e = { type: of, at: Math.round(clampTo(this.s + 4, 40, m.len - 20)) }; if (of === 'galian' || of === 'lubang') e.x = 0; if (of === 'banjir') e.len = 40; if (of === 'gerimis') e.len = 160; if (of === 'mobil') Object.assign(e, { kind: 'mpv', lane: 1, x: 0, own: 0.15 }); m.events.push(e); this.pick = m.events.length - 1; }
     if (a === 'bin' && this.pick >= 0) { m.events.splice(this.pick, 1); this.pick = -1; }
     this.stir(); this.panel();
   }

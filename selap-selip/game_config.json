@@ -10,265 +10,265 @@
   {
    "area": "kampung",
    "name": "Antar nasi uduk",
-   "len": 380,
+   "len": 340,
    "heat": 0.02,
-   "par": 33,
-   "goal": { "type": "selip", "n": 5
+   "par": 29,
+   "goal": { "type": "selip", "n": 6
    },
-   "events": [ { "type": "polisi", "at": 150 }, { "type": "nyebrang", "at": 265, "dir": 1 }
+   "events": [ { "type": "mobil", "kind": "angkot", "lane": 1, "at": 19, "own": 0.15 }, { "type": "mobil", "kind": "mpv", "lane": 1, "at": 28, "own": 0.15 }, { "type": "mobil", "kind": "hatch", "lane": 1, "at": 36, "own": 0.15 }, { "type": "mobil", "kind": "bajaj", "lane": 1, "at": 74, "x": 1.65, "own": 0.15 }, { "type": "polisi", "at": 130 }, { "type": "mobil", "kind": "bus", "lane": 1, "at": 205, "own": 0.5 }, { "type": "ayam", "at": 285, "n": 10 }
    ]
   },
   {
    "area": "kampung",
    "name": "Beli galon",
-   "len": 480,
-   "heat": 0.12,
+   "len": 508,
+   "heat": 0.22,
    "par": 43,
    "goal": { "type": "mulus", "n": 0
    },
-   "events": [ { "type": "polisi", "at": 95 }, { "type": "polisi", "at": 174 }, { "type": "lubang", "at": 235, "x": 0 }, { "type": "nyebrang", "at": 308, "dir": -1 }, { "type": "sekolah", "at": 389, "dir": -1 }
+   "events": [ { "type": "polisi", "at": 95 }, { "type": "ayam", "at": 167, "n": 10 }, { "type": "lubang", "at": 223, "x": 0 }, { "type": "nyebrang", "at": 289, "dir": -1 }, { "type": "gerimis", "at": 364, "len": 160 }, { "type": "sekolah", "at": 436, "dir": 1 }
    ]
   },
   {
    "area": "kampung",
    "name": "Jemput adik",
-   "len": 560,
-   "heat": 0.2,
-   "par": 51,
-   "goal": { "type": "klakson", "n": 2
+   "len": 676,
+   "heat": 0.43,
+   "par": 57,
+   "goal": { "type": "klakson", "n": 3
    },
-   "events": [ { "type": "polisi", "at": 95 }, { "type": "ayam", "at": 177 }, { "type": "ayam", "at": 265 }, { "type": "nyebrang", "at": 323, "dir": 1 }, { "type": "nyebrang", "at": 398, "dir": -1 }, { "type": "sekolah", "at": 458, "dir": 1 }
+   "events": [ { "type": "polisi", "at": 95 }, { "type": "ayam", "at": 166, "n": 10 }, { "type": "ayam", "at": 243 }, { "type": "nyebrang", "at": 292, "dir": 1 }, { "type": "gerimis", "at": 357, "len": 160 }, { "type": "sekolah", "at": 431, "dir": 1 }, { "type": "polisi", "at": 489 }, { "type": "konvoi", "at": 558 }
    ]
   },
   {
    "area": "kampung",
    "name": "Kondangan",
-   "len": 640,
-   "heat": 0.28,
-   "par": 58,
-   "goal": { "type": "selip", "n": 18
+   "len": 844,
+   "heat": 0.63,
+   "par": 71,
+   "goal": { "type": "selip", "n": 26
    },
-   "events": [ { "type": "polisi", "at": 95 }, { "type": "ayam", "at": 166 }, { "type": "lubang", "at": 246, "x": -1.65 }, { "type": "nyebrang", "at": 328, "dir": 1 }, { "type": "nyebrang", "at": 390, "dir": -1 }, { "type": "sekolah", "at": 451, "dir": -1 }, { "type": "polisi", "at": 511 }
+   "events": [ { "type": "polisi", "at": 95 }, { "type": "ayam", "at": 153, "n": 10 }, { "type": "lubang", "at": 219, "x": -1.65 }, { "type": "nyebrang", "at": 286, "dir": 1 }, { "type": "gerimis", "at": 337, "len": 160 }, { "type": "sekolah", "at": 402, "dir": 1 }, { "type": "polisi", "at": 472 }, { "type": "konvoi", "at": 523 }, { "type": "ayam", "at": 588 }, { "type": "lubang", "at": 636, "x": 0 }, { "type": "ayam", "at": 690, "n": 10 }, { "type": "polisi", "at": 745 }
    ]
   },
   {
    "area": "sawah",
    "name": "Bawa pupuk",
-   "len": 600,
-   "heat": 0.24,
-   "par": 54,
-   "goal": { "type": "kombo", "n": 8
+   "len": 396,
+   "heat": 0.09,
+   "par": 34,
+   "goal": { "type": "kombo", "n": 6
    },
-   "events": [ { "type": "lubang", "at": 95, "x": -1.65 }, { "type": "lubang", "at": 180, "x": 1.65 }, { "type": "ayam", "at": 240 }, { "type": "ayam", "at": 301 }, { "type": "nyebrang", "at": 369, "dir": 1 }, { "type": "nyebrang", "at": 430, "dir": -1 }, { "type": "lubang", "at": 501, "x": 0 }
+   "events": [ { "type": "lubang", "at": 95, "x": -1.65 }, { "type": "ayam", "at": 180, "n": 10 }, { "type": "polisi", "at": 267 }
    ]
   },
   {
    "area": "sawah",
    "name": "Antar bibit",
-   "len": 680,
-   "heat": 0.32,
-   "par": 62,
-   "goal": { "type": "bersih", "n": 0
+   "len": 564,
+   "heat": 0.29,
+   "par": 47,
+   "goal": { "type": "selip", "n": 18
    },
-   "events": [ { "type": "lubang", "at": 95, "x": 0 }, { "type": "polisi", "at": 173 }, { "type": "polisi", "at": 235 }, { "type": "galian", "at": 288, "x": 0 }, { "type": "nyebrang", "at": 359, "dir": -1 }, { "type": "nyebrang", "at": 432, "dir": -1 }, { "type": "lubang", "at": 503, "x": 0 }, { "type": "lubang", "at": 563, "x": -1.65 }
+   "events": [ { "type": "lubang", "at": 95, "x": 0 }, { "type": "ayam", "at": 170, "n": 10 }, { "type": "polisi", "at": 229 }, { "type": "galian", "at": 281, "x": 0 }, { "type": "ayam", "at": 348, "n": 10 }, { "type": "lubang", "at": 421, "x": -1.65 }, { "type": "lubang", "at": 497, "x": 1.65 }
    ]
   },
   {
    "area": "sawah",
    "name": "Ke rumah nenek",
-   "len": 740,
-   "heat": 0.38,
-   "par": 68,
+   "len": 732,
+   "heat": 0.5,
+   "par": 61,
    "goal": { "type": "klakson", "n": 3
    },
-   "events": [ { "type": "lubang", "at": 95, "x": -1.65 }, { "type": "lubang", "at": 152, "x": 1.65 }, { "type": "ayam", "at": 221 }, { "type": "galian", "at": 274, "x": -3.3 }, { "type": "nyebrang", "at": 354, "dir": -1 }, { "type": "nyebrang", "at": 418, "dir": -1 }, { "type": "lubang", "at": 475, "x": 1.65 }, { "type": "lubang", "at": 549, "x": -1.65 }, { "type": "ayam", "at": 623 }
+   "events": [ { "type": "lubang", "at": 95, "x": -1.65 }, { "type": "ayam", "at": 147, "n": 10 }, { "type": "ayam", "at": 221 }, { "type": "ayam", "at": 284 }, { "type": "ayam", "at": 355, "n": 10 }, { "type": "lubang", "at": 427, "x": 0 }, { "type": "lubang", "at": 485, "x": 0 }, { "type": "gerimis", "at": 536, "len": 160 }, { "type": "ayam", "at": 611 }, { "type": "ayam", "at": 670 }
    ]
   },
   {
    "area": "sawah",
    "name": "Panen raya",
-   "len": 820,
-   "heat": 0.45,
+   "len": 900,
+   "heat": 0.7,
    "par": 75,
-   "goal": { "type": "selip", "n": 26
+   "goal": { "type": "kombo", "n": 14
    },
-   "events": [ { "type": "lubang", "at": 95, "x": 0 }, { "type": "lubang", "at": 154, "x": 1.65 }, { "type": "polisi", "at": 214 }, { "type": "galian", "at": 275, "x": -3.3 }, { "type": "nyebrang", "at": 340, "dir": 1 }, { "type": "nyebrang", "at": 416, "dir": -1 }, { "type": "lubang", "at": 481, "x": -1.65 }, { "type": "polisi", "at": 562 }, { "type": "ayam", "at": 641 }, { "type": "galian", "at": 712, "x": -3.3 }
+   "events": [ { "type": "lubang", "at": 95, "x": 0 }, { "type": "ayam", "at": 145, "n": 10 }, { "type": "polisi", "at": 214 }, { "type": "ayam", "at": 265 }, { "type": "ayam", "at": 330, "n": 10 }, { "type": "lubang", "at": 385, "x": -1.65 }, { "type": "lubang", "at": 450, "x": 1.65 }, { "type": "gerimis", "at": 505, "len": 160 }, { "type": "ayam", "at": 549 }, { "type": "galian", "at": 606, "x": 0 }, { "type": "ayam", "at": 667, "n": 10 }, { "type": "nyebrang", "at": 718, "dir": -1 }, { "type": "lubang", "at": 770, "x": 0 }, { "type": "ayam", "at": 836, "n": 10 }
    ]
   },
   {
    "area": "kota",
    "name": "Telat absen",
-   "len": 640,
-   "heat": 0.34,
-   "par": 59,
-   "goal": { "type": "selip", "n": 22
+   "len": 368,
+   "heat": 0.05,
+   "par": 36,
+   "goal": { "type": "selip", "n": 9
    },
-   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "nyebrang", "at": 174, "dir": 1 }, { "type": "lubang", "at": 247, "x": -1.65 }, { "type": "zebra", "at": 302, "dir": -1 }, { "type": "zebra", "at": 361, "dir": 1 }, { "type": "zebra", "at": 431, "dir": -1 }, { "type": "nyebrang", "at": 497, "dir": -1 }, { "type": "lubang", "at": 567, "x": -1.65 }
+   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "gerimis", "at": 179, "len": 160 }, { "type": "lubang", "at": 242, "x": 1.65 }, { "type": "lubang", "at": 303, "x": 0 }
    ]
   },
   {
    "area": "kota",
    "name": "Antar dokumen",
-   "len": 720,
-   "heat": 0.42,
-   "par": 66,
-   "goal": { "type": "mulus", "n": 0
+   "len": 536,
+   "heat": 0.26,
+   "par": 52,
+   "goal": { "type": "kombo", "n": 12
    },
-   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "galian", "at": 148, "x": 0 }, { "type": "galian", "at": 225, "x": 0 }, { "type": "lubang", "at": 298, "x": 1.65 }, { "type": "zebra", "at": 378, "dir": -1 }, { "type": "nyebrang", "at": 439, "dir": -1 }, { "type": "nyebrang", "at": 495, "dir": -1 }, { "type": "galian", "at": 566, "x": -3.3 }, { "type": "lubang", "at": 625, "x": 0 }
+   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "gerimis", "at": 148, "len": 160 }, { "type": "lubang", "at": 211, "x": 0 }, { "type": "zebra", "at": 279, "dir": 1 }, { "type": "konvoi", "at": 361 }, { "type": "nyebrang", "at": 444, "dir": 1 }
    ]
   },
   {
    "area": "kota",
    "name": "Wawancara kerja",
-   "len": 800,
-   "heat": 0.48,
-   "par": 74,
-   "goal": { "type": "bersih", "n": 0
+   "len": 704,
+   "heat": 0.46,
+   "par": 68,
+   "goal": { "type": "mulus", "n": 0
    },
-   "events": [ { "type": "nyebrang", "at": 95, "dir": -1 }, { "type": "galian", "at": 166, "x": -3.3 }, { "type": "lubang", "at": 238, "x": -1.65 }, { "type": "zebra", "at": 293, "dir": -1 }, { "type": "zebra", "at": 370, "dir": -1 }, { "type": "nyebrang", "at": 449, "dir": 1 }, { "type": "galian", "at": 513, "x": 0 }, { "type": "galian", "at": 591, "x": -3.3 }, { "type": "lubang", "at": 654, "x": 0 }, { "type": "zebra", "at": 732, "dir": 1 }
+   "events": [ { "type": "nyebrang", "at": 95, "dir": -1 }, { "type": "gerimis", "at": 163, "len": 160 }, { "type": "lubang", "at": 218, "x": 0 }, { "type": "lubang", "at": 267, "x": 0 }, { "type": "konvoi", "at": 342 }, { "type": "nyebrang", "at": 398, "dir": -1 }, { "type": "nyebrang", "at": 471, "dir": 1 }, { "type": "konvoi", "at": 546 }, { "type": "lubang", "at": 621, "x": -1.65 }
    ]
   },
   {
    "area": "kota",
    "name": "Rapat pagi",
-   "len": 880,
-   "heat": 0.55,
-   "par": 81,
-   "goal": { "type": "kombo", "n": 16
+   "len": 872,
+   "heat": 0.67,
+   "par": 84,
+   "goal": { "type": "selip", "n": 32
    },
-   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "galian", "at": 151, "x": 3.3 }, { "type": "lubang", "at": 211, "x": 0 }, { "type": "lubang", "at": 283, "x": 0 }, { "type": "zebra", "at": 352, "dir": 1 }, { "type": "nyebrang", "at": 421, "dir": 1 }, { "type": "galian", "at": 481, "x": 3.3 }, { "type": "lubang", "at": 549, "x": 0 }, { "type": "zebra", "at": 610, "dir": -1 }, { "type": "zebra", "at": 682, "dir": 1 }, { "type": "nyebrang", "at": 759, "dir": 1 }
+   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "gerimis", "at": 146, "len": 160 }, { "type": "galian", "at": 210, "x": 3.3 }, { "type": "zebra", "at": 269, "dir": 1 }, { "type": "konvoi", "at": 325 }, { "type": "zebra", "at": 371, "dir": -1 }, { "type": "nyebrang", "at": 431, "dir": 1 }, { "type": "konvoi", "at": 494 }, { "type": "zebra", "at": 555, "dir": 1 }, { "type": "zebra", "at": 610, "dir": -1 }, { "type": "konvoi", "at": 676 }, { "type": "galian", "at": 728, "x": 0 }, { "type": "lubang", "at": 778, "x": -1.65 }
    ]
   },
   {
    "area": "pasar",
    "name": "Belanja Ibu",
-   "len": 600,
-   "heat": 0.42,
-   "par": 57,
+   "len": 424,
+   "heat": 0.12,
+   "par": 39,
    "goal": { "type": "klakson", "n": 4
    },
-   "events": [ { "type": "lubang", "at": 95, "x": -1.65 }, { "type": "zebra", "at": 159, "dir": 1 }, { "type": "galian", "at": 217, "x": -3.3 }, { "type": "ayam", "at": 299 }, { "type": "lubang", "at": 376, "x": 0 }, { "type": "nyebrang", "at": 443, "dir": 1 }, { "type": "nyebrang", "at": 519, "dir": 1 }
+   "events": [ { "type": "lubang", "at": 95, "x": -1.65 }, { "type": "ayam", "at": 164, "n": 10 }, { "type": "zebra", "at": 226, "dir": -1 }, { "type": "ayam", "at": 289 }, { "type": "gerimis", "at": 373, "len": 160 }
    ]
   },
   {
    "area": "pasar",
    "name": "Cari takjil",
-   "len": 680,
-   "heat": 0.5,
-   "par": 64,
-   "goal": { "type": "selip", "n": 26
+   "len": 592,
+   "heat": 0.33,
+   "par": 54,
+   "goal": { "type": "selip", "n": 18
    },
-   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "lubang", "at": 155, "x": 1.65 }, { "type": "zebra", "at": 206, "dir": 1 }, { "type": "galian", "at": 265, "x": 3.3 }, { "type": "ayam", "at": 314 }, { "type": "nyebrang", "at": 372, "dir": 1 }, { "type": "lubang", "at": 421, "x": -1.65 }, { "type": "lubang", "at": 500, "x": 0 }, { "type": "zebra", "at": 556, "dir": 1 }, { "type": "ayam", "at": 625 }
+   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "ayam", "at": 156, "n": 10 }, { "type": "zebra", "at": 235, "dir": 1 }, { "type": "galian", "at": 293, "x": -3.3 }, { "type": "gerimis", "at": 373, "len": 160 }, { "type": "lubang", "at": 438, "x": 1.65 }, { "type": "nyebrang", "at": 501, "dir": -1 }
    ]
   },
   {
    "area": "pasar",
    "name": "Obral akbar",
-   "len": 740,
-   "heat": 0.56,
+   "len": 760,
+   "heat": 0.53,
    "par": 70,
    "goal": { "type": "mulus", "n": 0
    },
-   "events": [ { "type": "nyebrang", "at": 95, "dir": -1 }, { "type": "lubang", "at": 145, "x": 0 }, { "type": "galian", "at": 193, "x": 3.3 }, { "type": "galian", "at": 263, "x": 0 }, { "type": "lubang", "at": 338, "x": 1.65 }, { "type": "lubang", "at": 408, "x": 1.65 }, { "type": "nyebrang", "at": 479, "dir": -1 }, { "type": "lubang", "at": 544, "x": -1.65 }, { "type": "zebra", "at": 614, "dir": -1 }, { "type": "ayam", "at": 685 }
+   "events": [ { "type": "nyebrang", "at": 95, "dir": -1 }, { "type": "ayam", "at": 143, "n": 10 }, { "type": "zebra", "at": 202, "dir": -1 }, { "type": "ayam", "at": 274 }, { "type": "gerimis", "at": 329, "len": 160 }, { "type": "nyebrang", "at": 402, "dir": -1 }, { "type": "nyebrang", "at": 469, "dir": -1 }, { "type": "konvoi", "at": 538 }, { "type": "galian", "at": 606, "x": -3.3 }, { "type": "ayam", "at": 659 }
    ]
   },
   {
    "area": "pasar",
    "name": "Pasar malam",
-   "len": 820,
-   "heat": 0.62,
-   "par": 77,
-   "goal": { "type": "kombo", "n": 18
+   "len": 928,
+   "heat": 0.73,
+   "par": 85,
+   "goal": { "type": "kombo", "n": 20
    },
-   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "lubang", "at": 161, "x": 0 }, { "type": "zebra", "at": 221, "dir": -1 }, { "type": "galian", "at": 291, "x": -3.3 }, { "type": "ayam", "at": 358 }, { "type": "lubang", "at": 410, "x": -1.65 }, { "type": "nyebrang", "at": 472, "dir": 1 }, { "type": "zebra", "at": 524, "dir": -1 }, { "type": "zebra", "at": 597, "dir": -1 }, { "type": "galian", "at": 657, "x": -3.3 }, { "type": "ayam", "at": 723 }
+   "events": [ { "type": "nyebrang", "at": 95, "dir": 1 }, { "type": "ayam", "at": 155, "n": 10 }, { "type": "zebra", "at": 210, "dir": 1 }, { "type": "ayam", "at": 268 }, { "type": "gerimis", "at": 313, "len": 160 }, { "type": "lubang", "at": 375, "x": -1.65 }, { "type": "nyebrang", "at": 426, "dir": -1 }, { "type": "konvoi", "at": 480 }, { "type": "galian", "at": 527, "x": 3.3 }, { "type": "galian", "at": 593, "x": 0 }, { "type": "ayam", "at": 647, "n": 10 }, { "type": "nyebrang", "at": 691, "dir": 1 }, { "type": "lubang", "at": 756, "x": 0 }, { "type": "konvoi", "at": 823 }, { "type": "zebra", "at": 875, "dir": -1 }
    ]
   },
   {
    "area": "layang",
    "name": "Kejar kereta",
-   "len": 760,
-   "heat": 0.5,
-   "par": 71,
-   "goal": { "type": "selip", "n": 30
+   "len": 452,
+   "heat": 0.16,
+   "par": 48,
+   "goal": { "type": "selip", "n": 14
    },
-   "events": [ { "type": "galian", "at": 95, "x": 3.3 }, { "type": "nyebrang", "at": 153, "dir": 1 }, { "type": "zebra", "at": 217, "dir": 1 }, { "type": "zebra", "at": 279, "dir": 1 }, { "type": "lubang", "at": 353, "x": 1.65 }, { "type": "palang", "at": 430 }, { "type": "galian", "at": 540, "x": -3.3 }, { "type": "zebra", "at": 607, "dir": -1 }, { "type": "zebra", "at": 685, "dir": 1 }
+   "events": [ { "type": "lubang", "at": 95, "x": 1.65 }, { "type": "palang", "at": 158 }, { "type": "nyebrang", "at": 256, "dir": -1 }, { "type": "zebra", "at": 311, "dir": 1 }, { "type": "konvoi", "at": 365 }
    ]
   },
   {
    "area": "layang",
    "name": "Nonton konser",
-   "len": 840,
-   "heat": 0.58,
-   "par": 78,
-   "goal": { "type": "kombo", "n": 20
+   "len": 620,
+   "heat": 0.36,
+   "par": 66,
+   "goal": { "type": "kombo", "n": 14
    },
-   "events": [ { "type": "galian", "at": 95, "x": -3.3 }, { "type": "nyebrang", "at": 150, "dir": -1 }, { "type": "zebra", "at": 216, "dir": -1 }, { "type": "lubang", "at": 277, "x": -1.65 }, { "type": "palang", "at": 342 }, { "type": "galian", "at": 444, "x": 3.3 }, { "type": "galian", "at": 504, "x": -3.3 }, { "type": "nyebrang", "at": 570, "dir": 1 }, { "type": "lubang", "at": 642, "x": 1.65 }, { "type": "lubang", "at": 695, "x": 1.65 }, { "type": "lubang", "at": 768, "x": 1.65 }
+   "events": [ { "type": "galian", "at": 95, "x": -3.3 }, { "type": "gerimis", "at": 152, "len": 160 }, { "type": "zebra", "at": 231, "dir": -1 }, { "type": "zebra", "at": 307, "dir": -1 }, { "type": "konvoi", "at": 366 }, { "type": "galian", "at": 440, "x": 3.3 }, { "type": "galian", "at": 519, "x": 0 }
    ]
   },
   {
    "area": "layang",
    "name": "Kencan pertama",
-   "len": 900,
-   "heat": 0.64,
+   "len": 788,
+   "heat": 0.56,
    "par": 84,
    "goal": { "type": "bersih", "n": 0
    },
-   "events": [ { "type": "galian", "at": 95, "x": 0 }, { "type": "galian", "at": 144, "x": 0 }, { "type": "zebra", "at": 200, "dir": 1 }, { "type": "lubang", "at": 264, "x": -1.65 }, { "type": "palang", "at": 334 }, { "type": "lubang", "at": 439, "x": -1.65 }, { "type": "galian", "at": 499, "x": 3.3 }, { "type": "nyebrang", "at": 550, "dir": -1 }, { "type": "lubang", "at": 619, "x": 1.65 }, { "type": "lubang", "at": 671, "x": -1.65 }, { "type": "lubang", "at": 728, "x": 0 }, { "type": "nyebrang", "at": 786, "dir": 1 }
+   "events": [ { "type": "galian", "at": 95, "x": 0 }, { "type": "gerimis", "at": 143, "len": 160 }, { "type": "nyebrang", "at": 198, "dir": -1 }, { "type": "lubang", "at": 244, "x": 0 }, { "type": "konvoi", "at": 297 }, { "type": "galian", "at": 367, "x": -3.3 }, { "type": "nyebrang", "at": 417, "dir": 1 }, { "type": "palang", "at": 486 }, { "type": "lubang", "at": 572, "x": 1.65 }, { "type": "lubang", "at": 644, "x": -1.65 }, { "type": "konvoi", "at": 701 }
    ]
   },
   {
    "area": "layang",
    "name": "Malam minggu",
-   "len": 980,
-   "heat": 0.7,
-   "par": 91,
-   "goal": { "type": "selip", "n": 42
+   "len": 956,
+   "heat": 0.77,
+   "par": 101,
+   "goal": { "type": "selip", "n": 36
    },
-   "events": [ { "type": "palang", "at": 95 }, { "type": "galian", "at": 205, "x": 3.3 }, { "type": "nyebrang", "at": 266, "dir": 1 }, { "type": "zebra", "at": 311, "dir": -1 }, { "type": "lubang", "at": 375, "x": -1.65 }, { "type": "galian", "at": 446, "x": -3.3 }, { "type": "galian", "at": 495, "x": -3.3 }, { "type": "nyebrang", "at": 564, "dir": 1 }, { "type": "zebra", "at": 613, "dir": -1 }, { "type": "lubang", "at": 675, "x": 0 }, { "type": "lubang", "at": 725, "x": 1.65 }, { "type": "galian", "at": 793, "x": 0 }, { "type": "zebra", "at": 844, "dir": -1 }, { "type": "lubang", "at": 891, "x": 0 }
+   "events": [ { "type": "palang", "at": 95 }, { "type": "gerimis", "at": 200, "len": 160 }, { "type": "zebra", "at": 264, "dir": 1 }, { "type": "zebra", "at": 311, "dir": 1 }, { "type": "konvoi", "at": 377 }, { "type": "lubang", "at": 441, "x": 1.65 }, { "type": "galian", "at": 507, "x": -3.3 }, { "type": "lubang", "at": 552, "x": 1.65 }, { "type": "zebra", "at": 604, "dir": 1 }, { "type": "lubang", "at": 655, "x": 0 }, { "type": "konvoi", "at": 700 }, { "type": "galian", "at": 746, "x": 3.3 }, { "type": "nyebrang", "at": 809, "dir": -1 }, { "type": "konvoi", "at": 856 }
    ]
   },
   {
    "area": "hujan",
    "name": "Beli martabak",
-   "len": 760,
-   "heat": 0.6,
-   "par": 72,
+   "len": 480,
+   "heat": 0.19,
+   "par": 48,
    "goal": { "type": "mulus", "n": 0
    },
-   "events": [ { "type": "banjir", "at": 95, "len": 38 }, { "type": "lubang", "at": 147, "x": 1.65 }, { "type": "lubang", "at": 197, "x": 0 }, { "type": "nyebrang", "at": 248, "dir": -1 }, { "type": "galian", "at": 312, "x": 0 }, { "type": "banjir", "at": 367, "len": 49 }, { "type": "banjir", "at": 419, "len": 49 }, { "type": "lubang", "at": 476, "x": -1.65 }, { "type": "nyebrang", "at": 535, "dir": -1 }, { "type": "nyebrang", "at": 589, "dir": -1 }, { "type": "zebra", "at": 642, "dir": -1 }, { "type": "zebra", "at": 706, "dir": -1 }
+   "events": [ { "type": "banjir", "at": 95, "len": 38 }, { "type": "banjir", "at": 154, "len": 53 }, { "type": "lubang", "at": 209, "x": 0 }, { "type": "nyebrang", "at": 266, "dir": -1 }, { "type": "konvoi", "at": 338 }, { "type": "zebra", "at": 407, "dir": -1 }
    ]
   },
   {
    "area": "hujan",
    "name": "Pulang lembur",
-   "len": 860,
-   "heat": 0.68,
-   "par": 81,
+   "len": 648,
+   "heat": 0.39,
+   "par": 64,
    "goal": { "type": "klakson", "n": 4
    },
-   "events": [ { "type": "banjir", "at": 95, "len": 44 }, { "type": "banjir", "at": 168, "len": 32 }, { "type": "lubang", "at": 216, "x": 1.65 }, { "type": "galian", "at": 287, "x": 3.3 }, { "type": "galian", "at": 348, "x": 0 }, { "type": "banjir", "at": 402, "len": 45 }, { "type": "banjir", "at": 466, "len": 37 }, { "type": "lubang", "at": 521, "x": 0 }, { "type": "lubang", "at": 573, "x": 1.65 }, { "type": "galian", "at": 625, "x": 3.3 }, { "type": "galian", "at": 679, "x": -3.3 }, { "type": "banjir", "at": 745, "len": 41 }, { "type": "banjir", "at": 794, "len": 49 }
+   "events": [ { "type": "banjir", "at": 95, "len": 44 }, { "type": "banjir", "at": 173, "len": 32 }, { "type": "lubang", "at": 225, "x": 1.65 }, { "type": "galian", "at": 302, "x": 3.3 }, { "type": "konvoi", "at": 368 }, { "type": "zebra", "at": 428, "dir": -1 }, { "type": "banjir", "at": 496, "len": 37 }, { "type": "ayam", "at": 555, "n": 10 }
    ]
   },
   {
    "area": "hujan",
    "name": "Obat buat Ibu",
-   "len": 960,
-   "heat": 0.76,
-   "par": 91,
-   "goal": { "type": "kombo", "n": 24
+   "len": 816,
+   "heat": 0.6,
+   "par": 81,
+   "goal": { "type": "kombo", "n": 18
    },
-   "events": [ { "type": "banjir", "at": 95, "len": 30 }, { "type": "banjir", "at": 156, "len": 50 }, { "type": "nyebrang", "at": 215, "dir": 1 }, { "type": "nyebrang", "at": 264, "dir": 1 }, { "type": "galian", "at": 316, "x": 3.3 }, { "type": "zebra", "at": 370, "dir": -1 }, { "type": "banjir", "at": 437, "len": 54 }, { "type": "banjir", "at": 487, "len": 47 }, { "type": "nyebrang", "at": 535, "dir": 1 }, { "type": "galian", "at": 587, "x": -3.3 }, { "type": "zebra", "at": 643, "dir": -1 }, { "type": "zebra", "at": 706, "dir": 1 }, { "type": "banjir", "at": 772, "len": 47 }, { "type": "lubang", "at": 826, "x": -1.65 }, { "type": "lubang", "at": 871, "x": 0 }
+   "events": [ { "type": "banjir", "at": 95, "len": 30 }, { "type": "banjir", "at": 157, "len": 50 }, { "type": "nyebrang", "at": 218, "dir": 1 }, { "type": "nyebrang", "at": 268, "dir": 1 }, { "type": "konvoi", "at": 321 }, { "type": "zebra", "at": 388, "dir": 1 }, { "type": "banjir", "at": 452, "len": 35 }, { "type": "ayam", "at": 524, "n": 10 }, { "type": "nyebrang", "at": 578, "dir": 1 }, { "type": "nyebrang", "at": 642, "dir": 1 }, { "type": "banjir", "at": 701, "len": 39 }
    ]
   },
   {
    "area": "hujan",
    "name": "Sampai rumah",
-   "len": 1100,
-   "heat": 0.85,
-   "par": 103,
+   "len": 984,
+   "heat": 0.8,
+   "par": 97,
    "goal": { "type": "bersih", "n": 0
    },
-   "events": [ { "type": "banjir", "at": 95, "len": 43 }, { "type": "banjir", "at": 137, "len": 30 }, { "type": "lubang", "at": 190, "x": 0 }, { "type": "galian", "at": 236, "x": 0 }, { "type": "galian", "at": 290, "x": -3.3 }, { "type": "zebra", "at": 355, "dir": 1 }, { "type": "banjir", "at": 397, "len": 38 }, { "type": "banjir", "at": 459, "len": 44 }, { "type": "lubang", "at": 524, "x": -1.65 }, { "type": "galian", "at": 577, "x": 3.3 }, { "type": "galian", "at": 621, "x": 3.3 }, { "type": "banjir", "at": 669, "len": 37 }, { "type": "banjir", "at": 717, "len": 46 }, { "type": "banjir", "at": 778, "len": 43 }, { "type": "nyebrang", "at": 820, "dir": -1 }, { "type": "nyebrang", "at": 869, "dir": -1 }, { "type": "zebra", "at": 925, "dir": 1 }, { "type": "zebra", "at": 969, "dir": 1 }, { "type": "banjir", "at": 1035, "len": 38 }
+   "events": [ { "type": "banjir", "at": 95, "len": 43 }, { "type": "banjir", "at": 136, "len": 30 }, { "type": "lubang", "at": 188, "x": 0 }, { "type": "galian", "at": 233, "x": 0 }, { "type": "konvoi", "at": 285 }, { "type": "banjir", "at": 331, "len": 40 }, { "type": "banjir", "at": 376, "len": 37 }, { "type": "ayam", "at": 427, "n": 10 }, { "type": "nyebrang", "at": 470, "dir": -1 }, { "type": "nyebrang", "at": 513, "dir": 1 }, { "type": "banjir", "at": 577, "len": 30 }, { "type": "banjir", "at": 630, "len": 35 }, { "type": "banjir", "at": 683, "len": 34 }, { "type": "konvoi", "at": 744 }, { "type": "lubang", "at": 804, "x": 0 }, { "type": "galian", "at": 845, "x": 3.3 }, { "type": "ayam", "at": 893, "n": 10 }
    ]
   }
  ],
@@ -276,5 +276,31 @@
   "leaderboard": {
    "sort_ascending": false
   }
- }
+ },
+ "order": [
+  0,
+  8,
+  4,
+  12,
+  16,
+  20,
+  1,
+  9,
+  5,
+  13,
+  17,
+  21,
+  2,
+  10,
+  6,
+  14,
+  18,
+  22,
+  3,
+  11,
+  7,
+  15,
+  19,
+  23
+ ]
 }

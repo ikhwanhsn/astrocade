@@ -1,4 +1,4 @@
-// node test/bots.mjs endless [runs] | missions [runs] [area 0-5] | walls [runs]
+// node test/bots.mjs endless [runs] | missions [runs] [day 0-3] | walls [runs]
 import fs from 'node:fs';
 import { endlessRide, missionRide } from '../src/areas.js';
 import { EDGE, Sim, dice } from '../src/sim.js';
@@ -31,9 +31,10 @@ export function reached(m, sim) {
   return { selip: sim.selips >= g.n, kombo: sim.best >= g.n, klakson: sim.honks <= g.n, mulus: sim.crashes === 0, bersih: sim.scrapes + sim.crashes === 0 }[g.type];
 }
 
-if (what === 'missions') config.missions.forEach((m, i) => {
-  if (process.argv[4] && Math.floor(i / 4) !== Number(process.argv[4])) return;
-  const out = [String(i + 1).padStart(2), m.name.padEnd(18), String(m.len).padStart(5) + ' m'];
+if (what === 'missions') config.order.forEach((i, place) => {
+  if (process.argv[4] && Math.floor(place / 6) !== Number(process.argv[4])) return;
+  const m = config.missions[i];
+  const out = [String(place + 1).padStart(2), m.name.padEnd(18), String(m.len).padStart(5) + ' m'];
   for (const skill of Object.keys(SKILLS)) {
     const all = Array.from({ length: runs }, (_, k) => ride(missionRide(m), skill, k * 131 + i));
     const won = all.filter((r) => r.sim.state === 'sampai');

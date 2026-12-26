@@ -21,6 +21,9 @@ export const BIKES = {
   trail: { top: 1.06, pull: 1.1, turn: 1.1, stop: 0.95, rough: true },
 };
 
+// Hazards that traffic may drive over or through.
+const LOOSE = { lubang: 1, ayam: 1, banjir: 1, gerimis: 1, mobil: 1, konvoi: 1 };
+
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export function dice(seed) {
@@ -29,7 +32,7 @@ export function dice(seed) {
 }
 
 export class Sim {
-  constructor(ride, { bike = 'bebek', tuning = {}, easy = false, seed = 1, on = () => {} } = {}) {
+  constructor(ride, { bike = 'bebek', tuning = {}, easy = false, first = false, seed = 1, on = () => {} } = {}) {
     this.ride = ride;
     this.rnd = dice(seed);
     this.on = on;
@@ -50,7 +53,10 @@ export class Sim {
     this.nextAct = 3; this.id = 0;
     this.front = [0, 0, 0]; this.bikeFront = 30;
     this.planned = [...(ride.events || [])].map((e) => ({ ...e })).sort((a, b) => a.at - b.at);
-    this.endlessAt = 90;
+    this.endlessAt = 90; this.odd = 0;
+    this.rain = 0;
+    // Someone's very first metres: bumping into things slows the bike but does not bring it down.
+    this.soft = first ? 100 : 0;
     LANES.forEach((_, i) => { this.front[i] = 16 + this.rnd() * 10 + (i === 1 ? 6 : 0); });
     this.fill(true);
   }
@@ -58,6 +64,8 @@ export class Sim {
   // Difficulty between 0 and 1. A mission names its own; the endless ride climbs.
   get heat() { return this.ride.endless ? Math.min(1, 0.2 + this.s / 2000) : this.ride.heat; }
   get mult() { return Math.min(5, 1 + Math.floor(this.combo / 4)); }
+  // Past the arch the road is clear, so arriving can roll straight on.
+  get end() { return this.ride.endless ? Infinity : this.ride.len + 6; }
   get oncoming() { return this.look().twoWay; }
   look(s = this.s) { return this.ride.lookAt ? this.ride.lookAt(s) : this.ride; }
 
@@ -78,7 +86,7 @@ export class Sim {
         const gap = against ? 26 + this.rnd() * 44 : (k.slow ? 3 : 1.7) + (this.rnd() * (5.8 - heat * 2.8) + (this.rnd() < 0.15 ? 7 : 0)) / this.crowd;
         const s = edge + gap + k.l / 2;
         this.front[i] = edge = s + k.l / 2;
-        if (this.reserved(s, k.l)) continue;
+        if (this.reserved(s, k.l) || s > this.end) continue;
         if (k.cart && i !== 0) continue;
         this.car(kind, i, s, against ? -1 : 1);
       }
@@ -86,7 +94,7 @@ export class Sim {
     if (this.bikeFront < far) {
       this.bikeFront = Math.max(this.bikeFront, first ? 30 : far - 5) + (34 - heat * 14) * (0.6 + this.rnd() * 0.8);
       const gap = this.look(this.bikeFront).twoWay ? -1.65 : this.rnd() < 0.5 ? -1.65 : 1.65;
-      if (!this.reserved(this.bikeFront, 4)) {
+      if (!this.reserved(this.bikeFront, 4) && this.bikeFront < this.end) {
         const c = this.car(this.pick(['npc_matik', 'npc_matik', 'npc_bonceng', 'npc_kerupuk']), gap < 0 ? 0.5 : 1.5, this.bikeFront, 1);
         c.x = c.home = c.tx = gap;
       }
@@ -94,7 +102,7 @@ export class Sim {
   }
 
   reserved(s, l) {
-    return this.planned.some((e) => e.type !== 'lubang' && e.type !== 'ayam' && e.type !== 'banjir' && Math.abs(e.at - s) < l / 2 + (e.type === 'galian' ? 9 : 5)) || this.fixed.some((f) => f.type !== 'lubang' && f.type !== 'banjir' && Math.abs(f.s - s) < l / 2 + 6);
+    return this.planned.some((e) => !LOOSE[e.type] && Math.abs(e.at - s) < l / 2 + (e.type === 'galian' ? 9 : 5)) || this.fixed.some((f) => !LOOSE[f.type] && Math.abs(f.s - s) < l / 2 + 6);
   }
 
   car(kind, lane, s, dir) {
@@ -176,6 +184,7 @@ export class Sim {
     this.combo++;
     this.best = Math.max(this.best, this.combo);
     this.comboT = 5.2;
+    if (this.combo % 10 === 0) { const bonus = this.combo * 25; this.points += bonus; this.charge = this.hornMax; this.on('puncak', { combo: this.combo, bonus }); }
     const gain = base * this.mult;
     this.points += gain;
     this.on('nilai', { name, gain, combo: this.combo, ...extra });
@@ -210,18 +219,17 @@ export class Sim {
     if (this.ghost > 0 && this.ghost < 0.2 && !clear) this.ghost = 0.2;
     for (const f of this.fixed) this.hazard(f);
     for (const p of this.people) {
-      if (p.gone) continue;
+      if (p.gone || p.startled) continue;
       const near = Math.abs(p.s - this.s) < LONG + 0.2 && Math.abs(p.x - this.x) < HALF + 0.2;
       if (!near) continue;
       if (p.kind === 'ayam') { if (!p.fled) { p.fled = 1; this.lose('ayam'); this.on('ayam', p); } continue; }
       if (this.ghost) continue;
       if (this.v < 2.6) { this.v = 0; this.s = Math.min(this.s, p.s - LONG - 0.2); continue; }
-      this.crashes++;
-      this.state = 'habis';
-      this.why = 'orang';
       p.startled = true;
       this.on('orang', p);
-      this.on('habis', { why: 'orang' });
+      // On an errand it costs two chances; the endless ride is over.
+      this.chances = this.ride.endless ? 1 : Math.max(1, this.chances - 1);
+      this.fall('orang');
       return;
     }
   }
@@ -248,7 +256,7 @@ export class Sim {
       c.bumped = this.t;
       this.scrapes++;
       // One brush sets the bike swaying; another before it settles brings it down.
-      if (this.sway > 0 && this.v - c.v * c.dir > 4) { this.fall('oleng', c); return; }
+      if (this.sway > 0 && this.s > this.soft && this.v - c.v * c.dir > 4) { this.fall('oleng', c); return; }
       this.sway = 2.6;
       this.v *= 0.62;
       this.wobble = 0.45;
@@ -257,7 +265,7 @@ export class Sim {
       return;
     }
     const slam = this.v - c.v * c.dir;
-    if (c.dir > 0 && slam < 4.2) {
+    if (c.dir > 0 && (slam < 4.2 || this.s < this.soft)) {
       // Rolling up to a bumper is not a crash.
       this.s = Math.min(this.s, c.s - c.k.l / 2 - LONG - 0.01);
       this.v = Math.max(0, Math.min(this.v, c.v * 0.9));
@@ -383,6 +391,16 @@ export class Sim {
     }
   }
 
+  // Puts one vehicle on a spot, clearing whoever was there.
+  place(kind, lane, s, x, own = 1) {
+    const k = KINDS[kind];
+    const at = x ?? LANES[lane];
+    this.cars = this.cars.filter((c) => Math.abs(c.s - s) > (c.k.l + k.l) / 2 + 2 || Math.abs(c.x - at) > (c.k.w + k.w) / 2 + (x === undefined ? 0.1 : 1.2));
+    const c = this.car(kind, lane, s, 1);
+    c.x = c.home = c.tx = at; c.own = own; c.cool = own < 0.5 ? 99 : 6; c.v = own < 0.5 ? 0 : 3;
+    return c;
+  }
+
   // Free road ahead of a vehicle.
   ahead(c) {
     let gap = 99;
@@ -447,11 +465,16 @@ export class Sim {
     if (this.ride.endless) this.invent();
     while (this.planned.length && this.planned[0].at < this.s + SEEN) {
       const e = this.planned.shift();
+      if (e.type === 'mobil') { this.place(e.kind, e.lane, e.at, e.x, e.own); continue; }
+      if (e.type === 'konvoi') { for (let i = 0; i < 3; i++) this.place('bus', 1, e.at + i * 14, undefined, 0.9); continue; }
       if (e.type === 'zebra' || e.type === 'sekolah') this.fixed.push({ ...e, s: e.at });
       else if (e.type === 'ayam' || e.type === 'nyebrang') this.fixed.push({ ...e, s: e.at, hidden: true });
       else this.fixed.push({ ...e, s: e.at, x: e.x ?? this.pick([-1.65, 0, 1.65]) });
       if (e.type === 'galian') { const x = e.x ?? -3.3; const f = this.fixed[this.fixed.length - 1]; f.x = x; [-7.5, -5.2, -3].forEach((d, i) => this.fixed.push({ type: 'kerucut', s: e.at + d, x: x + (x < 0 ? -1 + i * 1 : 1 - i * 1) })); this.cars = this.cars.filter((c) => !(Math.abs(c.s - e.at) < 13 && Math.abs(c.x - x) < 2.6)); }
     }
+    const cloud = this.fixed.find((f) => f.type === 'gerimis' && this.s > f.s && this.s < f.s + f.len);
+    if (cloud && !cloud.told) { cloud.told = true; this.on('gerimis', cloud); }
+    this.rain = clamp(this.rain + (cloud ? dt : -dt) / 1.6, 0, 1);
     for (const f of this.fixed) {
       const d = f.s - this.s;
       if ((f.type === 'zebra' || f.type === 'sekolah' || f.type === 'nyebrang') && !f.sent && d < 52 - this.heat * 8) {
@@ -461,14 +484,14 @@ export class Sim {
         for (let i = 0; i < n; i++) this.people.push({ id: ++this.id, kind: f.type === 'sekolah' ? 'bocah' : this.pick(['orang1', 'orang2', 'orang3']), s: f.s + (i % 2) * 0.9 - 0.4, x: -dir * (EDGE + 0.7 + i * 1.15), dir, v: 1.75 + this.rnd() * 0.3, walk: false, tone: this.rnd() });
         this.on('nyebrang', { f, dir });
       }
-      if (f.type === 'ayam' && !f.sent && d < 34) { f.sent = true; const dir = this.rnd() < 0.5 ? 1 : -1; for (let i = 0; i < 2; i++) this.people.push({ id: ++this.id, kind: 'ayam', s: f.s + i * 0.8, x: -dir * (EDGE + 0.3 + i), dir, v: 2.6, tone: this.rnd() }); }
+      if (f.type === 'ayam' && !f.sent && d < 34) { f.sent = true; const dir = this.rnd() < 0.5 ? 1 : -1; for (let i = 0; i < (f.n || 2); i++) this.people.push({ id: ++this.id, kind: 'ayam', s: f.s + (i % 5) * 0.8, x: -dir * (EDGE + 0.3 + i * (f.n ? 0.55 : 1)), dir, v: 2.6, tone: this.rnd() }); }
       if (f.type === 'palang') {
         if (!f.warn && !f.over && d < 82) { f.warn = true; f.t = 0; this.on('palang', f); }
         if (f.warn) {
           f.t += dt;
-          f.shut = f.t > 1.4 && f.t < 8;
-          if (f.t > 3.3 && !f.train) { f.train = true; this.on('kereta', f); }
-          if (f.t > 8.2) { f.warn = false; f.over = true; f.shut = false; this.on('buka', f); }
+          f.shut = f.t > 1.4 && f.t < 6;
+          if (f.t > 2 && !f.train) { f.train = true; this.on('kereta', f); }
+          if (f.t > 6.2) { f.warn = false; f.over = true; f.shut = false; this.on('buka', f); }
         }
       }
     }
@@ -503,9 +526,10 @@ export class Sim {
       const heat = this.heat;
       const at = this.endlessAt;
       const { extras } = this.look(at);
-      const type = this.pick(extras);
+      // Every fourth is a surprise.
+      const type = this.odd++ % 4 === 3 ? this.pick(this.look(at).surprise) : this.pick(extras);
       const blocked = this.ride.edges && this.ride.edges.some((b) => Math.abs(b - at) < 24);
-      if (!blocked) this.planned.push(type === 'banjir' ? { type, at, len: 30 + this.rnd() * 30 } : { type, at, x: type === 'galian' ? this.pick(this.look(at).twoWay ? [-3.3, 0] : LANES) : undefined });
+      if (!blocked) this.planned.push(type === 'banjir' ? { type, at, len: 30 + this.rnd() * 30 } : type === 'gerimis' ? { type, at, len: 140 } : type === 'kawanan' ? { type: 'ayam', at, n: 10 } : { type, at, x: type === 'galian' ? this.pick(this.look(at).twoWay ? [-3.3, 0] : LANES) : undefined });
       this.endlessAt += (62 - heat * 26) * (0.7 + this.rnd() * 0.6) + (type === 'palang' ? 40 : 0);
     }
   }

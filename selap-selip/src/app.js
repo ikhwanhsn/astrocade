@@ -2,14 +2,17 @@
 import { AREAS, endlessRide, missionRide } from './areas.js';
 import { Editor } from './editor.js';
 import { Input } from './input.js';
-import { Progress, SHOP, number } from './progress.js';
+import { Progress, SHOP } from './progress.js';
 import { KINDS, Sim } from './sim.js';
 import { Sound } from './sound.js';
 import { Stage, VIEWS } from './stage.js';
 import { UI } from './ui.js';
+import { choose, number, t } from './words.js';
 
 const NAMES = { selip: 'Selip', tipis: 'Tipis!', jepit: 'Jepit!', lawan: 'Nekat!' };
-const SIGNS = { polisi: 'bump', zebra: 'people', nyebrang: 'people', sekolah: 'school', palang: 'train', galian: 'dig', banjir: 'flood' };
+const SIGNS = { polisi: 'bump', zebra: 'people', nyebrang: 'people', sekolah: 'school', palang: 'train', galian: 'dig', banjir: 'flood', gerimis: 'rain', konvoi: 'horn' };
+// Seconds before the next ride starts by itself.
+const FLOW = { won: 3.4, lost: 2.4 };
 const FEEL = [0.6, 0.8, 1, 1.25, 1.55];
 const VIEW_NAMES = { belakang: 'Belakang', setang: 'Setang', atas: 'Atas', sinema: 'Sinema' };
 const haptic = (on, e) => { if (on) window.lib.haptics?.play?.(e); };
@@ -19,7 +22,7 @@ export class App {
     this.mode = mode;
     this.config = window.gameConfig;
     this.view = document.getElementById('view');
-    this.progress = new Progress();
+    this.progress = new Progress(this.config.order || this.config.missions.map((_, i) => i));
     this.sound = new Sound(this.config.tuning.music ?? 0.4);
     this.ui = new UI(document.getElementById('ui'), (a, of, b) => this.act(a, of, b));
     this.input = new Input(document.getElementById('game'));
@@ -36,12 +39,10 @@ export class App {
     await Promise.all([fonts, this.progress.load()]);
     if (this.gone) return;
     this.stage.build(null);
-    const art = window.lib.getAsset('truk')?.url;
-    if (art) { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => { if (!this.gone) this.stage.repaint(img); }; img.src = art; }
     this.apply();
     this.hide = () => { if (document.hidden) { if (this.state === 'ride' && this.sim.state !== 'habis') this.pause(); this.sound.rest(); } else this.sound.apply(); };
     document.addEventListener('visibilitychange', this.hide);
-    this.esc = (e) => { if (this.mode === 'edit') return; if (e.key === 'c' || e.key === 'C') { if (this.state === 'ride') this.act('view'); } if (e.key === 'Escape' || e.key === 'p') { if (this.state === 'ride') this.pause(); else if (this.state === 'pause') this.act('resume'); } if (e.key === 'r' && this.state === 'result') this.act('again'); };
+    this.esc = (e) => { if (this.mode === 'edit') return; if (e.key === 'c' || e.key === 'C') { if (this.state === 'ride') this.act('view'); } if (e.key === 'Escape' || e.key === 'p') { if (this.state === 'ride') this.pause(); else if (this.state === 'pause') this.act('resume'); } if (e.key === 'r' && (this.state === 'result' || this.state === 'flow')) this.act('again'); };
     window.addEventListener('keydown', this.esc);
     const wake = () => { this.sound.start(); this.sound.c?.resume?.(); };
     this.wake = wake;
@@ -52,10 +53,20 @@ export class App {
     requestAnimationFrame(() => requestAnimationFrame(() => { document.getElementById('wait').className = ''; }));
   }
 
+  // The truck paintings can wait: they load behind the first ride and go on between rides, never during one.
+  paintTrucks() {
+    if (this.art !== undefined) return;
+    this.art = null;
+    const url = window.lib.getAsset('truk')?.url;
+    if (!url) return;
+    const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => { this.art = img; }; img.src = url;
+  }
+
   get set() { return this.progress.data.set; }
 
   apply() {
     const s = this.set;
+    choose(s.lang);
     this.sound.on = s.sound; this.sound.musicOn = s.music;
     this.sound.apply();
     this.input.gain = FEEL[s.feel];
@@ -69,36 +80,47 @@ export class App {
     this.state = 'home';
     this.m = null;
     this.input.on = false;
-    const i = Math.min(this.progress.next, this.config.missions.length - 1);
+    const i = this.progress.next ?? 0;
+    this.input.between = false;
     const { area } = this.config.missions[i];
     this.sim = new Sim(missionRide({ area, len: 1e9, heat: 0.15, events: [] }), { tuning: this.config.tuning, seed: Date.now() % 9999, on: () => {} });
     this.ui.home(this.progress, this.config.missions);
     this.sound.scene({ song: 'music_menu', crowd: 0.3 });
   }
 
-  begin(i) {
+  begin(i, alone = false) {
+    if (this.art && !this.painted) { this.painted = true; this.stage.repaint(this.art); }
+    if (i !== this.index) this.fails = 0;
     this.index = i;
     this.m = i === null ? null : this.config.missions[i];
     const route = this.m ? missionRide(this.m) : endlessRide();
     this.tally = {};
-    this.sim = new Sim(route, { bike: this.progress.data.wear.bike, tuning: this.config.tuning, easy: this.set.easy, seed: (Math.random() * 1e9) | 0, on: (n, d) => this.happen(n, d) });
-    this.sim.v = 5;
+    this.sim = new Sim(route, { bike: this.progress.data.wear.bike, tuning: this.config.tuning, easy: this.set.easy, first: i === 0 && !this.progress.data.taught, seed: (Math.random() * 1e9) | 0, on: (n, d) => this.happen(n, d) });
+    this.sim.v = 9;
+    // After two falls on the same errand, a spare helmet or two.
+    const spare = this.m ? Math.max(0, Math.min(2, (this.fails || 0) - 1)) : 0;
+    this.sim.chances += spare;
     this.seen = new Set();
-    this.teach = this.m && i === 0 && !this.progress.data.taught ? { step: 0, t: 0 } : null;
+    this.teach = this.m && i === 0 && !this.progress.data.taught ? { step: this.learnt || 0, t: 0, slow: 0 } : null;
     this.slow = 1; this.dead = 0; this.hold = 0;
-    this.input.clear();
-    this.input.on = true; this.input.moved = 0;
+    this.input.settle();
+    this.input.on = true; this.input.between = false;
+    // Nobody at the phone after an automatic start: wait for them.
+    this.alone = alone ? 4 : 0;
+    this.film = null; this.pose = 0;
     this.stage.puffs = []; this.stage.path = []; this.stage.shown = '';
     this.state = 'ride';
     this.ui.ride(this.sim, this.set, this.m);
     this.ui.coaching = null;
+    if (spare) this.ui.pop('Helm cadangan', 0, 360, 520, 'jepit');
     this.air();
   }
 
   air() {
+    this.pouring = this.sim.rain > 0.3;
     const a = this.sim.look();
     this.song = a.music;
-    this.sound.scene({ song: a.music, crowd: 0.6, rain: a.wet ? 0.45 : 0 });
+    this.sound.scene({ song: a.music, crowd: 0.6, rain: a.wet || this.pouring ? 0.45 : 0 });
   }
 
   pause() {
@@ -129,9 +151,9 @@ export class App {
     if (a === 'home') { if (this.state === 'ride' || this.state === 'pause') this.close(); this.home(); }
     if (a === 'mission') this.begin(Number(of));
     if (a === 'endless') this.begin(null);
-    if (a === 'next') this.begin(this.index + 1);
+    if (a === 'next') this.begin(this.after(this.index));
     if (a === 'again') this.begin(this.index);
-    if (a === 'map') { if (this.state === 'result') this.home(); this.state = 'home'; this.ui.map(p, this.config.missions); }
+    if (a === 'map') { if (this.state === 'result' || this.state === 'flow') this.home(); this.state = 'home'; this.ui.map(p, this.config.missions); }
     if (a === 'brief') this.ui.brief(p, this.config.missions[of], Number(of));
     if (a === 'pause') this.pause();
     if (a === 'resume') this.resume();
@@ -147,10 +169,32 @@ export class App {
     if (a === 'wear') { d.wear[this.tab] = of; p.save(); this.shelf(); }
     if (a === 'buy') { const cost = SHOP[this.tab][of][1]; if (d.cash >= cost) { d.cash -= cost; d.own[this.tab].push(of); d.wear[this.tab] = of; p.save(true); this.sound.win(); haptic(d.set.buzz, 'success'); this.shelf(); } }
     if (a === 'board') this.board();
-    if (a === 'share') this.share();
+    if (a === 'share') { this.auto_ = Infinity; this.ui.flowing(0); this.share(); }
+    if (a === 'grab') this.grab();
+  }
+
+  // Buys the thing on the ride's own card and puts it on.
+  grab() {
+    const { progress: p } = this;
+    const { data: d } = p;
+    const w = p.wish;
+    if (!w || d.cash < w.cost) return;
+    d.cash -= w.cost; d.own[w.tab].push(w.id); d.wear[w.tab] = w.id; p.save(true);
+    this.sound.win(); haptic(this.set.buzz, 'success');
+    this.last_.wish = p.wish; this.last_.purse = d.cash;
+    this.ui.flow(this.last_);
+    this.auto_ = Math.max(this.auto_, 2.6);
+  }
+
+  // The errand that follows: the first unfinished one further on, or simply the next.
+  after(i) {
+    const { progress: p } = this;
+    if (p.next !== undefined && p.place(p.next) > p.place(i)) return p.next;
+    return p.order[p.place(i) + 1];
   }
 
   garage() {
+    this.input.between = false;
     this.state = 'garage';
     this.tab = 'bike'; this.pick = this.progress.data.wear.bike;
     this.sim = new Sim(missionRide({ area: 'kampung', len: 1e9, heat: 0, events: [] }), { tuning: this.config.tuning, seed: 3, on: () => {} });
@@ -198,8 +242,11 @@ export class App {
       const [x, y] = stage.spot(d.c.x, 1.5, -0.5);
       ui.pop(NAMES[d.name], d.gain, x, y, d.name);
       au.whoosh(); au.chime(d.combo - 1, d.name !== 'selip');
+      const worth = { selip: 0, tipis: 1, lawan: 2, jepit: 3 }[d.name] + d.combo / 60;
+      if (d.name !== 'selip' && worth > this.pose) { this.pose = worth; this.click = true; }
       if (d.name === 'jepit') { count('jepit'); this.slow = 0.45; haptic(set.buzz, 'tap'); } else haptic(set.buzz, { intensity: d.name === 'selip' ? 0.35 : 0.6, sharpness: 0.9 });
     }
+    if (n === 'puncak') { this.slow = Math.min(this.slow, 0.55); ui.pop('Mantap!', d.bonus, 360, 440, 'jepit'); au.win(); haptic(set.buzz, 'success'); this.confetti(3); }
     if (n === 'jatuh') {
       stage.jolt = 1; this.slow = d.last ? 0.3 : 0.5;
       stage.puff(sim.x, 0.5, -0.8, 10, [0.42, 0.34, 0.27], { size: 0.24, rise: 1.2, spread: 2.6, alpha: 0.3 }); stage.puff(sim.x, 0.4, -0.8, 12, [1, 0.72, 0.25], { size: 0.05, rise: 3, spread: 2.4, life: 0.5, alpha: 1 });
@@ -209,8 +256,8 @@ export class App {
     }
     if (n === 'senggol') { stage.jolt = Math.max(stage.jolt, 0.55); stage.puff(sim.x + d.side * 0.35, 0.7, 0, 9, [1, 0.75, 0.3], { size: 0.045, rise: 2.4, spread: 1.8, life: 0.4, alpha: 1 }); au.scrape(); haptic(set.buzz, { intensity: 0.8, sharpness: 0.3, duration: 90 }); if (au.play('v_bapak', 0.9, 11000)) this.talk('Woi! Sabar dong, Bang!', d.c); }
     if (n === 'orang') { this.slow = 0.25; stage.jolt = 0.8; au.thud(); au.play('sfx_jatuh', 0.7); haptic(set.buzz, 'error'); }
-    if (n === 'habis') { this.dead = 1.7; this.input.on = false; }
-    if (n === 'sampai') { this.dead = 1.5; this.input.on = false; au.win(); haptic(set.buzz, 'success'); for (let i = 0; i < 6; i++) stage.puff(sim.x + (i - 2.5) * 0.9, 2.5, -4, 9, [[1, 0.2, 0.15], [1, 0.8, 0.2], [0.2, 0.7, 0.5]][i % 3], { size: 0.08, rise: 3.4, spread: 1.6, life: 1.4, alpha: 1 }); }
+    if (n === 'habis') { this.dead = 1; this.input.on = false; }
+    if (n === 'sampai') { this.dead = 0.7; this.input.on = false; au.win(); haptic(set.buzz, 'success'); this.confetti(6); }
     if (n === 'klakson') { au.horn(); haptic(set.buzz, 'tick'); if (d.hush) ui.pop('Sekolah, ssst!', 0, 360, 520, 'bad'); }
     if (n === 'bisu') ui.pop('Emosi!', 0, 360, 560, 'bad');
     if (n === 'emosi') { ui.pop('Warga emosi!', 0, 360, 480, 'bad'); au.reply(true); if (au.play('v_berisik', 0.95, 6000)) this.talk('Berisik amat, sih!', this.nearest()); else au.reply(false); haptic(set.buzz, 'warning'); }
@@ -229,19 +276,37 @@ export class App {
     if (n === 'ulah' && d.act === 'ngetem' && Math.random() < 0.3) au.reply(false);
   }
 
+  confetti(n) { for (let i = 0; i < n; i++) this.stage.puff(this.sim.x + (i - (n - 1) / 2) * 0.9, 2.5, -4, 9, [[1, 0.2, 0.15], [1, 0.8, 0.2], [0.2, 0.7, 0.5]][i % 3], { size: 0.08, rise: 3.4, spread: 1.6, life: 1.4, alpha: 1 }); }
+
   nearest() { const { sim } = this; return sim.cars.filter((c) => c.s > sim.s && c.dir > 0).sort((a, b) => a.s - b.s)[0]; }
 
   talk(text, c) { const at = c ? this.stage.spot(c.x, 2.3, Math.min(-3, this.sim.s - c.s)) : [360, 560]; this.ui.say(text, at[0], at[1]); }
 
+  // Teaches on the move: the hint shows at full speed, and the road only slows when the player is about to need it.
   coach(dt) {
     const c = this.teach;
     const { sim, ui, input } = this;
-    if (!c) return 1;
-    c.t += dt;
-    if (c.step === 0) { ui.coach('geser'); if (input.moved > 1.6 && c.t > 0.8) { c.step = 1; c.t = 0; ui.coach(null); } return sim.s > 14 ? 0.45 : 1; }
-    if (c.step === 1) { const b = sim.fixed.find((f) => f.type === 'polisi' && !f.done); if (b && b.s - sim.s < 24) { ui.coach('rem'); if (sim.braking) c.t2 = (c.t2 || 0) + dt; if (c.t2 > 0.35 || b.s - sim.s < 1) { ui.coach(null); c.step = 2; c.t = 0; } return 0.6; } if (sim.s > 200) c.step = 2; return 1; }
-    if (c.step === 2) { const car = sim.cars.find((q) => q.dir > 0 && Math.abs(q.x - sim.x) < 1.6 && q.s - sim.s > 5 && q.s - sim.s < 20) || sim.people.find((q) => q.s - sim.s > 6 && q.s - sim.s < 30); if (car && c.t > 1.2) { ui.coach('klakson'); c.seen = true; } if (sim.honks > 0) { ui.coach(null); this.teach = null; this.progress.data.taught = true; this.progress.save(); } return c.seen ? 0.6 : 1; }
-    return 1;
+    if (!c || sim.state !== 'jalan') return 1;
+    const learnt = () => { ui.coach(null); c.step++; this.learnt = c.step; c.slow = 0; };
+    // Never holds the ride back for more than three seconds a lesson.
+    const ease = (k) => { c.slow += dt; return c.slow < 3 ? k : 1; };
+    if (c.step === 0) {
+      ui.coach('geser');
+      if (input.moved > 1) { learnt(); return 1; }
+      return sim.cars.some((q) => q.dir > 0 && Math.abs(q.x - sim.x) < q.k.w / 2 + 0.3 && q.s - sim.s > 0 && q.s - sim.s < 24) ? ease(0.4) : 1;
+    }
+    if (c.step === 1) {
+      const b = sim.fixed.find((f) => f.type === 'polisi' && !f.done);
+      if (b && b.s - sim.s < 24) { ui.coach('rem'); if (sim.braking) c.t += dt; if (c.t > 0.3) learnt(); return ease(0.6); }
+      if (sim.s > 145) learnt();
+      return 1;
+    }
+    const bus = sim.cars.find((q) => q.kind === 'bus' && !q.sang && q.s - sim.s > 3 && q.s - sim.s < 19);
+    if (bus) c.seen = true;
+    const near = bus || (c.seen && sim.cars.some((q) => q.dir > 0 && Math.abs(q.x - sim.x) < 1.6 && q.s - sim.s > 4 && q.s - sim.s < 20));
+    ui.coach(near ? 'klakson' : null);
+    if (sim.honks > 0) { ui.coach(null); this.teach = null; this.progress.data.taught = true; this.progress.save(); return 1; }
+    return bus ? ease(0.5) : 1;
   }
 
   signs() {
@@ -254,7 +319,7 @@ export class App {
       this.ui.sign(icon);
       if (f.type === 'palang') this.bells = 0;
     }
-    const gate = sim.fixed.find((f) => f.type === 'palang' && f.warn && f.t < 7.6);
+    const gate = sim.fixed.find((f) => f.type === 'palang' && f.warn && f.t < 5.6);
     if (gate) { this.bells = (this.bells || 0) - this.dt; if (this.bells <= 0) { this.bells = 0.62; this.sound.bell(); } }
   }
 
@@ -269,6 +334,7 @@ export class App {
     const { sim, m, progress: p } = this;
     const { data: d } = p;
     const won = sim.state === 'sampai';
+    const first = m && won && !p.starsOf(this.index);
     const g = m?.goal;
     const got = m && { selip: sim.selips >= g.n, kombo: sim.best >= g.n, klakson: sim.honks <= g.n, mulus: sim.crashes === 0, bersih: sim.scrapes + sim.crashes === 0, jepit: (this.tally.jepit || 0) >= g.n }[g.type];
     const mask = won ? 1 | (sim.t <= m.par ? 2 : 0) | (got ? 4 : 0) : 0;
@@ -280,29 +346,52 @@ export class App {
     d.cash += cash; d.rides++;
     const errand = this.close();
     p.save(true);
-    this.state = 'result';
-    this.last_ = { m, won, mask, points, best: d.best, record, why: sim.why, part: m ? sim.s / m.len : 0, selips: sim.selips, combo: sim.best, t: sim.t, far: sim.s, cash, errand, nextOpen: m && this.index + 1 < this.config.missions.length };
-    this.shot = null;
-    this.ui.result(this.last_);
+    const place = m ? p.place(this.index) : 0;
+    const next = m ? this.after(this.index) : undefined;
+    if (m) this.fails = won ? 0 : (this.fails || 0) + 1;
+    this.last_ = { m, won, mask, points, best: d.best, record, why: sim.why, part: m ? sim.s / m.len : 0, selips: sim.selips, combo: sim.best, t: sim.t, far: sim.s, cash, errand, nextOpen: next !== undefined, shot: this.print(), wish: p.wish, purse: d.cash, day: first && place % 6 === 5 ? (place + 1) / 6 : 0, up: next === undefined ? '' : p.place(next) + 1 + ' · ' + t(this.config.missions[next].name) };
+    // Errands roll on by themselves; the end of a day, the last errand and an endless ride stop to look back.
+    if (m && (!won || (next !== undefined && !this.last_.day))) { this.state = 'flow'; this.input.between = true; this.span = this.auto_ = won ? FLOW.won : FLOW.lost; this.ui.flow(this.last_); } else { this.state = 'result'; this.ui.result(this.last_); }
     if (won) [1, 2, 4].forEach((b, i) => { if (mask & b) this.sound.coin(0.3 + i * 0.22); });
-    this.sound.scene({ song: this.song, crowd: 0.05 });
+    this.sound.scene({ song: this.song, crowd: this.state === 'flow' ? 0.4 : 0.05 });
     this.sound.rev(0, false, true);
+  }
+
+  // Things for later, while the ride is under way.
+  fetch() {
+    this.paintTrucks();
+    const next = this.m && this.after(this.index);
+    if (next !== undefined && next !== null) this.stage.sky(this.config.missions[next].area);
+  }
+
+  // Keeps the picture just drawn. Only valid in the same task as the drawing.
+  expose() {
+    if (!this.film) { this.film = document.createElement('canvas'); this.film.width = 720; this.film.height = 1080; }
+    this.film.getContext('2d').drawImage(this.view, 0, this.view.height * 0.1, this.view.width, this.view.height * (1080 / 1280), 0, 0, 720, 1080);
+  }
+
+  print() {
+    if (!this.film) return null;
+    const c = document.createElement('canvas');
+    c.width = 200; c.height = 250;
+    c.getContext('2d').drawImage(this.film, 0, 90, 720, 900, 0, 0, 200, 250);
+    return c;
   }
 
   share() {
     if (!window.lib.share) return;
+    if (!this.film) { this.stage.draw(this.sim, 0, { wear: this.outfit() }); this.expose(); }
     const c = document.createElement('canvas');
     c.width = 720; c.height = 1080;
     const g = c.getContext('2d');
-    this.stage.draw(this.sim, 0, { wear: this.outfit() });
-    g.drawImage(this.view, 0, 0, this.view.width, this.view.height * (1080 / 1280), 0, 0, 720, 1080);
+    g.drawImage(this.film, 0, 0);
     const r = this.last_;
     g.textAlign = 'center'; g.lineJoin = 'round';
-    g.font = "150px Shrikhand, serif"; g.lineWidth = 22; g.strokeStyle = '#2a1410'; g.fillStyle = '#ffc928';
-    g.save(); g.translate(360, 210); g.rotate(-0.07); g.strokeText('Selap Selip', 0, 0, 660); g.fillText('Selap Selip', 0, 0, 660); g.restore();
-    const line = r.m ? r.m.name + ' · ' + r.selips + ' selip' : number(r.points);
-    g.font = "76px 'Titan One', sans-serif"; g.lineWidth = 16; g.fillStyle = '#fff'; g.strokeText(line, 360, 330, 660); g.fillText(line, 360, 330, 660);
-    Promise.resolve(window.lib.share({ image: c, title: 'Selap Selip', description: r.m ? 'Antaran sampai, macet lewat!' : 'Skorku ' + number(r.points) + '. Berani selip?' })).catch(() => {});
+    g.font = "130px Shrikhand, serif"; g.lineWidth = 22; g.strokeStyle = '#2a1410'; g.fillStyle = '#ffc928';
+    g.save(); g.translate(360, 170); g.rotate(-0.07); g.strokeText('Selap Selip', 0, 0, 640); g.fillText('Selap Selip', 0, 0, 640); g.restore();
+    const line = r.m ? r.selips + ' ' + t('selip') : number(r.points);
+    g.font = "68px 'Titan One', sans-serif"; g.lineWidth = 16; g.fillStyle = '#fff'; g.strokeText(line, 360, 280, 640); g.fillText(line, 360, 280, 640);
+    Promise.resolve(window.lib.share({ image: c, title: 'Selap Selip', description: r.m ? t('Aku lolos dari kemacetan ini!') : t('Skorku') + ' ' + number(r.points) + '. ' + t('Berani selip?') })).catch(() => {});
   }
 
   menuRide(dt) {
@@ -343,13 +432,21 @@ export class App {
         const got = this.input.take(real);
         for (let i = 0; i < n; i++) sim.step(dt / n, { dx: got.dx / n, brake: got.brake, horn: got.horn && i === 0 });
         this.signs();
-        if (sim.look().music !== this.song) this.air();
+        if (sim.look().music !== this.song || sim.rain > 0.3 !== this.pouring) this.air();
+        if (sim.t > 3) this.fetch();
         if (this.dead) { this.dead -= real; if (this.dead <= 0) { this.finish(); } }
       }
+      if (this.alone > 0 && !this.dead) { if (this.input.touched) this.alone = 0; else { this.alone -= real; if (this.alone <= 0) this.pause(); } }
       if (this.state === 'ride') { ui.tick(sim, this.m); this.sound.rev(sim.v, !sim.braking, !!this.dead && sim.state === 'habis'); }
+    } else if (this.state === 'flow') {
+      dt = real; sim.step(real, { dx: 0 }); this.input.take(0);
+      this.auto_ -= real;
+      if (Number.isFinite(this.auto_)) ui.flowing(1 - this.auto_ / this.span);
+      if (this.auto_ <= 0) this.begin(this.last_.won ? this.after(this.index) : this.index, true);
     } else if (this.state === 'home') { this.menuRide(real); dt = real; view = 'rumah'; } else if (this.state === 'garage') { dt = real; sim.t += real; view = 'garasi'; }
     this.sound.tick(real);
     this.stage.draw(sim, dt || (this.state === 'pause' ? 0 : real * 0.3), { view, hide, wear: this.outfit() });
+    if (this.click) { this.click = false; this.expose(); }
   }
 
   // Steps the picture down when frames run long, and up again only when there is plenty of room.
@@ -365,7 +462,7 @@ export class App {
   stop() {
     this.gone = true;
     cancelAnimationFrame(this.raf);
-    this.input.off();
+    this.input.off(); this.ui.stop();
     document.removeEventListener('visibilitychange', this.hide);
     window.removeEventListener('keydown', this.esc); window.removeEventListener('pointerup', this.wake); window.removeEventListener('keydown', this.wake);
     this.editor?.close();

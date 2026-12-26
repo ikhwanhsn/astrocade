@@ -100,7 +100,7 @@ export class Stage {
   flock(name) { return (this.flocks[name] ||= new Flock(name, CAPS[name] || 28, this.passes, this.scene, !FLAT[name])); }
 
   // Light and air: the area under the bike, blending into the next one near a border.
-  mood(ride, s) {
+  mood(ride, s, rain) {
     const a = ride.areaAt(s);
     const L = 60;
     let b = a; let k = 0; let border = 1e9;
@@ -114,7 +114,7 @@ export class Stage {
     U.uSky.value.copy(linear(A.sky)).multiplyScalar(A.skyPower * (1 - k)).add(new Color().copy(linear(B.sky)).multiplyScalar(B.skyPower * k));
     U.uGround.value.copy(linear(A.ground)).multiplyScalar(0.62 * (1 - k)).add(new Color().copy(linear(B.ground)).multiplyScalar(0.62 * k));
     U.uSun.value.set(...A.sun).normalize().lerp(new Vector3(...B.sun).normalize(), k).normalize();
-    U.uNight.value = n('night'); U.uWet.value = Math.max(n('wet'), ride.rain ? 1 : 0); U.uFogFar.value = n('fogFar');
+    U.uNight.value = n('night'); U.uWet.value = Math.max(n('wet'), rain); U.uFogFar.value = n('fogFar');
     U.uLamps.value = Math.max(0, n('night') - 0.3) * 1.4;
     if (ride.edges) this.sky(ride.areaAt(s + 350));
     const [p, q] = [this.sky(from), this.sky(b)];
@@ -168,7 +168,7 @@ export class Stage {
     const lv = LEVELS[this.level];
     U.uTime.value = (U.uTime.value + dt) % 3600;
     U.uShift.value = sim.s;
-    this.mood(ride, sim.s);
+    this.mood(ride, sim.s, sim.rain || 0);
     const night = U.uNight.value;
     const wetRoad = U.uWet.value > 0.05 && lv.second;
     const shade = U.uWet.value < 0.5 && lv.second && U.uSunInk.value.g > 0.25;
@@ -294,12 +294,12 @@ export class Stage {
       if (f.type === 'galian') { this.flock('galian').put(f.x, 0, z, 0, WHITE); this.blobs.put(f.x, 0, z, 0, 1.1, 1.6, 0.7, 0); }
       if (f.type === 'kerucut') { const t = f.done ? sim.t - f.done : 0; const u = Math.min(1, t * 1.6); this.flock('kerucut').put(f.x + (f.push || 0) * u * 1.3, Math.sin(u * Math.PI) * 0.6, z - u * 2.4, u * 3, WHITE, 0, u * 1.5 * -(f.push || 0), -u * 0.4); }
       if (f.type === 'palang') {
-        const down = f.warn ? Math.min(1, f.t / 1.4) * (f.t > 7.6 ? Math.max(0, 1 - (f.t - 7.6) / 0.6) : 1) : 0;
+        const down = f.warn ? Math.min(1, f.t / 1.4) * (f.t > 5.6 ? Math.max(0, 1 - (f.t - 5.6) / 0.6) : 1) : 0;
         this.flock('rel').put(0, 0, z, 0, WHITE);
         this.flock('pos_palang').put(-5.9, 0.15, z + 3, 0, WHITE); this.flock('pos_palang').put(5.95, 0.15, z + 3, 0, WHITE);
         this.flock('palang').put(-5.9, 1.05, z + 3.05, 0, WHITE, 0, (1 - down) * 1.36, 0);
         if (f.warn && Math.sin(sim.t * 9) > 0) for (const x of [-5.9, 5.95]) this.glow(x, 2.35, z + 3.15, 0.8, 1, 0.12, 0.05, 1, wet);
-        if (f.t > 3.0 && f.t < 9) { const lead = 78 - (f.t - 3.0) * 34; for (let i = 0; i < 4; i++) this.flock('kereta').put(lead + i * 19.6, 0.1, z, 0, WHITE); if (night > 0.2 || true) this.glow(lead - 9.7, 1.4, z, 1.6, 1, 0.92, 0.7, 0.9, wet); }
+        if (f.t > 1.8 && f.t < 8) { const lead = 70 - (f.t - 1.8) * 46; for (let i = 0; i < 4; i++) this.flock('kereta').put(lead + i * 19.6, 0.1, z, 0, WHITE); if (night > 0.2 || true) this.glow(lead - 9.7, 1.4, z, 1.6, 1, 0.92, 0.7, 0.9, wet); }
       }
       if (f.type === 'banjir' && z - f.len < 20 && pool < 3) { const m = this.floods[pool++]; m.visible = true; m.material.uniforms.uSpan.value.set(f.s, f.s + f.len); }
     }

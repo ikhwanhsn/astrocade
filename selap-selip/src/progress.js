@@ -11,14 +11,14 @@ const FRESH = () => ({
   v: 1, stars: [], best: 0, far: 0, cash: 0, taught: false, rides: 0,
   own: { bike: ['bebek'], paint: ['merah'], helmet: ['polos'], shirt: ['sogan'] },
   wear: { bike: 'bebek', paint: 'merah', helmet: 'polos', shirt: 'sogan' },
-  set: { view: 'belakang', feel: 2, left: false, sound: true, music: true, buzz: true, calm: false, easy: false, gfx: 'auto' },
+  set: { lang: 'auto', view: 'belakang', feel: 2, left: false, sound: true, music: true, buzz: true, calm: false, easy: false, gfx: 'auto' },
   day: { id: 0, n: 0, done: false, streak: 0 },
 });
 
 const today = () => Math.floor((Date.now() + 7 * 3600e3) / 864e5);
 
 export class Progress {
-  constructor() { this.data = FRESH(); }
+  constructor(order) { this.data = FRESH(); this.order = order; }
 
   async load() {
     try {
@@ -59,10 +59,15 @@ export class Progress {
 
   starsOf(i) { return this.data.stars[i] || 0; }
   count(i) { const s = this.starsOf(i); return (s & 1) + ((s >> 1) & 1) + ((s >> 2) & 1); }
-  get next() { let i = 0; while (this.starsOf(i) & 1) i++; return i; }
-  open(i) { return i <= this.next; }
+  // The errand to ride now: the first unfinished one in riding order, or undefined when all are done.
+  get next() { return this.order.find((i) => !(this.starsOf(i) & 1)); }
+  place(i) { return this.order.indexOf(i); }
+  open(i) { return !!(this.starsOf(i) & 1) || this.next === undefined || this.place(i) <= this.place(this.next); }
+  // The cheapest thing in the garage not owned yet.
+  get wish() {
+    let best = null;
+    for (const [tab, items] of Object.entries(SHOP)) for (const [id, [name, cost, ink]] of Object.entries(items)) if (!this.data.own[tab].includes(id) && (!best || cost < best.cost)) best = { tab, id, name, cost, ink };
+    return best;
+  }
   outfit() { const { bike, paint, helmet, shirt } = this.data.wear; return { bike, paint: SHOP.paint[paint][2], helmet, helmetInk: SHOP.helmet[helmet][2], shirt: SHOP.shirt[shirt][2] }; }
 }
-
-export const rupiah = (n) => 'Rp ' + String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
-export const number = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');

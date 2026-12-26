@@ -2,14 +2,17 @@
 export class Input {
   constructor(root) {
     this.root = root;
-    this.dx = 0; this.braking = false; this.honk = false; this.moved = 0; this.on = false; this.gain = 1;
+    this.dx = 0; this.braking = false; this.honk = false; this.moved = 0; this.on = false; this.gain = 1; this.touched = false;
     this.fingers = new Map();
     this.keys = {};
     const down = (e) => {
-      if (!this.on || e.target.closest('[data-act]')) return;
+      if (e.target.closest('[data-act]')) return;
+      // A finger put down between two rides already belongs to the next one.
+      if (!this.on && !this.between) return;
       const role = e.target.closest('[data-hold]')?.dataset.hold;
       this.fingers.set(e.pointerId, { x: e.clientX, role });
-      if (role === 'horn') this.honk = true;
+      this.touched = true;
+      if (role === 'horn' && this.on) this.honk = true;
       this.mark();
       e.preventDefault();
     };
@@ -18,7 +21,7 @@ export class Input {
       if (!f) return;
       const d = (e.clientX - f.x) * 0.0165 * this.gain;
       f.x = e.clientX;
-      this.dx += d; this.moved += Math.abs(d);
+      this.dx += d; this.moved += Math.abs(d); this.touched = true;
     };
     const up = (e) => { this.fingers.delete(e.pointerId); this.mark(); };
     root.addEventListener('pointerdown', down);
@@ -29,7 +32,7 @@ export class Input {
       const k = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowDown: 'b', s: 'b', ' ': 'b', h: 'h', Enter: 'h', ArrowUp: 'h' }[e.key];
       if (!k) return;
       if (on && !e.repeat && k === 'h' && this.on) this.honk = true;
-      this.keys[k] = on;
+      this.keys[k] = on; this.touched = true;
       if (this.on) e.preventDefault();
       this.mark();
     };
@@ -42,6 +45,9 @@ export class Input {
     this.braking = !!this.keys.b || [...this.fingers.values()].some((f) => f.role === 'brake');
     this.root.querySelector('[data-hold=brake]')?.classList.toggle('held', this.braking);
   }
+
+  // Starts afresh but keeps the fingers that are already down.
+  settle() { this.dx = 0; this.honk = false; this.moved = 0; this.touched = this.fingers.size > 0; this.mark(); }
 
   clear() { this.fingers.clear(); this.keys = {}; this.dx = 0; this.honk = false; this.mark(); }
 
