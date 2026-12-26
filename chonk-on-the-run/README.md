@@ -1,0 +1,42 @@
+# Chonk on the Run
+
+You are Oyen, the fat orange cat who stole dinner. Run from Grandma, eat everything that fits in your mouth, and grow from the kitchen floor to the moon. Every time you outgrow a place, Grandma comes back with something bigger.
+
+## How to play
+
+- **Run**: hold anywhere and drag; the cat runs the way the thumb moves. Arrow keys or WASD work too.
+- **Leap**: let go. A leap clears sandals, water and charging helpers, and the landing swallows things a little too big to eat on foot. Space on a keyboard.
+- **Eat** what is smaller than you. Bigger things block the way until you have grown; they hop when they become food.
+- **Grandma** throws sandals at the red circles and catches whatever she touches. Vehicles that hit something big at speed crash. Three hearts; a hit costs one, and each new place gives one back.
+- **Zoomies**: eating and close escapes fill the ring under the cat. When it is full, for five seconds you are fast, can eat anything and can knock Grandma flying.
+- **Things cats cannot resist**: a cardboard box hides you, a cucumber sends you sky-high, catnip starts the zoomies, milk pulls food in, a heart gives a life back.
+
+Seven places: kitchen, garden, market, town, city, islands, space. Grandma: on foot, bicycle, scooter, fire engine, helicopter, robot, UFO. Eating the moon after the islands is the win; space then goes on, faster each time round, until she gets you. The result is a WANTED poster with the cat's weight and what it ate, which can be shared as a picture. The heaviest cat goes to the leaderboard, in kilograms.
+
+What carries over: bites add up over all runs and open seven more cats; an order of the day gives 120 extra bites; from the third place on, a run can start one place before the furthest reached, up to the city.
+
+The game speaks English, or Indonesian when the device is set to it.
+
+## Code
+
+- `game.js` starts `src/app.js`, which runs the loop and connects everything.
+- `src/sim.js` is the rules and draws nothing; `src/places.js` lists the places, what lies in them, their sizes, Grandma's vehicles and her helpers. Moving up divides every distance by 2.5, so play always happens at the same scale.
+- `src/stage.js` is the scene; `src/shade.js` the shaders; `src/kit.js` and `src/models.js` build every model.
+- `src/ui.js`, `src/words.js` (both languages), `src/icons.js`, `src/input.js`, `src/sound.js`, `src/progress.js` (the save and the order of the day) and `src/editor.js` (edit mode) do what their names say.
+- `game_config.json` holds the tuning and `firstRoom`, the kitchen every run starts in. Edit mode changes it: drag, add or remove things, and drag the floor to look around. An empty `firstRoom` gives a kitchen laid out at random.
+
+The picture shrinks by itself when a phone cannot keep up.
+
+## Assets and licences
+
+| Asset | Source | Licence |
+| --- | --- | --- |
+| `music_main` | Generated with Astrocade's music tool; prompted as an original composition | Astrocade generation |
+| `sfx_burp`, `sfx_meow`, `sfx_yowl`, `sfx_heli` | Generated with Astrocade's sound tool | Astrocade generation |
+| `voice_oyen`, `voice_fish`, `voice_back`, `voice_got`, `voice_ouch`, `voice_bath`, `voice_big` | Grandma's lines, generated with Astrocade's speech tool | Astrocade generation |
+| Thumbnail | Generated with Astrocade's thumbnail tool from pictures of this game | Astrocade generation |
+| Every 3D model, shader, icon and other sound | Made by this game's own code | None needed |
+
+The font embedded in `index.html` is Titan One by Rodrigo Fuenzalida, SIL Open Font License 1.1. The library in `vendor/` is Three.js 0.180, MIT, cut down to the parts used.
+
+Oyen (an Indonesian nickname for orange cats), Grandma, her helpers and all places are this game's own designs. The monument in the city and the vehicles are generic.
