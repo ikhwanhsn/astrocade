@@ -1,0 +1,33 @@
+// Line-free icons drawn for this game on a 64 grid.
+const svg = (s) => '<svg viewBox="0 0 64 64" aria-hidden="true">' + s + '</svg>';
+const bow = (y, c = '#ffd257') => '<path d="M32 ' + y + 'c-6-12-20-12-18-3 1 7 12 6 18 3 6 3 17 4 18-3 2-9-12-9-18 3z" fill="' + c + '"/>';
+export const ICONS = {
+  house: svg('<path d="M10 32h44v24H10z" fill="#ffb95e"/><path d="M4 34 32 8l28 26-5 5L32 19 9 39z" fill="#f4f7ff"/><path d="M27 40h10v16H27z" fill="#a8323a"/><path d="M15 40h8v8h-8zM41 40h8v8h-8z" fill="#fff3b8"/>'),
+  deer: svg('<path d="M20 26C10 22 9 14 10 6M10 15c-4 0-6-3-6-6M44 26c10-4 11-12 10-20M54 15c4 0 6-3 6-6" stroke="#f0cf95" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M32 18c11 0 15 9 13 18-2 8-7 20-13 20S21 44 19 36c-2-9 2-18 13-18z" fill="#b87547"/><path d="M19 28 7 27c1 7 7 9 12 8zM45 28l12-1c-1 7-7 9-12 8z" fill="#9b5d37"/><ellipse cx="32" cy="48" rx="8" ry="8" fill="#f6e2c4"/><ellipse cx="32" cy="45" rx="4" ry="3" fill="#33211f"/><circle cx="26" cy="33" r="3" fill="#241a22"/><circle cx="38" cy="33" r="3" fill="#241a22"/>'),
+  star: svg('<path d="m32 5 8 17 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2z" fill="#ffd34d" stroke="#ffd34d" stroke-width="4" stroke-linejoin="round"/>'),
+  long: svg('<path d="M6 46c12-26 18 14 28-6S52 14 58 22" stroke="#e8252c" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M6 46c12-26 18 14 28-6S52 14 58 22" stroke="#ffd257" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+  swift: svg('<path d="M10 40c6 8 34 8 42 0 6-6 4-16-3-15-6 1-4 9-12 9H18c0-6-3-10-8-10z" fill="#e8252c"/><path d="M12 54h36c6 0 9-3 9-7M20 46v8M42 46v8" stroke="#ffd257" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M4 14h20M10 22h12M30 12h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'),
+  slow: svg('<path d="M42 8A25 25 0 1 0 56 40 21 21 0 0 1 42 8z" fill="#ffe9a8"/><circle cx="50" cy="18" r="3" fill="#fff"/><circle cx="58" cy="28" r="2" fill="#fff"/>'),
+  rest: svg('<circle cx="32" cy="34" r="24" fill="#fff8ea"/><circle cx="32" cy="34" r="24" fill="none" stroke="#2f9e68" stroke-width="6"/><path d="M32 20v14l9 7" stroke="#e8252c" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  warm: svg('<path d="M10 34h44v22H10z" fill="#e8603c"/><path d="M4 36 32 12l28 24-5 5L32 22 9 41z" fill="#f4f7ff"/><path d="M32 54c-10 0-11-9-5-14 1 3 3 3 3 0 0-3 1-6 4-8 0 6 9 8 7 15-1 4-4 7-9 7z" fill="#ffd34d"/>'),
+  trees: svg('<path d="M32 6 46 24h-6l12 14h-7l11 14H8l11-14h-7l12-14h-6z" fill="#2f9e68"/><path d="M28 52h8v8h-8z" fill="#8a5636"/><circle cx="26" cy="30" r="3.5" fill="#ffd34d"/><circle cx="38" cy="38" r="3.5" fill="#ff5b5b"/><circle cx="24" cy="46" r="3.5" fill="#5ab4ff"/>'),
+  wide: svg('<circle cx="32" cy="32" r="24" fill="none" stroke="#e8252c" stroke-width="8"/><path d="M22 38h20v10H22z" fill="#ffb95e"/><path d="m18 38 14-14 14 14z" fill="#fff"/>'),
+  stars: svg('<path d="m40 22 5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#ffd34d" stroke="#ffd34d" stroke-width="3" stroke-linejoin="round"/><path d="M8 8l16 16M22 6l10 12M6 24l12 10" stroke="#fff3b8" stroke-width="4" stroke-linecap="round"/>'),
+  strong: svg('<path d="M32 5 55 13v18c0 14-10 23-23 28C19 54 9 45 9 31V13z" fill="#ffd257"/><path d="M32 12 48 18v13c0 10-7 17-16 21-9-4-16-11-16-21V18z" fill="#e8252c"/>' + bow(33, '#fff8ea')),
+  frost: svg('<path d="M32 5v54M9 18l46 28M55 18 9 46M24 9l8 8 8-8M24 55l8-8 8 8M10 28l10-3-2-10M54 36l-10 3 2 10M54 28l-10-3 2-10M10 36l10 3-2 10" stroke="#9fe0ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  dawn: svg('<path d="M12 46a20 20 0 0 1 40 0z" fill="#ffc04a"/><path d="M4 52h56M32 8v10M10 20l7 7M54 20l-7 7" stroke="#ffe9a8" stroke-width="5" stroke-linecap="round"/><path d="m32 28 9 11H23z" fill="#fff"/>'),
+  sleigh: svg('<path d="M8 22c0 18 6 24 16 24h20c10 0 13-8 12-16-1-6-9-5-9 1 0 5-6 5-11 5-9 0-12-14-28-14z" fill="#e8252c"/><path d="M8 57h42c7 0 10-4 10-8M20 46v11M44 46v11" stroke="#ffd257" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+  gear: svg('<path d="M28 5h8l2 8 6 3 8-3 5 7-5 6v7l5 6-5 7-8-3-6 3-2 8h-8l-2-8-6-3-8 3-5-7 5-6v-7l-5-6 5-7 8 3 6-3z" fill="#fff"/><circle cx="32" cy="30" r="8" fill="#38407e"/>'),
+  pause: svg('<rect x="15" y="12" width="12" height="40" rx="5" fill="#fff"/><rect x="37" y="12" width="12" height="40" rx="5" fill="#fff"/>'),
+  cup: svg('<path d="M18 8h28v14c0 12-6 20-14 20s-14-8-14-20z" fill="#ffd257"/><path d="M18 13H8c0 11 4 16 12 17M46 13h10c0 11-4 16-12 17" stroke="#ffd257" stroke-width="5" fill="none"/><path d="M28 40h8v9h9v7H19v-7h9z" fill="#ffd257"/>'),
+  back: svg('<path d="M40 10 18 32l22 22" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  gift: svg('<rect x="9" y="28" width="46" height="30" rx="4" fill="#e8252c"/><rect x="5" y="20" width="54" height="12" rx="4" fill="#ff4b4b"/><path d="M27 20h10v38H27z" fill="#ffd257"/>' + bow(20)),
+  share: svg('<path d="M32 6v32M20 17 32 6l12 11" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 30v24h36V30" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  sound: svg('<path d="M8 24h11l15-13v42L19 40H8z" fill="#fff"/><path d="M43 22c5 6 5 14 0 20M50 14c10 11 10 25 0 36" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>'),
+  music: svg('<path d="M22 12 52 6v36" stroke="#fff" stroke-width="6" fill="none"/><path d="M22 12v38" stroke="#fff" stroke-width="6"/><circle cx="15" cy="50" r="9" fill="#fff"/><circle cx="45" cy="43" r="9" fill="#fff"/>'),
+  buzz: svg('<rect x="20" y="8" width="24" height="48" rx="5" fill="#fff"/><path d="M11 22v20M53 22v20M4 27v10M60 27v10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'),
+  moon: svg('<path d="M40 8A25 25 0 1 0 56 42 21 21 0 0 1 40 8z" fill="#fff1c4"/>'),
+  sun: svg('<circle cx="32" cy="32" r="13" fill="#ffc04a"/><path d="M32 5v9M32 50v9M5 32h9M50 32h9M13 13l6 6M45 45l6 6M51 13l-6 6M19 45l-6 6" stroke="#ffc04a" stroke-width="6" stroke-linecap="round"/>'),
+  bin: svg('<path d="M14 18h36l-4 40H18zM10 10h44v7H10zM25 5h14v6H25z" fill="#fff"/>'),
+  hand: svg('<path d="M24 34V12c0-7 9-7 9 0v16l14 4c6 2 7 6 6 11l-3 15H27L12 42c-4-5 2-10 7-6z" fill="#fff" stroke="#29306b" stroke-width="3" stroke-linejoin="round"/>'),
+};
