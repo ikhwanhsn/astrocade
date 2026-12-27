@@ -86,7 +86,7 @@ export class Sim {
   sneeze(wild) {
     const h = this.hero; const c = h.breath; const perfect = !wild && c >= PERFECT[0] && c <= PERFECT[1]; const power = wild ? 1 : perfect ? 1.3 : c < PERFECT[0] ? 0.3 + 0.6 * (c / PERFECT[0]) : 0.85; const type = h.load;
     if (wild) { h.aim += (this.rand() - 0.5) * 2.2; h.dizzy = 0.7; } if (type && --h.shots <= 0) h.load = null; if (type === 'mega') this.on('mega');
-    const g = this.blow(h, h.aim, type === 'mega' ? 1.5 : power, type, perfect); const kick = (4.5 + power * 7.5) * this.tune.recoil; h.vx = -Math.cos(h.aim) * kick; h.vz = -Math.sin(h.aim) * kick; h.vy = 3 + power * 2.2; h.y = 0.05; h.breath = 0; h.holding = false; h.air = true; h.by = g; h.safe = Math.max(h.safe, 0.35); this.sneezes++; this.woken = true;
+    const g = this.blow(h, h.aim, type === 'mega' ? 1.5 : power, type, perfect); h.last = g; const help = 1 + (h.dry || 0) * 0.25; g.reach *= help; g.power *= help; const kick = ((4.5 + power * 7.5) * this.tune.recoil) / (help * help); h.vx = -Math.cos(h.aim) * kick; h.vz = -Math.sin(h.aim) * kick; h.vy = 3 + power * 2.2; h.y = 0.05; h.breath = 0; h.holding = false; h.air = true; h.by = g; h.safe = Math.max(h.safe, 0.35); this.sneezes++; this.woken = true;
     this.on('sneeze', { power, perfect, wild, type, g });
   }
   gust(g, dt) {
@@ -111,7 +111,7 @@ export class Sim {
   // ---- one step. hold: the thumb is down; aim: where it points, or null for the nearest thing worth sneezing at
   step(raw, hold, aim) {
     const h = this.hero; if (this.won || this.lost) hold = false; const charging = h.holding; const dt = raw * (charging ? SLOW : 1); this.t += dt; if (!this.woken) this.idle += raw;
-    if (hold && !h.holding && !h.dizzy && h.y <= 0.02 && Math.hypot(h.vx, h.vz) < 5) { h.holding = true; h.breath = 0; h.vx = h.vz = 0; h.free = !aim; if (!aim) h.aim = this.suggest(); this.on('breathe'); }
+    if (hold && !h.holding && !h.dizzy && h.y <= 0.02 && Math.hypot(h.vx, h.vz) < 5) { h.holding = true; h.dry = h.last && !h.last.n ? Math.min(3, (h.dry || 0) + 1) : 0; h.breath = 0; h.vx = h.vz = 0; h.free = !aim; if (!aim) h.aim = this.suggest(); this.on('breathe'); }
     if (h.holding) { if (aim !== null && aim !== undefined) { h.free = false; h.aim = aim; } h.breath += raw / this.tune.breath; if (this.gentle) h.breath = Math.min(h.breath, (PERFECT[0] + PERFECT[1]) / 2); if (!hold) { if (h.breath > 0.1) this.sneeze(false); else { h.holding = false; h.breath = 0; } } else if (h.breath > BURST) this.sneeze(true); }
     this.moveHero(dt);
     for (const l of this.later) l.t -= dt; if (this.later.length) { const now = this.later.filter((l) => l.t <= 0); this.later = this.later.filter((l) => l.t > 0); for (const l of now) l.run(); }
@@ -126,6 +126,7 @@ export class Sim {
   // The direction with most still standing in it
   suggest() { const h = this.hero; let best = 0; let to = h.aim; for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; let v = 0; this.near(h.x, h.z, 6, (o) => { if (o.state !== 'idle' || o.done) return; const dx = o.x - h.x; const dz = o.z - h.z; const d = Math.hypot(dx, dz); if (d - o.r < 5 && Math.abs(turnTo(a, Math.atan2(dz, dx))) < 0.6) v += Math.sqrt(o.v) / (1 + d * 0.25); }); for (const p of this.folk) if (p.job === 'chase' && p.state === 'up') { const dx = p.x - h.x; const dz = p.z - h.z; if (Math.hypot(dx, dz) < 4 && Math.abs(turnTo(a, Math.atan2(dz, dx))) < 0.6) v += 40; } if (v > best) { best = v; to = a; } } return to; }
 
+  // Sneezes that hit nothing make the next one reach further and kick back less (dry), so no place drags on.
   // With nothing left within reach he strolls to the nearest thing that still stands.
   stroll(dt) {
     const h = this.hero; h.walking = false; if (h.y > 0 || h.dizzy || h.holding || !this.woken || this.won || this.lost || Math.hypot(h.vx, h.vz) > 0.8) return;
