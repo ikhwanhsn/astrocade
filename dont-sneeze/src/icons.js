@@ -1,0 +1,30 @@
+// Icons drawn for this game on a 64 grid.
+const svg = (s) => '<svg viewBox="0 0 64 64" aria-hidden="true">' + s + '</svg>';
+export const ICONS = {
+  gear: svg('<path d="M28 5h8l2 8 6 3 8-3 5 7-5 6v7l5 6-5 7-8-3-6 3-2 8h-8l-2-8-6-3-8 3-5-7 5-6v-7l-5-6 5-7 8 3 6-3z" fill="#fff"/><circle cx="32" cy="30" r="8" fill="#38407e"/>'),
+  pause: svg('<rect x="15" y="12" width="12" height="40" rx="5" fill="#fff"/><rect x="37" y="12" width="12" height="40" rx="5" fill="#fff"/>'),
+  cup: svg('<path d="M18 8h28v14c0 12-6 20-14 20s-14-8-14-20z" fill="#ffd257"/><path d="M18 13H8c0 11 4 16 12 17M46 13h10c0 11-4 16-12 17" stroke="#ffd257" stroke-width="5" fill="none"/><path d="M28 40h8v9h9v7H19v-7h9z" fill="#ffd257"/>'),
+  back: svg('<path d="M40 10 18 32l22 22" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  share: svg('<path d="M32 6v32M20 17 32 6l12 11" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 30v24h36V30" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  sound: svg('<path d="M8 24h11l15-13v42L19 40H8z" fill="#fff"/><path d="M43 22c5 6 5 14 0 20M50 14c10 11 10 25 0 36" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>'),
+  music: svg('<path d="M22 12 52 6v36" stroke="#fff" stroke-width="6" fill="none"/><path d="M22 12v38" stroke="#fff" stroke-width="6"/><circle cx="15" cy="50" r="9" fill="#fff"/><circle cx="45" cy="43" r="9" fill="#fff"/>'),
+  buzz: svg('<rect x="20" y="8" width="24" height="48" rx="5" fill="#fff"/><path d="M11 22v20M53 22v20M4 27v10M60 27v10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'),
+  bin: svg('<path d="M14 18h36l-4 40H18zM10 10h44v7H10zM25 5h14v6H25z" fill="#fff"/>'),
+  hand: svg('<path d="M24 34V12c0-7 9-7 9 0v16l14 4c6 2 7 6 6 11l-3 15H27L12 42c-4-5 2-10 7-6z" fill="#fff" stroke="#29306b" stroke-width="3" stroke-linejoin="round"/>'),
+  heart: svg('<path d="M32 56C10 40 6 28 8 19c3-13 18-14 24-3 6-11 21-10 24 3 2 9-2 21-24 37z" fill="#ff3f5f" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'),
+  // places
+  cards: svg('<g stroke="#2a1a30" stroke-width="3"><rect x="12" y="10" width="26" height="38" rx="4" fill="#fff" transform="rotate(-12 25 29)"/><rect x="26" y="14" width="26" height="38" rx="4" fill="#fff" transform="rotate(10 39 33)"/></g><path d="M40 25l7 9-9 8-6-10z" fill="#ef3b4e"/>'),
+  china: svg('<path d="M24 6h16l-3 9c12 6 16 14 14 24-2 9-8 15-12 17H25c-4-2-10-8-12-17-2-10 2-18 14-24z" fill="#f6faff" stroke="#2a1a30" stroke-width="3"/><path d="M13 32c6 5 12-5 19 0s13-5 19 0v7c-6 5-12-5-19 0s-13 5-19 0z" fill="#2f7fe0"/>'),
+  domino: svg('<g stroke="#2a1a30" stroke-width="3"><rect x="6" y="14" width="13" height="38" rx="3" fill="#ef4b4b"/><rect x="25" y="14" width="13" height="38" rx="3" fill="#ffc53a" transform="rotate(14 31 52)"/><rect x="42" y="16" width="13" height="38" rx="3" fill="#4fae5c" transform="rotate(38 48 50)"/></g>'),
+  wedding: svg('<g stroke="#2a1a30" stroke-width="3"><rect x="6" y="38" width="52" height="18" rx="4" fill="#fff"/><rect x="14" y="24" width="36" height="15" rx="4" fill="#ffd1e0"/><rect x="22" y="12" width="20" height="13" rx="4" fill="#fff"/></g><path d="M32 12c-8-6-3-11 0-6 3-5 8 0 0 6z" fill="#ef3b4e"/>'),
+  library: svg('<g stroke="#2a1a30" stroke-width="3"><rect x="8" y="12" width="13" height="42" rx="3" fill="#ef4b4b"/><rect x="21" y="18" width="12" height="36" rx="3" fill="#2f9f9f"/><rect x="36" y="12" width="14" height="43" rx="3" fill="#ffc53a" transform="rotate(13 43 34)"/></g>'),
+  market: svg('<path d="M14 6v6M50 6v6" stroke="#2a1a30" stroke-width="3"/><rect x="10" y="28" width="44" height="28" fill="#ffe9c2" stroke="#2a1a30" stroke-width="3"/><path d="M6 14h52l-3 16H9z" fill="#ef4b4b" stroke="#2a1a30" stroke-width="3"/><path d="M19 14l-2 16h10V14zM37 14v16h10l-2-16z" fill="#fff"/><path d="M18 44h28" stroke="#a8501f" stroke-width="7" stroke-linecap="round"/>'),
+  museum: svg('<path d="M10 22c4-14 26-14 32-4 10-1 16 5 15 12-1 5-7 5-14 5l-4 7H22c-10 0-15-10-12-20z" fill="#fff7e2" stroke="#2a1a30" stroke-width="3"/><circle cx="29" cy="22" r="5" fill="#2a1a30"/><path d="M24 45h26l-2 9H28z" fill="#fff7e2" stroke="#2a1a30" stroke-width="3"/><path d="M44 35l2 6 3-6 2 5 3-6" fill="#fff" stroke="#2a1a30" stroke-width="2"/>'),
+  concert: svg('<path d="M44 8c2 8-3 12-10 16 8 1 14 6 13 14-1 10-9 17-20 17S9 47 12 38c2-7 9-9 14-13 6-5 9-9 11-17z" fill="#d9782f" stroke="#2a1a30" stroke-width="3"/><path d="M22 46L52 8" stroke="#2a1a30" stroke-width="5"/>'),
+  office: svg('<rect x="6" y="10" width="52" height="36" rx="5" fill="#2a2636"/><rect x="11" y="15" width="42" height="26" rx="2" fill="#8fe8ff"/><path d="M15 36l9-10 8 6 13-13" stroke="#ef3b4e" stroke-width="4" fill="none"/><path d="M26 46h12v7h8v4H18v-4h8z" fill="#2a2636"/>'),
+  rocket: svg('<path d="M20 40l-9 12 12-3M44 40l9 12-12-3" fill="#ef4b4b" stroke="#2a1a30" stroke-width="3"/><path d="M32 4c12 10 14 24 11 44H21C18 28 20 14 32 4z" fill="#fff" stroke="#2a1a30" stroke-width="3"/><circle cx="32" cy="25" r="6" fill="#5fc0f5" stroke="#2a1a30" stroke-width="3"/><path d="M26 49h12l-6 13z" fill="#ffb02e"/>'),
+  factory: svg('<g stroke="#2a1a30" stroke-width="3"><path d="M10 18v24c0 6 10 11 22 11s22-5 22-11V18" fill="#eef4ff"/><ellipse cx="32" cy="18" rx="22" ry="11" fill="#fff"/><ellipse cx="32" cy="18" rx="8" ry="4" fill="#c98b4e"/></g><path d="M54 30v26l-8-4-8 5V46" fill="#fff" stroke="#2a1a30" stroke-width="3"/>'),
+  moon: svg('<circle cx="32" cy="32" r="25" fill="#f4e6a8" stroke="#2a1a30" stroke-width="3"/><circle cx="23" cy="24" r="6" fill="#d9c67c"/><circle cx="41" cy="38" r="8" fill="#d9c67c"/><circle cx="25" cy="44" r="4" fill="#d9c67c"/>'),
+  lock: svg('<rect x="14" y="28" width="36" height="28" rx="7" fill="#fff"/><path d="M21 28v-8a11 11 0 0 1 22 0v8" stroke="#fff" stroke-width="6" fill="none"/>'),
+  star: svg('<path d="M32 5l8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z" fill="#ffc92e" stroke="#2a1a30" stroke-width="3"/>'),
+};
