@@ -1,0 +1,31 @@
+{
+  "tuning": {
+    "heat": 1,
+    "goal": 1,
+    "puff": 1,
+    "music": 0.35,
+    "quality": "auto"
+  },
+  "menu": [
+    { "snack": "cracker", "giant": "duck", "goal": 18, "special": null, "place": 0 },
+    { "snack": "prawn", "giant": "toilet", "goal": 34, "special": "chilli", "place": 0 },
+    { "snack": "rainbow", "giant": "clock", "goal": 38, "special": "cob", "place": 0 },
+    { "snack": "star", "giant": "ukulele", "goal": 38, "special": "gold", "place": 1 },
+    { "snack": "ducky", "giant": "flipflop", "goal": 42, "special": "ice", "place": 1 },
+    { "snack": "sock", "giant": "sofa", "goal": 46, "special": "dough", "place": 1 },
+    { "snack": "phone", "giant": "piano", "goal": 50, "special": "bang", "place": 2 },
+    { "snack": "dice", "giant": "car", "goal": 54, "special": "whisk", "place": 2 },
+    { "snack": "donut", "giant": "bus", "goal": 58, "special": "cheese", "place": 2 },
+    { "snack": "bone", "giant": "house", "goal": 62, "special": "egg", "place": 3 },
+    { "snack": "dino", "giant": "castle", "goal": 66, "special": null, "place": 3 },
+    { "snack": "rock", "giant": "volcano", "goal": 70, "special": "mirror", "place": 3 },
+    { "snack": "alien", "giant": "ship", "goal": 74, "special": "hole", "place": 4 },
+    { "snack": "rocket", "giant": "ufo", "goal": 78, "special": null, "place": 4 },
+    { "snack": "moonlet", "giant": "planet", "goal": 84, "special": null, "place": 4 }
+  ],
+  "persistent_storage_config": {
+    "leaderboard": {
+      "sort_ascending": false
+    }
+  }
+}
