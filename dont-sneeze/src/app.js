@@ -69,8 +69,8 @@ export class App {
     if (won) { const total = Math.round(this.progress.total); Promise.resolve().then(() => window.lib.addPlayerScoreToLeaderboard(total)).catch((e) => window.lib.log('score not sent: ' + e.message)); }
   }
   paper() { this.state = 'paper'; if (!this.photo) this.snap(); this.stage.wear(this.data.nose); this.outcome.photo = this.photo; this.ui.paper(this.outcome); this.left = NEXT; this.stay = false; this.sound.hiss(0.4, 400, 1600, 0.2); this.sound.scene(false, true); }
-  // Keep the picture of the sneeze that did most.
-  snap() { this.stage.gl.render(this.stage.scene, this.stage.cam); const g = this.stage.gl.domElement; const k = g.width / 720; const c = document.createElement('canvas'); c.width = 558; c.height = 362; const h = this.sim.hero; const [, y] = this.at(h, 1); const top = Math.max(0, Math.min(1280 - 467, y - 250)); c.getContext('2d').drawImage(g, 0, top * k, 720 * k, 467 * k, 0, 0, 558, 362); this.photo = c; }
+  // Keep the picture of the sneeze that did most, framed on what it hit.
+  snap() { this.stage.gl.render(this.stage.scene, this.stage.cam); const g = this.stage.gl.domElement; const k = g.width / 720; const c = document.createElement('canvas'); c.width = 558; c.height = 362; const h = this.sim.hero; const b = this.sim.lost ? null : h.last; const [, y] = this.at(b ? { x: b.x + Math.cos(b.a) * 2.5, z: b.z + Math.sin(b.a) * 2.5 } : h, 1); const top = Math.max(120, Math.min(1280 - 467, y - 250)); c.getContext('2d').drawImage(g, 0, top * k, 720 * k, 467 * k, 0, 0, 558, 362); this.photo = c; }
 
   pause() { if (this.state !== 'play') return; this.state = 'pause'; this.input.clear(); this.sound.hush(); this.ui.say(''); this.ui.pause(this.data.set, true); this.sound.scene(false, true); }
 
@@ -105,7 +105,7 @@ export class App {
       if (h.holding) { const [x, y] = this.at(h, 3.5); ui.breath(h.breath, x, y - 10, good ? 'good' : h.breath > PERFECT[1] ? 'over' : ''); if (good && !this.rang) { this.rang = true; this.sound.ready(); this.buzz('tick'); } } else ui.breath(null); this.sound.duck(h.holding ? 0.25 : 1);
       if (sim.gentle) ui.tip(h.holding ? (h.breath >= PERFECT[0] ? say('let') : say('hold')) : sim.sneezes < 3 && h.y === 0 ? say('start') : '', h.holding && h.breath >= PERFECT[0]); else if (!this.data.met.includes('aim') && this.n < 2) { ui.tip(say('aim')); if (h.holding && !h.free) { this.learn('aim'); ui.tip(''); } } else ui.tip('');
     }
-    if (this.watch) { this.watch.t += dt; if (this.watch.t > 0.24) this.shot = 1; } stage.draw(sim, dt); if (this.shot) { this.shot = 0; const { g } = this.watch; this.watch = null; if ((g.n || 0) > this.photoN) { this.photoN = g.n || 0; this.snap(); } }
+    if (this.watch) { this.watch.t += dt; if (this.watch.t > 0.42) this.shot = 1; } stage.draw(sim, dt); if (this.shot) { this.shot = 0; const { g } = this.watch; this.watch = null; if ((g.n || 0) > this.photoN) { this.photoN = g.n || 0; this.snap(); } }
   }
 
   stop() { this.gone = true; cancelAnimationFrame(this.raf); this.input.stop(); this.ui.stop(); this.sound.stop(); this.editor?.close(); document.removeEventListener('visibilitychange', this.hide); window.removeEventListener('pointerup', this.wake); window.removeEventListener('keydown', this.wake); window.removeEventListener('keydown', this.esc); this.stage?.stop(); window.lib.haptics?.stop?.(); }
