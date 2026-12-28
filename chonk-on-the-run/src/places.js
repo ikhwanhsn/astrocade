@@ -44,4 +44,6 @@ export const PALS = {
   dog: { way: 'charge', r: 0.8 }, vacuum: { way: 'charge', r: 1.1 }, plane: { way: 'charge', r: 1.2 }, comet: { way: 'charge', r: 1.2 },
   broom: { way: 'follow', r: 0.75 }, drone: { way: 'follow', r: 0.8 },
 };
+// Snacks that change the cat for the rest of the run. Three turn up at a time and the cat can take one; each can be taken LEVELS times.
+export const POWERS = ['kitten', 'laser', 'wings', 'pan', 'beans', 'magnet', 'mouth', 'chili']; export const LEVELS = 3;
 export const TREATS = { box: 0, cuke: 1, nip: 1, milk: 1 };

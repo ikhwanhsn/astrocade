@@ -1,5 +1,5 @@
 // The rules. Draws nothing and makes no sound, so simulated players can play whole runs in a moment.
-import { CHUNK, GRANS, GROW, KINDS, LAST, PALS, PLACES, SMALL, TREATS } from './places.js';
+import { CHUNK, GRANS, GROW, KINDS, LAST, LEVELS, PALS, PLACES, POWERS, SMALL, TREATS } from './places.js';
 
 export const randomizer = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const turnTo = (a, b, by) => { let d = (b - a) % 6.28319; if (d > Math.PI) d -= 6.28319; if (d < -Math.PI) d += 6.28319; return a + Math.max(-by, Math.min(by, d)); };
@@ -7,21 +7,24 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const FIT = 0.92; const AIR = 0.6; const T_SLIDE = 0.75; const HEARTS = 3;
 
 export class Sim {
-  constructor({ tuning, firstRoom = null, seed = 1, start = 0, taught = true, ease = 1, on = () => {} }) {
+  constructor({ tuning, firstRoom = null, seed = 1, start = 0, taught = true, gift = false, powers = true, ease = 1, on = () => {} }) {
     Object.assign(this, { tuning, firstRoom, on, taught, ease, seed }); this.rand = randomizer(seed);
     this.x = 0; this.z = 0; this.h = -Math.PI / 2; this.y = 0; this.air = 0; this.airs = AIR; this.rest = 0; this.super = false;
     this.place = start; this.start = start; this.loop = 0; this.p = 0; this.hearts = HEARTS; this.safe = 1.5; this.t = 0; this.stay = 0;
     this.combo = 0; this.comboT = 0; this.fizz = 0; this.zoom = 0; this.box = 0; this.milk = 0; this.over = false; this.won = false; this.grown = 0; this.peak = 0; this.stolen = 0; this.dodged = 0; this.bonks = 0; this.eaten = {}; this.total = 0;
     this.things = []; this.chunks = new Map(); this.shots = []; this.pals = []; this.treats = []; this.moon = null; this.treatIn = 9; this.palIn = 12; this.speedNow = 0;
+    this.power = {}; this.picks = []; this.owed = !powers ? -99 : start ? 2 : gift ? 1 : 0; this.pickIn = start ? 3 : 1.4; this.half = false; this.kits = []; this.clouds = []; this.panIn = 0; this.zapIn = 2; this.zoomFor = 5;
     this.hold = 0; this.fill(); this.gran = this.enter(start === 0 ? { x: 0, z: 5.2, wait: 0.9 } : { wait: 1.4 }); this.peak = this.kg;
   }
 
   get R() { return SMALL * GROW ** clamp(this.p, 0, 1); }
   get at() { return PLACES[this.place]; }
-  get heat() { return Math.min(5, this.stay / 55 + this.loop * 0.9); }
+  get heat() { return Math.min(this.place === LAST ? 5 + this.might * 0.5 : 5, this.stay / 55 + this.loop * 0.9 + (this.place === LAST ? this.might * 0.13 : 0)); }
   get kg() { const a = this.at.kg * 4 ** this.loop; const b = this.place < LAST ? PLACES[this.place + 1].kg : a * 4; return Math.round(a * (b / a) ** clamp(this.p, 0, 1) * 10) / 10; }
   get flying() { return this.air > 0; }
-  fits(r, k = 1) { return r <= this.R * FIT * k; }
+  has(k) { return this.power[k] || 0; }
+  get might() { let n = 0; for (const k in this.power) n += this.power[k]; return n; }
+  fits(r, k = 1) { return r <= this.R * FIT * k * (1 + 0.13 * this.has('mouth')); }
 
   enter({ x, z, wait = 1.6 } = {}) {
     const g = GRANS[this.at.gran]; const a = this.h + Math.PI + (this.rand() - 0.5) * 1.6;
@@ -68,20 +71,20 @@ export class Sim {
     this.t += dt; this.stay += dt; this.safe = Math.max(0, this.safe - dt); this.rest = Math.max(0, this.rest - dt); this.box = Math.max(0, this.box - dt); this.milk = Math.max(0, this.milk - dt);
     if (this.zoom > 0) { this.zoom -= dt; if (this.zoom <= 0) { this.zoom = 0; this.safe = Math.max(this.safe, 1); this.on('calm'); } } else this.fizz = Math.max(0, this.fizz - dt * 0.03);
     this.comboT -= dt; if (this.comboT <= 0) this.combo = 0;
-    const T = this.tuning; const top = T.speed * (this.zoom ? 1.4 : 1) * (this.flying ? (this.super ? 1.9 : 1.25) : 1);
+    const T = this.tuning; const top = T.speed * (this.zoom ? 1.4 : 1) * (this.flying ? (this.super ? 1.9 : 1.25 + 0.08 * this.has('wings')) : 1);
     if (dir) this.h = turnTo(this.h, Math.atan2(dir.z, dir.x), dt * (this.flying ? 3 : 9));
     this.speedNow += (top - this.speedNow) * Math.min(1, dt * 9); this.x += Math.cos(this.h) * this.speedNow * dt; this.z += Math.sin(this.h) * this.speedNow * dt;
     if (leap) this.leap();
-    if (this.flying) { this.air -= dt; const k = clamp(1 - this.air / this.airs, 0, 1); this.y = Math.sin(k * Math.PI) * (this.super ? 7 : 2.5); if (this.air <= 0) this.land(); }
+    if (this.flying) { this.air -= dt; const k = clamp(1 - this.air / this.airs, 0, 1); this.y = Math.sin(k * Math.PI) * (this.super ? 7 : 2.5 + 0.5 * this.has('wings')); if (this.air <= 0) this.land(); }
     // The moon comes along rather than getting lost.
     if (this.moon && Math.hypot(this.moon.x - this.x, this.moon.z - this.z) > 22) { this.moon.x = this.x + Math.cos(this.h) * 14; this.moon.z = this.z + Math.sin(this.h) * 14; this.moon.born = this.t; if (!this.things.includes(this.moon)) this.things.push(this.moon); }
-    this.fill(); this.eat(dt); this.chase(dt); this.help(dt); this.fly(dt); this.offer(dt);
+    this.fill(); this.eat(dt); this.chase(dt); this.help(dt); this.fly(dt); this.offer(dt); this.choose(dt); this.use(dt);
     const kg = this.kg; if (kg > this.peak) this.peak = kg;
   }
 
-  leap(far = false) { if (!far && (this.flying || this.rest > 0)) return false; this.super = far; this.airs = this.air = far ? 1.25 : AIR; this.on('leap', far); return true; }
+  leap(far = false) { if (!far && (this.flying || this.rest > 0)) return false; this.super = far; this.airs = this.air = far ? 1.25 : AIR * (1 + 0.28 * this.has('wings')); this.on('leap', far); if (this.has('beans')) { const c = { x: this.x, z: this.z, r: 1.8 + 0.5 * this.has('beans'), t: 0 }; this.clouds.push(c); this.on('toot', c); } return true; }
   land() {
-    const far = this.super; this.air = 0; this.y = 0; this.super = false; this.rest = 0.18; const reach = this.R * (far ? 2.7 : 1.45); this.on('land', { far, reach });
+    const far = this.super; this.air = 0; this.y = 0; this.super = false; this.rest = 0.18; const reach = this.R * (far ? 2.7 : 1.45 + 0.3 * this.has('wings')); this.on('land', { far, reach });
     for (const o of this.things) if (Math.hypot(o.x - this.x, o.z - this.z) < reach + o.r * 0.6 && this.fits(o.r, far ? 1.35 : 1.18)) this.gulp(o);
     if (far) { this.safe = Math.max(this.safe, 0.5); if (Math.hypot(this.gran.x - this.x, this.gran.z - this.z) < reach + 1.4) this.bonk(this.gran); for (const f of this.pals) if (Math.hypot(f.x - this.x, f.z - this.z) < reach + 1) this.bonk(f); }
     this.sweep();
@@ -90,7 +93,7 @@ export class Sim {
   sweep() { if (this.things.some((o) => o.gone)) this.things = this.things.filter((o) => !o.gone); }
 
   eat(dt) {
-    const { R } = this; const low = !this.flying; const pull = this.milk > 0 ? 5.5 : this.zoom ? 1.5 : 0.35;
+    const { R } = this; const low = !this.flying; const pull = this.milk > 0 ? 5.5 : (this.zoom ? 1.5 : 0.35) + 1.3 * this.has('magnet');
     for (const o of this.things) {
       const dx = o.x - this.x; const dz = o.z - this.z; const d = Math.hypot(dx, dz);
       if (o.run && d < 26) { const near = d < 5 + R; if (near && o.big < 2 && KINDS[o.type].run) { o.face = turnTo(o.face, Math.atan2(dz, dx), dt * 5); o.scared = 1; } else o.scared = 0; const v = o.run * (near ? 1 : 0.35); o.x += Math.cos(o.face) * v * dt; o.z += Math.sin(o.face) * v * dt; }
@@ -104,18 +107,19 @@ export class Sim {
     this.sweep();
   }
 
-  gulp(o) {
-    if (o.gone) return; o.gone = true; const crumb = o.r < 0.3; const worth = (crumb ? 0.25 : clamp((o.r / 0.45) ** 1.6, 0.7, 9)) * (this.zoom ? 0.55 : 1);
-    if (!crumb) { this.combo++; this.comboT = 1.5; this.total++; if (!o.old) this.eaten[o.type] = (this.eaten[o.type] || 0) + 1; }
-    this.grown += worth; const need = this.at.need * (this.tuning.appetite || 1);
-    this.p += (worth * (1 + Math.min(40, this.combo) * 0.008)) / need; if (!this.zoom) this.fizz += (crumb ? 0.002 : 0.013 + o.big * 0.01) * (this.place < 2 ? 1.8 : 1);
-    this.on('eat', { o, crumb, combo: this.combo });
+  // kit: the kitten that ate it, if it was not the cat. meat: how big it was before the laser.
+  gulp(o, kit = null) {
+    if (o.gone) return; o.gone = true; const crumb = o.r < 0.3; const worth = (crumb ? 0.25 : clamp(((o.meat || o.r) / 0.45) ** 1.6, 0.7, 9)) * (this.zoom ? 0.55 : 1) * (kit || o.meat ? 0.6 : 1);
+    if (!crumb) { if (!kit) { this.combo++; this.comboT = 1.5; } this.total++; if (!o.old) this.eaten[o.type] = (this.eaten[o.type] || 0) + 1; }
+    this.grown += worth; const need = this.at.need * (this.tuning.appetite || 1) * (this.place === LAST ? 1 + this.might * (0.12 + 0.08 * this.loop) : 1); // powers must not blow the weights up
+    this.p += (worth * (1 + Math.min(40, this.combo) * 0.008)) / need; if (!this.zoom) this.fizz += (crumb ? 0.002 : 0.013 + o.big * 0.01) * (this.place < 2 ? 1.8 : 1) * (1 + 0.12 * this.has('chili')) * (kit || o.meat ? 0.4 : 1) / (this.place === LAST ? 1 + this.might * 0.1 : 1);
+    this.on('eat', { o, crumb, combo: this.combo, kit });
     if (o.type === 'moon') { this.won = true; this.moon = null; this.on('moon'); this.up(); return; }
     if (this.fizz >= 1 && !this.zoom) this.zoomies();
     if (this.p >= 1) { if (this.place === LAST - 1) { this.p = 1; if (!this.moon) { const a = this.h; this.moon = this.put('moon', this.x + Math.cos(a) * 13, this.z + Math.sin(a) * 13, 0, null); this.moon.r = 1.45; this.moon.big = 3; this.on('moonfall', this.moon); } } else this.up(); }
   }
 
-  zoomies() { this.zoom = 5; this.fizz = 0; this.safe = Math.max(this.safe, 0.3); this.on('zoomies'); }
+  zoomies() { this.zoom = this.zoomFor = 5 + 0.9 * this.has('chili'); this.fizz = 0; this.safe = Math.max(this.safe, 0.3); this.on('zoomies'); }
 
   // Too big for this place: burp, and everything around is suddenly small.
   up() {
@@ -123,11 +127,13 @@ export class Sim {
     const { x, z } = this; this.things = this.things.filter((o) => !o.gone && Math.hypot(o.x - x, o.z - z) < 30);
     for (const o of this.things) { o.x = x + (o.x - x) / g; o.z = z + (o.z - z) / g; o.r /= g; o.k /= g; o.c = null; o.old = true; o.run /= g; o.big = o.r > 1.3 ? 2 : o.r > 0.7 ? 1 : 0; }
     this.chunks.clear(); this.box = 0; this.p = 0; this.stay = 0; this.shots = []; this.pals = []; this.treats = []; this.moon = null; this.hearts = Math.min(HEARTS, this.hearts + 1); this.safe = 2.5; this.palIn = 10; this.treatIn = this.place === 1 ? 4 : 6; this.fill(8.5);
+    for (const k of this.kits) { k.x = x + (k.x - x) / g; k.z = z + (k.z - z) / g; k.go = null; } this.clouds = []; this.picks = []; if (!this.loop) this.owed = Math.min(3, this.owed + 1); this.pickIn = 3.2; this.half = false;
     this.gran = this.enter({ wait: 2.2 }); this.on('up', { place: this.place, loop: this.loop });
   }
 
   hurt(by) {
     if (this.safe > 0 || this.zoom > 0 || this.over) return false;
+    if (this.has('pan') && this.panIn <= 0) { this.panIn = (28 - 6 * this.has('pan')) * (this.place === LAST ? 2 : 1); this.safe = 1.4; this.on('clang', { by }); return true; }
     this.hearts--; this.safe = 2.6; this.p = Math.max(this.moon ? 0.9 : 0, this.p - 0.05); this.combo = 0; this.fizz *= 0.5; this.by = by; this.on('hurt', { by }); if (this.hearts <= 0) { this.over = true; this.on('over'); } return true;
   }
 
@@ -202,9 +208,42 @@ export class Sim {
     this.pals = this.pals.filter((f) => f.life > 0);
   }
 
+  // ---- powers: three on the floor, side by side so all can be seen, and only one to take
+  choose(dt) {
+    if (this.place >= 2 && this.place < LAST && !this.half && this.p > 0.5) { this.half = true; this.owed = Math.min(3, this.owed + 1); }
+    this.pickIn -= dt;
+    if (this.owed > 0 && !this.picks.length && this.pickIn <= 0 && !this.moon && !this.super && !this.zoom) {
+      const can = POWERS.filter((k) => this.has(k) < LEVELS); if (!can.length) return; const few = !this.taught && !this.might ? can.splice(0, 3) : [];
+      while (few.length < 3 && can.length) few.push(can.splice(Math.floor(this.rand() * can.length), 1)[0]); this.owed--; this.picks = few.map((type) => ({ type, t: 0 })); this.lineUp(); this.on('picks', this.picks);
+    }
+    const { picks } = this; if (!picks.length) return; for (const o of picks) o.t += dt; if (this.moon) return;
+    if (Math.hypot(picks[0].x + 3.9 - this.x, picks[0].z - this.z) > 17) this.lineUp();
+    for (const o of picks) if (Math.hypot(o.x - this.x, o.z - this.z) < this.R * 0.7 + 1 && this.y < 3) { this.power[o.type] = this.has(o.type) + 1; this.picks = []; this.pickIn = 5; if (o.type === 'pan') this.panIn = 0; if (o.type === 'kitten') this.kits.push({ x: o.x, z: o.z, h: this.h, go: null, n: this.kits.length }); this.on('power', o); return; }
+  }
+  lineUp() {
+    let best = 1e9; let at = null;
+    for (const z of Math.sin(this.h) > 0.3 ? [7, 6, -10] : [-10, -9, 7]) for (const x of [0, 2.5, -2.5]) { const X = this.x + Math.cos(this.h) * 2.5 + x; const Z = this.z + z; let bad = Math.abs(x) * 0.05; for (const o of this.things) if (!this.fits(o.r)) for (const q of [-3.9, 0, 3.9]) bad += Math.max(0, o.r * o.hard + 0.9 - Math.hypot(o.x - X - q, o.z - Z)); if (bad < best - 0.01) { best = bad; at = [X, Z]; } }
+    this.picks.forEach((o, i) => { o.x = at[0] + (i - 1) * 3.9; o.z = at[1]; o.t = 0; });
+  }
+
+  use(dt) {
+    this.panIn = Math.max(0, this.panIn - dt); const L = this.has('laser');
+    if (L) { this.zapIn -= dt; if (this.zapIn <= 0) { let o = null; let near = 10; for (const q of this.things) { const d = Math.hypot(q.x - this.x, q.z - this.z) - q.r; if (!q.gone && q.type !== 'moon' && !this.fits(q.r) && d < near) { near = d; o = q; } } this.zapIn = o ? [0, 3.4, 2.3, 1.5][L] : 0.3; if (o) { const k = (this.R * 0.7) / o.r; o.meat = o.r; o.r *= k; o.k *= k; o.big = o.r > 1.3 ? 2 : o.r > 0.7 ? 1 : 0; this.on('zap', o); } } }
+    const v = this.tuning.speed * 1.35;
+    for (const k of this.kits) {
+      if (k.go && (k.go.gone || Math.hypot(k.go.x - this.x, k.go.z - this.z) > 9)) k.go = null; k.look = (k.look || 0) - dt;
+      if (!k.go && k.look <= 0) { k.look = 0.35; let near = 4; for (const o of this.things) { if (o.gone || o.r < 0.3 || o.r > this.R * 0.62 || this.kits.some((q) => q.go === o) || Math.hypot(o.x - this.x, o.z - this.z) > 6) continue; const d = Math.hypot(o.x - k.x, o.z - k.z); if (d < near) { near = d; k.go = o; } } }
+      const x = k.go ? k.go.x : this.x - Math.cos(this.h + (k.n - 1) * 0.6) * (1.6 + this.R); const z = k.go ? k.go.z : this.z - Math.sin(this.h + (k.n - 1) * 0.6) * (1.6 + this.R); const d = Math.hypot(x - k.x, z - k.z);
+      if (d > 0.1) { k.h = turnTo(k.h, Math.atan2(z - k.z, x - k.x), dt * 12); const s = Math.min(d, v * (d > 8 ? 2.5 : 1) * dt); k.x += ((x - k.x) / d) * s; k.z += ((z - k.z) / d) * s; } if (k.go && d < 0.5) { this.gulp(k.go, k); k.go = null; k.look = 0.25; if (this.pickIn === 3.2) return; }
+    }
+    if (this.kits.length) this.sweep();
+    for (const c of this.clouds) { c.t += dt; const g = this.gran; if (g.daze <= 0 && !(g.wait > 0) && !(g.nose > this.t) && Math.hypot(g.x - c.x, g.z - c.z) < c.r + g.r * 0.5) { g.daze = 1.2 + 0.4 * this.has('beans'); g.nose = this.t + 6; g.v = 0; g.mood = 'chase'; g.jet = 0; this.on('stink', g); } for (const f of this.pals) if (!(f.fling > 0) && Math.hypot(f.x - c.x, f.z - c.z) < c.r) this.bonk(f); }
+    this.clouds = this.clouds.filter((c) => c.t < 2);
+  }
+
   // ---- things cats cannot resist
   offer(dt) {
-    this.treatIn -= dt;
+    this.treatIn -= dt; if (this.picks.length) this.treatIn = Math.max(this.treatIn, 2);
     if (this.treatIn <= 0) {
       this.treatIn = 9 + this.rand() * 4; const can = Object.keys(TREATS).filter((k) => TREATS[k] <= this.place || this.taught); let type = can[Math.floor(this.rand() * can.length)];
       if (!this.taught && this.place === 1 && !this.tasted) { this.tasted = true; type = 'nip'; } else if (this.hearts < HEARTS && this.rand() < 0.3) type = 'heart'; const a = this.h + (this.rand() - 0.5) * 0.7; this.treats.push({ type, x: this.x + Math.cos(a) * 12, z: this.z + Math.sin(a) * 12, t: 0 });

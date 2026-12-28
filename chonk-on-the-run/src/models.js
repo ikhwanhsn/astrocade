@@ -104,6 +104,27 @@ export const treat = (type) => {
   return k.done();
 };
 
+// ---- powers, as they lie on the floor and as the cat wears them. Worn ones are made for a cat of radius 0.8.
+export const gear = (type) => {
+  const k = new Kit(); const pink = 0xff9fc8;
+  const m = type === 'wingl' ? -1 : 1;
+  if (type === 'wing' || type === 'wingl') for (let i = 0; i < 4; i++) B(k, i % 2 ? 0xdff0ff : 0xffffff, m * (0.35 + i * 0.24), 0.12 + Math.sin(i * 0.9) * 0.16, -0.06 - i * 0.1, 0.4 - i * 0.03, 0.08, 0.34 - i * 0.04, { turn: [0, m * i * 0.18, m * (0.35 - i * 0.16)] }, [9, 5]);
+  if (type === 'laser') { X(k, 0x24243a, 0, 0, 0, 1.12, 0.36, 0.2, 0.08); X(k, 0xff2038, 0, 0, 0.09, 0.98, 0.17, 0.08, 0.03, [0, 0, 0], { glow: 3 }); for (const s of [1, -1]) X(k, 0x24243a, s * 0.58, 0, -0.26, 0.07, 0.12, 0.6, 0.02); }
+  if (type === 'magnet') { O(k, 0xf03048, 0, 0.5, 0, 0.36, 0.14, [0, 0, 0], 14, {}); for (const s of [1, -1]) { C(k, 0xf03048, s * 0.36, 0.72, 0, 0.14, 0.14, 0.45, 9); C(k, 0xeef2ff, s * 0.36, 1.02, 0, 0.145, 0.145, 0.2, 9); } }
+  if (type === 'pan') { C(k, 0x4a5070, 0, 0.12, 0, 0.62, 0.74, 0.3, 20); C(k, 0x6d7498, 0, 0.29, 0, 0.52, 0.6, 0.06, 20); C(k, 0x2a2636, 0, 0.1, -1.05, 0.075, 0.09, 0.75, 8, LIE); C(k, 0xe8413a, 0, 0.1, -1.25, 0.1, 0.1, 0.4, 8, LIE); }
+  if (type === 'beans') { C(k, 0xd9dde8, 0, 0.45, 0, 0.42, 0.42, 0.9, 16); C(k, 0x3fae52, 0, 0.45, 0, 0.44, 0.44, 0.56, 16); B(k, 0xfff3d0, 0, 0.45, 0.4, 0.24, 0.2, 0.08); B(k, 0x9a4a2a, 0, 0.45, 0.46, 0.14, 0.09, 0.06); for (let i = 0; i < 5; i++) B(k, 0x9a4a2a, Math.cos(i * 1.3) * 0.22, 0.92, Math.sin(i * 1.3) * 0.22, 0.14, 0.1, 0.1, {}, [7, 5]); }
+  if (type === 'mouth') { for (const s of [1, -1]) { B(k, 0xff5a78, 0, 0.5 + s * 0.26, -0.05, 0.6, 0.2, 0.44, {}, [14, 8]); for (let i = 0; i < 5; i++) X(k, 0xffffff, -0.36 + i * 0.18, 0.5 + s * 0.13, 0.32 - Math.abs(i - 2) * 0.05, 0.15, 0.2, 0.12, 0.03); } }
+  if (type === 'chili') { for (let i = 0; i < 6; i++) B(k, i % 2 ? 0xff3a24 : 0xf02a1c, -0.42 + i * 0.17, 0.42 - Math.sin(i * 0.6) * 0.16, 0, 0.25 - i * 0.032, 0.24 - i * 0.034, 0.24 - i * 0.034, {}, [9, 7]); C(k, 0x3fae3f, -0.6, 0.6, 0, 0.04, 0.08, 0.3, 6, [0, 0, 0.7]); }
+  if (type === 'flame') { for (const [x, z, h, a] of [[0, 0, 0.8, 0], [0.15, 0.03, 0.5, -0.35], [-0.15, -0.03, 0.56, 0.35]]) { V(k, 0xff5a1a, x, h * 0.42, z, 0.18, h, 9, [0, 0, a], { glow: 3 }); for (const s of [1, -1]) V(k, 0xffd84a, x * 0.9, h * 0.3, z + s * 0.1, 0.12, h * 0.62, 8, [s * -0.12, 0, a], { glow: 3 }); } B(k, 0xff5a1a, 0, 0.08, 0, 0.27, 0.2, 0.22, { glow: 3 }); }
+  if (type === 'kitten') { // light enough to have several running about; the coat takes the tint
+    const T1 = { tint: 1 }; B(k, WHITE, 0, 0.36, -0.12, 0.3, 0.27, 0.4, T1, [10, 7]); B(k, WHITE, 0, 0.66, 0.3, 0.37, 0.32, 0.32, T1, [12, 8]);
+    for (const s of [1, -1]) { V(k, WHITE, s * 0.23, 0.98, 0.26, 0.13, 0.27, 5, [0, 0, -s * 0.3], T1); V(k, pink, s * 0.23, 0.97, 0.31, 0.07, 0.17, 5, [0, 0, -s * 0.3]); B(k, 0xffffff, s * 0.15, 0.7, 0.56, 0.11, 0.13, 0.07, {}, [8, 6]); B(k, DARK, s * 0.14, 0.7, 0.61, 0.075, 0.1, 0.04, {}, [7, 5]); B(k, WHITE, s * 0.08, 0.57, 0.59, 0.1, 0.075, 0.07, {}, [7, 5]); for (const z of [-0.36, 0.12]) C(k, WHITE, s * 0.17, 0.14, z, 0.075, 0.07, 0.28, 6, [0, 0, 0], { leg: s * (z > 0 ? 1 : -1), tint: 1 }); }
+    B(k, pink, 0, 0.62, 0.65, 0.04, 0.03, 0.03, {}, [5, 4]); C(k, WHITE, 0, 0.68, -0.55, 0.045, 0.07, 0.55, 6, [-0.45, 0, 0], T1); O(k, 0x4b9cff, 0, 0.47, 0.16, 0.24, 0.04, [0.9, 0, 0], 10);
+  }
+  if (type === 'wings') for (const s of [1, -1]) for (let i = 0; i < 4; i++) B(k, i % 2 ? 0xcfe6ff : 0xffffff, s * (0.2 + i * 0.22), 0.5 + Math.sin(i * 0.9) * 0.22, 0, 0.32 - i * 0.03, 0.3 - i * 0.03, 0.1, { turn: [0, 0, s * 0.4] }, [9, 6]);
+  return k.done();
+};
+
 // ---- Oyen. Parts are made for a cat of radius 0.8 and put together by the stage.
 const PEACH = 0xffc9a0;
 export const COATS = {

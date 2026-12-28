@@ -7,13 +7,19 @@ const T = {
   box: ['Hidden!', 'Ngumpet!'], cuke: ['CUCUMBER!', 'TIMUN!'], milk: ['Milk magnet!', 'Magnet susu!'], heart: ['+1 life', '+1 nyawa'], close: ['Missed!', 'Meleset!'], bonk: ['BONK!', 'GUBRAK!'], crash: ['CRASH!', 'NABRAK!'],
   wanted: ['WANTED', 'DICARI'], for: ['For eating', 'Karena makan'], best: ['New record!', 'Rekor baru!'], togo: ['Best', 'Rekor'], again: ['Again!', 'Lagi!'], from: ['Start at', 'Mulai dari'], next: ['Next', 'Lanjut'], fresh: ['New cat!', 'Kucing baru!'], more: ['more bites', 'gigitan lagi'], today: ['Today', 'Hari ini'], done: ['Done!', 'Beres!'], reward: ['Reward: 1 sandal', 'Hadiah: 1 sandal jepit'],
   paused: ['Paused', 'Jeda'], settings: ['Settings', 'Setelan'], go: ['Go on', 'Lanjut'], ok: ['Done', 'Selesai'], over: ['Start over', 'Ulang dari awal'], board: ['Biggest cats', 'Kucing terbesar'], none: ['No cats yet', 'Belum ada kucing'], rank: ['World rank', 'Peringkat'], cats: ['Cats', 'Kucing'],
-  share: ['My cat grew to {w}. Can yours?', 'Kucingku jadi {w}. Kucingmu?'], shareText: ['Steal dinner, dodge Grandma, eat the moon.', 'Curi makan malam, hindari Nenek, makan bulannya.'], and: ['and', 'dan'], got: ['Got you!', 'Kena kamu!'],
+  share: ['My cat grew to {w}. Can yours?', 'Kucingku jadi {w}. Kucingmu?'], shareText: ['Steal dinner, dodge Grandma, eat the moon.', 'Curi makan malam, hindari Nenek, makan bulannya.'], and: ['and', 'dan'], got: ['Got you!', 'Kena kamu!'], pick: ['Pick one!', 'Pilih satu!'], clang: ['CLANG!', 'TENG!'], stink: ['PHEW!', 'BAUUU!'],
 };
 export const say = (k) => T[k][ID ? 1 : 0];
 const PLACE = { kitchen: ['Kitchen', 'Dapur'], garden: ['Garden', 'Kebun'], market: ['Market', 'Pasar'], town: ['Town', 'Kota kecil'], city: ['City', 'Kota besar'], islands: ['Islands', 'Kepulauan'], space: ['Space', 'Angkasa'] };
 export const place = (id) => PLACE[id][ID ? 1 : 0];
 const STRIP = { foot: ['MY FISH!', 'IKANKU!'], bike: ['Grandma got<br>a BICYCLE!', 'Nenek naik<br>SEPEDA!'], scooter: ['Grandma got<br>a SCOOTER!', 'Nenek naik<br>SKUTER!'], engine: ['Grandma got a<br>FIRE ENGINE!', 'Nenek bawa<br>DAMKAR!'], heli: ['Grandma got a<br>HELICOPTER!', 'Nenek naik<br>HELIKOPTER!'], robot: ['Grandma built<br>a ROBOT!', 'Nenek bikin<br>ROBOT!'], ufo: ['Grandma got<br>a UFO?!', 'Nenek naik<br>UFO?!'], bath: ['“Oyen, it’s<br>BATH TIME!”', '“Oyen, waktunya<br>MANDI!”'] };
 export const strip = (k) => STRIP[k][ID ? 1 : 0];
+// name and what it does
+const POWER = {
+  kitten: [['Kitten', 'eats along<br>with you'], ['Anak kucing', 'ikut makan<br>bareng kamu']], laser: [['Laser eyes', 'shrink big things<br>into snacks'], ['Mata laser', 'benda besar<br>jadi camilan']], wings: [['Wings', 'longer leaps,<br>bigger landings'], ['Sayap', 'lompat jauh,<br>mendarat lebar']], pan: [['Pan hat', 'blocks a hit,<br>then again later'], ['Topi wajan', 'tahan satu pukulan,<br>nanti siap lagi']],
+  beans: [['Beans', 'leap to fart.<br>Grandma faints'], ['Kacang', 'lompat = kentut.<br>Nenek pingsan']], magnet: [['Magnet', 'pulls food in'], ['Magnet', 'menarik makanan']], mouth: [['Big mouth', 'eats bigger<br>things'], ['Mulut besar', 'makan yang<br>lebih besar']], chili: [['Chili', 'longer, quicker<br>zoomies'], ['Cabai', 'ngamuk lebih<br>lama dan sering']],
+};
+export const power = (k) => POWER[k][ID ? 1 : 0];
 // one, many, Indonesian
 const THING = {
   sausage: ['sausage', 'sausages', 'sosis'], egg: ['egg', 'eggs', 'telur'], donut: ['donut', 'donuts', 'donat'], prawn: ['prawn', 'prawns', 'udang'], drumstick: ['drumstick', 'drumsticks', 'paha ayam'], fish: ['fish', 'fish', 'ikan'], cake: ['cake', 'cakes', 'kue'], chickenroast: ['roast chicken', 'roast chickens', 'ayam panggang'], rice: ['rice pot', 'rice pots', 'bakul nasi'], stool: ['stool', 'stools', 'bangku'], table: ['table', 'tables', 'meja'], fridge: ['fridge', 'fridges', 'kulkas'],

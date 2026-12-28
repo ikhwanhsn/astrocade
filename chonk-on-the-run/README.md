@@ -11,6 +11,8 @@ You are Oyen, the fat orange cat who stole dinner. Run from Grandma, eat everyth
 - **Zoomies**: eating and close escapes fill the ring under the cat. When it is full, for five seconds you are fast, can eat anything and can knock Grandma flying.
 - **Things cats cannot resist**: a cardboard box hides you, a cucumber sends you sky-high, catnip starts the zoomies, milk pulls food in, a heart gives a life back.
 
+- **Powers**: in every new place, twice from the market to the islands, and at the start for anyone who has played before, three snacks turn up side by side and the cat can take one for the rest of the run: a kitten that eats along, laser eyes that shrink big things into food, wings, a pan hat that blocks a hit, beans that make every leap a fart that knocks Grandma out, a magnet, a big mouth, or chili for longer zoomies. The cat wears what it took, also on the poster. Each goes up to level 3, and space gets harder with every power so that weights stay comparable with runs without them.
+
 Seven places: kitchen, garden, market, town, city, islands, space. Grandma: on foot, bicycle, scooter, fire engine, helicopter, robot, UFO. Eating the moon after the islands is the win; space then goes on, faster each time round, until she gets you. The result is a WANTED poster with the cat's weight and what it ate, which can be shared as a picture. The heaviest cat goes to the leaderboard, in kilograms.
 
 What carries over: bites add up over all runs and open seven more cats; an order of the day gives 120 extra bites; from the third place on, a run can start one place before the furthest reached, up to the city.
@@ -20,7 +22,7 @@ The game speaks English, or Indonesian when the device is set to it.
 ## Code
 
 - `game.js` starts `src/app.js`, which runs the loop and connects everything.
-- `src/sim.js` is the rules and draws nothing; `src/places.js` lists the places, what lies in them, their sizes, Grandma's vehicles and her helpers. Moving up divides every distance by 2.5, so play always happens at the same scale.
+- `src/sim.js` is the rules and draws nothing; `src/places.js` lists the places, the powers, what lies in them, their sizes, Grandma's vehicles and her helpers. Moving up divides every distance by 2.5, so play always happens at the same scale.
 - `src/stage.js` is the scene; `src/shade.js` the shaders; `src/kit.js` and `src/models.js` build every model.
 - `src/ui.js`, `src/words.js` (both languages), `src/icons.js`, `src/input.js`, `src/sound.js`, `src/progress.js` (the save and the order of the day) and `src/editor.js` (edit mode) do what their names say.
 - `game_config.json` holds the tuning and `firstRoom`, the kitchen every run starts in. Edit mode changes it: drag, add or remove things, and drag the floor to look around. An empty `firstRoom` gives a kitchen laid out at random.

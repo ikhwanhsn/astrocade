@@ -36,6 +36,10 @@ export class Sound {
   jet() { this.hiss(1, 1500, 900, 0.3); }
   bonk() { this.beep(520, 0.22, { type: 'triangle', gain: 0.3, to: 1300 }); this.beep(110, 0.25, { type: 'sine', gain: 0.5, to: 50 }); }
   treat() { [784, 1047, 1319].forEach((h, i) => this.bell(h, 0.12, i * 0.06)); }
+  toot() { this.beep(120 + Math.random() * 40, 0.42, { type: 'sawtooth', gain: 0.16, to: 62 }); this.hiss(0.4, 300, 140, 0.2); }
+  zap() { this.beep(1900, 0.2, { type: 'sawtooth', gain: 0.07, to: 260 }); this.hiss(0.14, 3000, 800, 0.12, 0.08); }
+  clang() { this.bell(620, 0.26); this.bell(931, 0.14); this.hiss(0.05, 3000, 2000, 0.3); }
+  power() { [523, 784, 1047, 1568].forEach((h, i) => this.bell(h, 0.15, i * 0.07)); }
   dodge() { this.bell(1318, 0.06); }
   zoomies() { for (let i = 0; i < 8; i++) this.beep(440 * 2 ** (i / 6), 0.1, { type: 'square', gain: 0.05, at: i * 0.045 }); }
   up() { [392, 523, 659, 784, 1047, 1319].forEach((h, i) => this.bell(h, 0.13, 0.35 + i * 0.07)); }

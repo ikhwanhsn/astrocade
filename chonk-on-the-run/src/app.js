@@ -7,7 +7,7 @@ import { Sim } from './sim.js';
 import { Sound } from './sound.js';
 import { Stage } from './stage.js';
 import { UI, brag, list } from './ui.js';
-import { document_, say, weight } from './words.js';
+import { document_, power, say, weight } from './words.js';
 
 const STRIP = 1.45;
 
@@ -39,7 +39,7 @@ export class App {
 
   // Behind the title the chase is already on.
   home() {
-    this.state = 'home'; this.input.on = false; this.sim = this.sim_({ seed: 7, on: (type, d) => { if (type === 'eat') this.stage.gulp(d.o, d.crumb); if (type === 'land') this.stage.puff(this.sim.x, this.sim.z, 8); } }); this.sim.h = Math.PI / 2; Object.assign(this.sim.gran, { x: 0.5, z: -4.6, h: Math.PI / 2 }); this.stage.enter(this.sim); this.stage.zoom = 0.62;
+    this.state = 'home'; this.input.on = false; this.sim = this.sim_({ seed: 7, powers: false, on: (type, d) => { if (type === 'eat') this.stage.gulp(d.o, d.crumb); if (type === 'land') this.stage.puff(this.sim.x, this.sim.z, 8); } }); this.sim.h = Math.PI / 2; Object.assign(this.sim.gran, { x: 0.5, z: -4.6, h: Math.PI / 2 }); this.stage.enter(this.sim); this.stage.zoom = 0.62;
     this.ui.title(this.data, this.progress.order); this.sound.scene(false, true); this.sound.rate = 1; this.slow = 1;
   }
   demo(dt) {
@@ -49,7 +49,7 @@ export class App {
   }
 
   begin(start = 0) {
-    const p = this.data; this.first = !p.runs && !p.bites; this.sim = this.sim_({ start, taught: p.runs > 1, ease: p.ease, on: (type, d) => this.happen(type, d) }); this.lesson = this.first ? 1 : 0; this.strips = []; this.now = null; this.ending = false; this.calls = 0;
+    const p = this.data; this.first = !p.runs && !p.bites; this.sim = this.sim_({ start, taught: p.runs > 1, gift: !this.first, ease: p.ease, on: (type, d) => this.happen(type, d) }); this.lesson = this.first ? 1 : 0; this.strips = []; this.now = null; this.ending = false; this.calls = 0; this.eye = 0;
     this.state = 'play'; this.hold = 0; this.shown = this.sim.kg; this.slow = 1; this.stage.enter(this.sim); this.stage.zoom = 0.62; this.input.clear(); this.input.on = true; this.ui.play(this.sim); this.sound.scene(true); this.sound.rate = 1;
     if (start === 0) { this.sound.play('voice_oyen', 0.95); if (this.first) this.ui.say(say('eat'), 2600); }
   }
@@ -59,7 +59,7 @@ export class App {
 
   happen(type, d) {
     const { stage, sound, ui, sim } = this;
-    if (type === 'eat') { stage.gulp(d.o, d.crumb); if (!d.crumb) { sound.bite(d.combo, d.o.big); if (d.o.big) { this.buzz(d.o.big > 1 ? 'thud' : 'tap'); ui.thump(); } if (d.combo % 10 === 0) { const [x, y] = this.at(sim, 3); ui.pop('×' + d.combo, x, y, 'gold'); } } }
+    if (type === 'eat') { stage.gulp(d.o, d.crumb, d.kit); if (!d.crumb && d.kit) sound.bite(0, 0); else if (!d.crumb) { sound.bite(d.combo, d.o.big); if (d.o.big) { this.buzz(d.o.big > 1 ? 'thud' : 'tap'); ui.thump(); } if (d.combo % 10 === 0) { const [x, y] = this.at(sim, 3); ui.pop('×' + d.combo, x, y, 'gold'); } } }
     if (type === 'leap') { sound.leap(d); stage.sqv -= 6; stage.puff(sim.x, sim.z, 6); if (this.lesson === 2) { this.lesson = 0; ui.say(''); this.slow = 0.6; this.data.met.push('leap'); } if (d) { this.sound.play('sfx_yowl', 0.9); ui.say(say('cuke'), 1100, 'huge'); this.buzz('success'); } }
     if (type === 'land') { sound.land(d.far); stage.sqv += d.far ? 12 : 7; stage.puff(sim.x, sim.z, d.far ? 22 : 8, d.far ? 0.8 : 0.4); stage.ring(sim.x, sim.z, d.reach * 1.2, [1, 1, 1], 0.35); if (d.far) { stage.shake = 1; this.buzz('thud'); } }
     if (type === 'bump') { sound.bump(); stage.sqv += 4; }
@@ -67,6 +67,12 @@ export class App {
     if (type === 'smack') { const far = Math.hypot(d.x - sim.x, d.z - sim.z); sound.smack(far); if (far < 12) { stage.puff(d.x, d.z, d.type === 'water' ? 3 : 7, 0.5, d.type === 'water' ? [0.5, 0.85, 1] : [1, 1, 1]); if (d.type === 'water') stage.burst(d.x, 0.3, d.z, 16, { colors: [[0.5, 0.85, 1], [0.9, 1, 1]], spin: false, size: 0.3 }); if (d.type === 'stomp') { stage.shake = Math.max(stage.shake, 0.6); stage.puff(d.x, d.z, 14, 0.8); } } }
     if (type === 'dodge') { sound.dodge(); const [x, y] = this.at(d); ui.pop(say('close'), x, y); this.buzz('tick'); }
     if (type === 'aim') sound.aim(); if (type === 'dash') sound.toss(); if (type === 'jet') sound.jet();
+    if (type === 'picks') { sound.treat(); ui.say(say('pick'), 2200); this.eye = 1.8; }
+    if (type === 'power') { sound.power(); this.buzz('success'); stage.ring(d.x, d.z, 6, [0.4, 1, 0.75], 0.6); stage.burst(d.x, 1, d.z, 24, { speed: 7 }); if (d.type === 'kitten') sound.play('sfx_meow', 0.8, 200); this.eye = 0; ui.say(''); const { met } = this.data; const key = 'pw:' + d.type; if (met.includes(key)) { const [x, y] = this.at(d, 2.5); ui.pop(power(d.type)[0] + (sim.has(d.type) > 1 ? ' ×' + sim.has(d.type) : '!'), x, y, 'gold'); } else { met.push(key); this.strips.push({ type: d.type, power: { ...sim.power } }); } }
+    if (type === 'zap') { sound.zap(); stage.zap(d); }
+    if (type === 'toot') { sound.toot(); stage.puff(d.x, d.z, 10, 0.7, [0.7, 0.9, 0.35]); }
+    if (type === 'stink') { const [x, y] = this.at(d, 3); ui.pop(say('stink'), x, y, 'gold'); sound.play('voice_ouch', 0.8, 2500); }
+    if (type === 'clang') { sound.clang(); this.buzz('thud'); stage.clang = 0.35; stage.shake = 0.6; stage.burst(sim.x, 2, sim.z, 16); const [x, y] = this.at(sim, 3); ui.pop(say('clang'), x, y, 'gold'); }
     if (type === 'crash') { sound.bonk(); stage.shake = 0.5; const [x, y] = this.at(d, 2); ui.pop(say('crash'), x, y, 'gold'); sound.play('voice_ouch', 0.8, 2500); stage.burst(d.x, 1.2, d.z, 16); }
     if (type === 'bonk') { sound.bonk(); this.buzz('thud'); stage.shake = 0.8; const [x, y] = this.at(d, 2); ui.pop(say('bonk'), x, y, 'gold'); stage.burst(d.x, 1.2, d.z, 22, { speed: 8 }); if (d === sim.gran) sound.play('voice_ouch', 0.9, 2000); }
     if (type === 'zoomies') { sound.zoomies(); sound.rate = 1.18; this.buzz('success'); ui.say(say('zoom'), 1300, 'huge'); stage.ring(sim.x, sim.z, 9, [1, 0.4, 0.9], 0.6); }
@@ -93,7 +99,7 @@ export class App {
   done() {
     const p = this.data; const { sim } = this; const before = p.bites; const best = p.best; const kg = sim.peak; p.bites += sim.total + this.tally(sim.eaten); p.runs++; p.ease = Math.max(0.72, Math.min(1, p.ease + (sim.place >= 4 && !sim.start ? 0.06 : sim.place < 2 ? -0.03 : 0))); p.best = Math.max(best, kg); p.far = Math.max(p.far, sim.place);
     const news = Object.keys(COATS).filter((k) => COATS[k].from > before && COATS[k].from <= p.bites); if (news.length) p.coat = news[news.length - 1];
-    this.outcome = { kg, best, eaten: sim.eaten, bites: p.bites, before, news, from: Math.min(4, p.far - 1), order: this.ui.order(this.progress.order), wins: sim.won, fat: Math.min(1, 0.15 + sim.place * 0.16) };
+    this.outcome = { kg, best, eaten: sim.eaten, bites: p.bites, before, news, from: Math.min(4, p.far - 1), order: this.ui.order(this.progress.order), wins: sim.won, power: { ...sim.power }, fat: Math.min(1, 0.15 + sim.place * 0.16) };
     this.state = 'fade'; this.wait = 0.85; this.input.clear(); this.input.on = false; this.strips = []; this.now = null; this.ui.strip(null); this.sound.over(); this.sound.scene(false, true); this.sound.rate = 1; this.ui.say(say('got'), 0, 'huge'); this.progress.save();
     this.ranked = null; Promise.resolve().then(() => window.lib.addPlayerScoreToLeaderboard(Math.round(kg))).then((r) => { this.ranked = r && r.userRank; if (this.state === 'result') this.ui.rank(this.ranked); }).catch((e) => window.lib.log('score not sent: ' + e.message));
   }
@@ -120,7 +126,7 @@ export class App {
   // The poster again, as a picture to send.
   share() {
     const o = this.outcome; const c = document.createElement('canvas'); c.width = 720; c.height = 1080; const x = c.getContext('2d'); const g = this.stage.gl.domElement; const k = g.width / 720;
-    x.fillStyle = '#f7e6c0'; x.fillRect(0, 0, 720, 1080); this.stage.draw(this.sim, 0, { mug: { fat: o.fat } }); x.drawImage(g, 90 * k, 176 * k, 540 * k, 410 * k, 60, 190, 600, 456); x.strokeStyle = '#3a1d4a'; x.lineWidth = 12; x.strokeRect(60, 190, 600, 456);
+    x.fillStyle = '#f7e6c0'; x.fillRect(0, 0, 720, 1080); this.stage.draw(this.sim, 0, { mug: { fat: o.fat, power: o.power } }); x.drawImage(g, 90 * k, 176 * k, 540 * k, 410 * k, 60, 190, 600, 456); x.strokeStyle = '#3a1d4a'; x.lineWidth = 12; x.strokeRect(60, 190, 600, 456);
     x.textAlign = 'center'; const text = (s, size, y, color, max = 640) => { x.fillStyle = color; x.font = size + "px 'Titan One', sans-serif"; while (x.measureText(s).width > max && size > 20) { size -= 2; x.font = size + "px 'Titan One', sans-serif"; } x.fillText(s, 360, y); };
     text(say('wanted'), 140, 156, '#3a1d4a'); text(weight(o.kg), 116, 762, '#ef2f45'); text(say('for'), 38, 822, '#3a1d4a'); text(list(brag(o.eaten)), 38, 872, '#3a1d4a'); if (o.wins) { x.save(); x.translate(560, 250); x.rotate(0.2); text('🌙', 90, 20, '#000'); x.restore(); }
     Promise.resolve(window.lib.share?.({ image: c, title: say('share').replace('{w}', weight(o.kg)).slice(0, 48), description: say('shareText') })).catch(() => {});
@@ -135,22 +141,23 @@ export class App {
     if (this.state === 'home' || this.state === 'menu') { this.demo(dt); near = 0.56; stage.shift = -1.6; } else stage.shift = 0;
     if (this.state === 'play') {
       if (this.bath > 0) { this.bath -= dt; if (this.bath <= 0) this.strips.push({ type: 'bath' }); }
-      if (!this.now && this.strips.length) { this.now = { ...this.strips.shift(), t: 0 }; if (this.now.pal) this.sound.horn(); else { ui.strip(this.now.type); if (this.now.type === 'bath') this.sound.play('voice_bath', 1); else { this.sound.horn(); this.sound.play(this.calls++ % 2 ? 'voice_oyen' : 'voice_back', 1); } } this.sound.scene(true, false, sim.gran.type === 'heli'); }
-      if (this.now) { const n = this.now; n.t += dt; const len = n.pal ? 0.9 : n.type === 'bath' ? 2.6 : sim.taught ? 1.1 : STRIP; strip = { type: n.type, pal: n.pal, k: Math.min(1, n.t / len) }; if (n.t >= len) { this.now = null; ui.strip(null); this.slow = 0.4; } }
-      this.slow += (1 - this.slow) * Math.min(1, dt * 2.6); speed = this.now ? 0.06 : this.lesson === 2 ? 0.22 : this.slow;
+      if (!this.now && this.strips.length) { this.now = { ...this.strips.shift(), t: 0 }; if (this.now.power) { const [name, does] = power(this.now.type); ui.strip(this.now.type, name.toUpperCase() + '!<small>' + does + '</small>'); this.sound.horn(); } else if (this.now.pal) this.sound.horn(); else { ui.strip(this.now.type); if (this.now.type === 'bath') this.sound.play('voice_bath', 1); else { this.sound.horn(); this.sound.play(this.calls++ % 2 ? 'voice_oyen' : 'voice_back', 1); } } this.sound.scene(true, false, sim.gran.type === 'heli'); }
+      if (this.now) { const n = this.now; n.t += dt; const len = n.power ? 1.7 : n.pal ? 0.9 : n.type === 'bath' ? 2.6 : sim.taught ? 1.1 : STRIP; strip = { type: n.type, pal: n.pal, power: n.power, k: Math.min(1, n.t / len) }; if (n.t >= len) { this.now = null; ui.strip(null); this.slow = 0.4; } }
+      this.slow += (1 - this.slow) * Math.min(1, dt * 2.6); this.eye = Math.max(0, (this.eye || 0) - dt); speed = this.now ? 0.06 : this.lesson === 2 ? 0.22 : this.eye > 0 ? Math.min(0.3, this.slow) : this.slow;
       if (this.lesson === 2 && !sim.shots.some((s) => !s.done)) { this.lesson = this.taught2 ? 0 : 1; this.taught2 = true; ui.say(''); }
       if (this.hold > 0) { this.hold -= dt; speed = 0; } else { const dir = this.input.heading; const leap = this.input.leap; const n = Math.max(1, Math.ceil((dt * speed) / 0.017)); for (let i = 0; i < n && this.state === 'play'; i++) sim.step((dt * speed) / n, dir, leap && i === 0); }
       if (this.first && sim.p > 0.42 && sim.place === 0) this.meet('grow', say('edible'));
     }
     if (this.state === 'fade') { speed = 0.25; this.wait -= dt; if (this.wait <= 0) this.show(); }
-    if (this.state === 'result' || this.state === 'cats' || this.state === 'board') mug = { fat: this.state === 'cats' ? 0.5 : this.outcome.fat };
+    if (this.state === 'result' || this.state === 'cats' || this.state === 'board') mug = { fat: this.state === 'cats' ? 0.5 : this.outcome.fat, power: this.state === 'cats' ? undefined : this.outcome.power };
     if (['play', 'fade'].includes(this.state)) { this.shown += (sim.kg - this.shown) * Math.min(1, dt * 9); ui.tick(sim, this.shown); }
     stage.draw(sim, this.state === 'pause' ? 0 : mug ? dt : dt * speed, { strip, mug, near }); if (this.state === 'play') this.compass(); this.sound.tick_(dt);
   }
 
   // Arrows to Grandma and the moon when they are out of the picture.
   compass() {
-    const { sim, stage } = this; const out = []; if (this.now) return this.ui.point([]);
+    const { sim, stage } = this; const out = []; if (this.now) { this.ui.label([]); return this.ui.point([]); }
+    this.ui.label(sim.picks.map((o) => { const [x, y] = stage.spot(o.x, 3.4, o.z); return { type: o.type, x: Math.max(110, Math.min(610, x)), y: Math.max(250, Math.min(1180, y)) }; }));
     for (const q of [sim.moon && { ...{ x: sim.moon.x, z: sim.moon.z }, icon: 'moon' }, !(sim.gran.wait > 0) && { x: sim.gran.x, z: sim.gran.z, icon: 'gran' }]) {
       if (!q) continue; const [x, y] = stage.spot(q.x, 1, q.z); if (x > -10 && x < 730 && y > 190 && y < 1290) continue; const [cx, cy] = stage.spot(sim.x, 0.5, sim.z); const a = Math.atan2(y - cy, x - cx); const c = Math.cos(a); const s = Math.sin(a);
       const k = Math.min(c > 0 ? (650 - cx) / c : c < 0 ? (70 - cx) / c : 1e9, s > 0 ? (1200 - cy) / s : s < 0 ? (290 - cy) / s : 1e9); out.push({ x: cx + c * k, y: cy + s * k, a, icon: q.icon });

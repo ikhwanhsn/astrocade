@@ -2,7 +2,7 @@
 import { ICONS } from './icons.js';
 import { COATS } from './models.js';
 import { KINDS, LAST, PLACES } from './places.js';
-import { comma, count, place, say, strip, weight } from './words.js';
+import { comma, count, place, power, say, strip, weight } from './words.js';
 
 const safe = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const round = (act, icon, label, cls = '', of = '') => '<button class="round ' + cls + '" data-act="' + act + '" data-of="' + of + '" aria-label="' + label + '">' + (ICONS[icon] || icon) + '</button>';
@@ -21,6 +21,7 @@ export class UI {
     for (const type of ['pointerdown', 'pointerup', 'click']) root.addEventListener(type, this.on);
     [this.hud, this.arrows, this.stick, this.pops, this.screen] = root.children;
     this.chips = Array.from({ length: 3 }, () => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;display:none'; d.innerHTML = '<div class="chip"></div>'; this.arrows.append(d); return d; });
+    this.names = Array.from({ length: 3 }, () => { const d = document.createElement('div'); d.className = 'name out'; d.innerHTML = '<div></div>'; this.arrows.append(d); return d; });
   }
 
   title(p, order) { this.hud.innerHTML = ''; this.say(''); this.screen.innerHTML = '<div class="logo"><b>CHONK</b>on the Run</div>' + round('settings', 'gear', say('settings'), 'tr') + (p.runs ? round('cats', portrait(p.coat), say('cats'), 'corner left pic') + round('board', 'cup', say('board'), 'corner right') : '') + '<div class="finger">' + ICONS.hand + '</div><div class="start out">' + say('hold') + '</div>' + (p.runs ? this.order(order) : ''); }
@@ -28,25 +29,27 @@ export class UI {
 
   play(sim) {
     this.screen.innerHTML = ''; this.old = {};
-    this.hud.innerHTML = '<div class="kg out"><i></i></div><div class="bar"><u></u></div><div class="ico a"></div><div class="ico b"></div><div class="lives">' + '<s></s>'.repeat(3).replace(/<s>/g, '<s>' + ICONS.heart) + '</div>' + round('pause', 'pause', say('paused'), 'tr');
-    const q = (s) => this.hud.querySelector(s); this.e = { kg: q('.kg'), text: q('.kg i'), bar: q('.bar u'), a: q('.ico.a'), b: q('.ico.b'), lives: [...this.hud.querySelectorAll('.lives s')] }; this.tick(sim, sim.kg);
+    this.hud.innerHTML = '<div class="kg out"><i></i></div><div class="bar"><u></u></div><div class="ico a"></div><div class="ico b"></div><div class="lives">' + '<s></s>'.repeat(3).replace(/<s>/g, '<s>' + ICONS.heart) + '</div>' + round('pause', 'pause', say('paused'), 'tr') + '<div class="gear"></div>';
+    const q = (s) => this.hud.querySelector(s); this.e = { kg: q('.kg'), text: q('.kg i'), bar: q('.bar u'), gear: q('.gear'), a: q('.ico.a'), b: q('.ico.b'), lives: [...this.hud.querySelectorAll('.lives s')] }; this.tick(sim, sim.kg);
   }
   put(key, value, write) { if (this.old[key] !== value) { this.old[key] = value; write(value); } }
   tick(sim, kg) {
     const { e } = this; if (!e) return; this.put('kg', weight(kg), (v) => { e.text.textContent = v; e.kg.classList.toggle('long', v.length > 9); }); this.put('bar', Math.round(Math.min(1, sim.p) * 200) / 200, (v) => { e.bar.style.transform = 'scaleX(' + v + ')'; });
     this.put('place', sim.place + ':' + !!sim.moon, () => { e.a.innerHTML = ICONS[icon(sim.place)]; e.b.innerHTML = ICONS[sim.place === LAST - 1 ? 'moon' : icon(sim.place + 1)]; }); this.put('near', sim.p > 0.82, (v) => e.b.classList.toggle('near', v));
+    this.put('gear', Object.entries(sim.power).join(), () => { e.gear.innerHTML = Object.entries(sim.power).map(([k, n]) => '<s data-k="' + k + '">' + ICONS[k] + (n > 1 ? '<b>' + n + '</b>' : '') + '</s>').join(''); this.old.pan = null; }); this.put('pan', sim.panIn > 0, (v) => { const s = e.gear.querySelector('[data-k=pan]'); if (s) s.className = v ? 'off' : ''; });
     this.put('lives', sim.hearts, (v) => e.lives.forEach((s, i) => { s.className = i < v ? '' : 'off'; }));
   }
   thump() { const k = this.e?.kg; if (!k) return; k.classList.remove('up'); void k.offsetWidth; k.classList.add('up'); }
 
   point(l) { this.chips.forEach((c, i) => { const o = l[i]; if (!o) { if (c.style.display !== 'none') c.style.display = 'none'; return; } c.style.display = ''; const chip = c.firstChild; if (chip.dataset.k !== o.icon) { chip.dataset.k = o.icon; chip.innerHTML = ICONS[o.icon]; } c.style.transform = 'translate(' + o.x.toFixed(0) + 'px,' + o.y.toFixed(0) + 'px)'; chip.style.setProperty('--a', o.a.toFixed(2) + 'rad'); }); }
+  label(l) { this.names.forEach((d, i) => { const o = l[i]; const v = o ? 'block' : 'none'; if (d.style.display !== v) d.style.display = v; if (!o) return; if (d.dataset.k !== o.type) { d.dataset.k = o.type; d.firstChild.textContent = power(o.type)[0]; } d.style.transform = 'translate(' + o.x.toFixed(0) + 'px,' + o.y.toFixed(0) + 'px)'; }); }
   thumb(s) { this.stick.style.display = s ? 'block' : 'none'; if (s) { this.stick.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px)'; this.stick.firstChild.style.transform = 'translate(' + s.dx + 'px,' + s.dy + 'px)'; } }
   pop(html, x, y, cls = '') { if (this.pops.children.length > 5) this.pops.firstChild.remove(); const d = document.createElement('div'); d.className = 'pop out ' + cls; d.style.transform = 'translate(' + Math.max(150, Math.min(570, x)).toFixed(0) + 'px,' + Math.max(260, Math.min(1150, y)).toFixed(0) + 'px)'; d.innerHTML = '<div>' + html + '</div>'; this.pops.append(d); setTimeout(() => d.remove(), 1000); }
   say(html, ms = 1800, cls = '') { this.said?.remove(); clearTimeout(this.st); if (!html) return; const d = (this.said = document.createElement('div')); d.className = 'say out ' + cls; d.innerHTML = html; this.pops.append(d); if (ms) this.st = setTimeout(() => d.remove(), ms); }
-  strip(type) { this.stripe?.remove(); this.stripe = null; if (!type) return; this.say(''); const d = (this.stripe = document.createElement('div')); d.className = 'strip out'; d.innerHTML = '<div>' + strip(type) + '</div>'; this.pops.append(d); }
+  strip(type, more = '') { this.stripe?.remove(); this.stripe = null; if (!type) return; this.say(''); const d = (this.stripe = document.createElement('div')); d.className = 'strip out'; d.innerHTML = '<div>' + (more || strip(type)) + '</div>'; this.pops.append(d); }
 
   result({ kg, best, eaten, bites, before, news, from, order, wins }) {
-    this.hud.innerHTML = ''; this.e = null; this.say(''); this.strip(null); this.point([]); this.thumb(null); this.pops.innerHTML = '';
+    this.hud.innerHTML = ''; this.e = null; this.say(''); this.strip(null); this.point([]); this.label([]); this.thumb(null); this.pops.innerHTML = '';
     const ids = Object.keys(COATS); const next = ids.find((k) => COATS[k].from > bites); const last = Math.max(...ids.filter((k) => COATS[k].from <= bites).map((k) => COATS[k].from)); const got = news[news.length - 1]; const l = brag(eaten);
     const row = got ? '<div class="next new"><span>' + portrait(got) + '</span><div>' + say('fresh') + ' ' + COATS[got].name + '</div></div>' : next ? '<div class="next"><span style="filter:brightness(.3)">' + portrait(next) + '</span><div>' + say('next') + ': ' + COATS[next].name + ' · ' + comma(COATS[next].from - bites) + ' ' + say('more') + '<em><u style="transform:scaleX(' + Math.max(0, (before - last) / (COATS[next].from - last)).toFixed(3) + ')"></u></em></div></div>' : '';
     this.screen.innerHTML = '<div class="poster"><div class="hole"></div><h1>' + say('wanted') + '</h1><div class="w">' + weight(kg) + '</div><div class="b ' + (kg > best && best ? 'new' : '') + '" data-x="' + (kg > best && best ? say('best') : best ? say('togo') + ' ' + weight(Math.max(kg, best)) : '') + '">' + (kg > best && best ? say('best') : best ? say('togo') + ' ' + weight(Math.max(kg, best)) : say('reward')) + '</div><div class="ate"><div>' + say('for') + ' ' + list(l) + '</div></div>' + (wins ? '<div class="stamp">' + (count('moon', 1)).toUpperCase() + '!</div>' : '') + row +
@@ -56,7 +59,7 @@ export class UI {
   rank(n) { const r = this.screen.querySelector('.poster .b'); if (r && n) r.textContent = (r.dataset.x || '') + (r.dataset.x ? ' · ' : '') + say('rank') + ' ' + comma(n); }
 
   toggles(s) { return '<div class="row">' + round('flip', 'sound', 'Sound', s.sound ? '' : 'off', 'sound') + round('flip', 'music', 'Music', s.music ? '' : 'off', 'music') + round('flip', 'buzz', 'Vibration', s.buzz ? '' : 'off', 'buzz') + '</div>'; }
-  pause(s, playing) { this.point([]); this.screen.innerHTML = '<div class="veil"></div><div class="panel" style="top:400px"><h3>' + say(playing ? 'paused' : 'settings') + '</h3>' + this.toggles(s) + '<button class="btn green" style="margin-top:40px" data-act="' + (playing ? 'resume' : 'home') + '">' + say(playing ? 'go' : 'ok') + '</button>' + (playing ? '<button class="btn small" data-act="again">' + say('over') + '</button>' : '') + '</div>'; }
+  pause(s, playing) { this.point([]); this.label([]); this.screen.innerHTML = '<div class="veil"></div><div class="panel" style="top:400px"><h3>' + say(playing ? 'paused' : 'settings') + '</h3>' + this.toggles(s) + '<button class="btn green" style="margin-top:40px" data-act="' + (playing ? 'resume' : 'home') + '">' + say(playing ? 'go' : 'ok') + '</button>' + (playing ? '<button class="btn small" data-act="again">' + say('over') + '</button>' : '') + '</div>'; }
   cats(p) { this.hud.innerHTML = ''; this.screen.innerHTML = '<div class="poster" style="animation:none"><div class="hole"></div><h1 style="font-size:96px">' + COATS[p.coat].name.toUpperCase() + '</h1></div><div class="panel" style="top:640px;padding:24px 28px 30px"><h3 style="font-size:34px">' + comma(p.bites) + ' 🐾</h3><div class="shelf">' + Object.entries(COATS).map(([id, o]) => { const open = p.bites >= o.from; return '<button class="item ' + (p.coat === id ? 'on' : '') + (open ? '' : ' shut') + '" aria-label="' + o.name + '" ' + (open ? 'data-act="wear" data-of="' + id + '"' : '') + '>' + portrait(id) + (open ? o.name : comma(o.from)) + '</button>'; }).join('') + '</div><button class="btn green" style="height:110px;font-size:52px" data-act="home">' + say('ok') + '</button></div>'; }
   board(rows, rank) { this.screen.innerHTML = '<div class="veil"></div><div class="panel" style="top:180px"><h3>' + say('board') + '</h3><div class="list">' + (rows ? rows.slice(0, 10).map((r, i) => '<p class="' + (rank === i + 1 ? 'me' : '') + '"><b>' + (i + 1) + '</b><i>' + safe(r.username) + '</i>' + weight(r.score) + '</p>').join('') || '<p>' + say('none') + '</p>' : '<p>…</p>') + '</div><button class="btn green" data-act="home">' + say('ok') + '</button></div>'; }
   stop() { for (const type of ['pointerdown', 'pointerup', 'click']) this.root.removeEventListener(type, this.on); clearTimeout(this.st); this.root.innerHTML = ''; }

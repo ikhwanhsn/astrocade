@@ -30,6 +30,7 @@ export function brain(skill, rand) {
       if (!blind) for (const t of [0.2, 0.45, 0.75, 1.05]) score -= K.care * danger(s, s.x + Math.cos(a) * v * t, s.z + Math.sin(a) * v * t, t) * (1.3 - t * 0.6);
       for (const o of s.things) { const dx = o.x - s.x; const dz = o.z - s.z; const d = Math.hypot(dx, dz); if (d > 13) continue; const c = (dx * Math.cos(a) + dz * Math.sin(a)) / (d || 1); if (c < 0.75) continue; const ok = s.zoom > 0 || s.fits(o.r); if (ok) score += ((K.food ?? 1) * (c - 0.7) * Math.min(6, (o.r / 0.45) ** 1.5) * 0.5) / (1 + d * 0.35); else if (d < o.r + s.R + 1.5 && c > 0.85) score -= 0.5; }
       if (s.moon) { const dx = s.moon.x - s.x; const dz = s.moon.z - s.z; score += 1.2 * (dx * Math.cos(a) + dz * Math.sin(a)) / (Math.hypot(dx, dz) || 1); }
+      for (const o of s.picks || []) { const dx = o.x - s.x; const dz = o.z - s.z; const d = Math.hypot(dx, dz) || 1; const c = (dx * Math.cos(a) + dz * Math.sin(a)) / d; if (c > 0.8) score += 1.1 * c / (1 + d * 0.05); }
       for (const o of s.treats) { const dx = o.x - s.x; const dz = o.z - s.z; const d = Math.hypot(dx, dz); const c = (dx * Math.cos(a) + dz * Math.sin(a)) / (d || 1); if (c > 0.8 && d < 14) score += 0.6 * c; }
       if (score > best) { best = score; a0 = a; }
     }
