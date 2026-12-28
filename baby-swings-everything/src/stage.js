@@ -107,8 +107,10 @@ export class Stage {
     if (o.state === 'idle') {
       let flash = hit; if (o.big && sim.stage === 'big') flash = Math.max(flash, 0.12 + Math.sin(this.t * 7) * 0.12); if (o === this.hint) flash = Math.max(flash, 0.22 + Math.sin(this.t * 9) * 0.2); const hurt = o.big && sim.stage === 'big' ? 1 - o.hp / (k.hp * sim.hard * 1.5) : 0; const lean = hurt * 0.12 * Math.sin(this.t * 3);
       const grow = o.born !== undefined ? clamp((sim.t - o.born) * 4) : 1;
-      for (let i = 0; i < o.floors; i++) { const wob = o.drop > 0 ? 0 : jig * (1 + i * 0.4); m1.compose(v1.set(o.x + wob, o.y + o.drop + i * k.h, o.z), q1.setFromEuler(e1.set(0, k.w ? (k.drive ? yaw : o.turn ? Math.PI / 2 : 0) : face, jig * 0.4 + lean)), v2.set(s * grow, s * grow, s * grow)); f.put(m1, tint, flash); }
-      if (k.roof) { m1.compose(v1.set(o.x + jig * 2, o.drop + o.floors * k.h, o.z), q1.identity(), v2.set(1, 1, 1)); this.kind(k.roof).put(m1, tint, flash); }
+      // Whatever stands between him and the camera ducks, so he is never lost behind it.
+      const top = k.h * o.floors; const back = o.z - sim.baby.z; const wide = (o.w || o.r * 2) / 2; const hides = !o.big && top > 1.5 && back > 0 && back < 0.6 + top * 0.8 && Math.abs(o.x - sim.baby.x) < wide + 0.5 * sim.S; o.dip = (o.dip === undefined ? 1 : o.dip) + ((hides ? 0.42 : 1) - (o.dip === undefined ? 1 : o.dip)) * 0.14; const dip = o.dip;
+      for (let i = 0; i < o.floors; i++) { const wob = o.drop > 0 ? 0 : jig * (1 + i * 0.4); m1.compose(v1.set(o.x + wob, o.y + (o.drop + i * k.h) * dip, o.z), q1.setFromEuler(e1.set(0, k.w ? (k.drive ? yaw : o.turn ? Math.PI / 2 : 0) : face, jig * 0.4 + lean)), v2.set(s * grow, s * grow * dip, s * grow)); f.put(m1, tint, flash); }
+      if (k.roof) { m1.compose(v1.set(o.x + jig * 2, (o.drop + o.floors * k.h) * dip, o.z), q1.identity(), v2.set(1, 1, 1)); this.kind(k.roof).put(m1, tint, flash); }
       if (k.gold) { for (let i = 0; i < 3; i++) { const a = this.t * 4 + i * 2.1; this.specks.add(o.x + Math.cos(a) * 0.9, o.y + 0.8 + Math.sin(a * 1.7) * 0.4, o.z + Math.sin(a) * 0.9, 0.36, 1, [1, 0.95, 0.55], this.t * 5, 4); } this.glow.add(o.x, 0.7, o.z, 4, 0.35, [1, 0.8, 0.2]); }
     } else { const c = (k.h * 0.5); const lie = o.state === 'rest'; m1.compose(v1.set(o.x, o.y + (lie ? Math.min(c, o.r) : c), o.z), q1.setFromAxisAngle(v3.set(o.ax || 1, 0, o.az || 0).normalize(), lie ? Math.round(o.ta / 1.571) * 1.571 : o.ta).multiply(q2.setFromAxisAngle(UP, face + (lie ? 0 : o.ty))), v2.set(s, s, s)); m3.makeTranslation(0, -c / s, 0); m1.multiply(m3); f.put(m1, tint, hit); }
   }
