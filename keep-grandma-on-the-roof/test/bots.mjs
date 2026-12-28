@@ -1,18 +1,17 @@
-// node test/bots.mjs [runs] : drives every trip with four simulated players and prints how it went.
+// node test/bots.mjs [runs] [skill] [from] [to] : four simulated players drive the trips, one after another as a player would.
 import { randomizer } from '../src/road.js';
 import { Sim } from '../src/sim.js';
 import { SKILLS, thumb } from './brain.mjs';
-const runs = Number(process.argv[2] || 20); const from = Number(process.argv[3] || 0); const to = Number(process.argv[4] || 12); const car = process.argv[5] || 'car';
-const mid = (a) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const runs = Number(process.argv[2] || 6); const only = process.argv[3]; const from = Number(process.argv[4] || 0); const to = Number(process.argv[5] || 12);
 for (const skill of Object.keys(SKILLS)) {
-  let total = 0; for (let trip = from; trip < to; trip++) {
-    const time = []; const over = []; const falls = []; const hits = []; const peak = []; const turbos = []; const coins = []; const why = {};
-    for (let n = 0; n < runs; n++) {
-      const rand = randomizer(n * 77 + trip); let tu = 0; const sim = new Sim({ trip, seed: n % 5 + 1, car, on: (e, d) => { if (e === 'turbo') tu++; if (e === 'over') why[d.why] = (why[d.why] || 0) + 1; } }); sim.go = true; const mind = thumb(skill, rand); let o = 0; let t = 0;
-      while (!sim.done && t < 400) { sim.step(1 / 60, mind(sim, 1 / 60)); t += 1 / 60; if (sim.over_ && sim.since > 1.6) { o++; sim.again(); } }
-      time.push(t); over.push(o); falls.push(sim.falls); hits.push(sim.hits); peak.push(sim.peak); turbos.push(tu); coins.push(sim.coins);
-    }
-    const avg = (a) => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1); total += +avg(time);
-    console.log(skill.padEnd(9), String(trip + 1).padStart(2), 'time', mid(time).toFixed(0).padStart(4), 'dropped', avg(over), 'towed', avg(falls), 'hits', avg(hits), 'peak', avg(peak), 'turbo', avg(turbos), 'coins', avg(coins), JSON.stringify(why));
-  } console.log(skill, 'all trips', (total / 60).toFixed(1), 'min');
+  if (only && only !== 'all' && only !== skill) continue; const lost = []; const fell = []; const hits = []; const clean = []; const secs = []; let coins = 0; let turbo = 0; let time = 0; let longest = 0; const why = {};
+  for (let trip = from; trip < to; trip++) { lost[trip] = fell[trip] = hits[trip] = clean[trip] = secs[trip] = 0; }
+  for (let n = 0; n < runs; n++) {
+    let ride = 0; let best = 0; for (let trip = from; trip < to; trip++) {
+      const rand = randomizer(n * 77 + trip + 1); const sim = new Sim({ trip, seed: 1 + ((trip * 3 + n * 11) % 97), ride, on: (e, d) => { if (e === 'turbo') turbo++; if (e === 'over') { lost[trip]++; why[d.why] = (why[d.why] || 0) + 1; best = Math.max(best, sim.ride); } } }); sim.go = true; const mind = thumb(skill, rand); let t = 0;
+      while (!sim.done && t < 420) { sim.step(1 / 60, mind(sim, 1 / 60)); t += 1 / 60; if (sim.over_ && sim.since > 1.6) sim.again(); }
+      ride = sim.ride; best = Math.max(best, ride); fell[trip] += sim.falls; hits[trip] += sim.hits; coins += sim.coins; time += t; secs[trip] += t; if (!sim.falls && !lost[trip]) clean[trip]++;
+    } longest += best;
+  }
+  const show = (name, a, k = 1) => console.log('  ' + name.padEnd(12), a.slice(from).map((v) => ((v / runs) * k).toFixed(k > 1 ? 0 : 1).padStart(5)).join('')); console.log(skill.padEnd(9), 'longest ride', Math.round(longest / runs), 'm, coins a minute', (coins / (time / 60)).toFixed(0), ', turbos a minute', (turbo / (time / 60)).toFixed(2), JSON.stringify(why)); show('rides lost', lost); show('falls', fell); show('hits', hits); show('seconds', secs);
 }

@@ -8,6 +8,7 @@ Grandma has twelve wishes and a very small car. She rides in her armchair on top
 - When Grandma leans, **steer under her**. If she falls she hangs on to the washing line and skis behind the car on a tea tray; drive straight and she climbs back up. Swing her about for too long, hit something hard while she hangs there, or miss a jump, and the ride is over. She opens a parachute and wants to go again.
 - **Passengers** are picked at gates. Each one makes the pile taller and wobblier, and each one takes a bump that would otherwise reach Grandma. Most bring something: the hen lays golden eggs, the goat eats what you hit, the acrobat catches Grandma once. Cows that get in the way simply get a ride.
 - Close calls, jumps and rescues fill Grandma's joy. When it is full she goes **turbo** and nothing can stop the car.
+- **Clean driving pays.** Every gate reached without a bump or a fall raises the coin multiplier, up to ×5. A bump takes one off, a fall takes it back to ×1. Later worlds are wobblier, and Grandma's grip on the line, shown in the bar while she skis, runs out sooner each time she falls.
 
 Twelve wishes: the hills, a mountain pass, the jungle, a canyon, snow, a volcano, the city at night, a fun park, dinosaurs, the sea, the clouds and the Moon. After that they come round again, longer and faster. Each trip has three stars, and "never fell" is the hard one. The leaderboard keeps the longest ride without dropping her. Coins buy eight vehicles, and a trip of the day has one kind of passenger.
 
@@ -27,7 +28,7 @@ The picture shrinks by itself when a phone cannot keep up.
 
 These live in the repository only, not in the game on Astrocade.
 
-- `node test/bots.mjs 16` drives every trip with four simulated players.
+- `node test/bots.mjs 6` drives every trip with four simulated players of different judgement.
 - `node test/host.mjs` serves the game with a stand-in for the Astrocade host; `node test/touch.mjs` then plays it with a finger (needs `playwright-core` and Chrome).
 
 ## Assets and licences

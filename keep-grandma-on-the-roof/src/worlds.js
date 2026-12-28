@@ -8,7 +8,7 @@ export const WORLDS = [
   { id: 'jungle', sides: ['wall', 'drop'], beats: 'r h g J L n g S z J O g v R X', hard: 'log', soft: 'crate', fall: 'coconut', sweep: 'croc', truck: 'truck' },
   { id: 'desert', sides: ['flat', 'drop'], beats: 'b l g O j w g R h S g t z b X', hard: 'cactus', soft: 'skull', fall: 'boulder', sweep: 'tumble', truck: 'truck' },
   { id: 'snow', sides: ['wall', 'drop'], beats: 'l i g O X R g i j z g f L c n', hard: 'pine', soft: 'snowman', fall: 'snowball', sweep: 'snowball', truck: 'plow' },
-  { id: 'volcano', sides: ['wall', 'drop'], beats: 'e g R O f g z J L e g n X t R O j', hard: 'lava', soft: 'crate', fall: 'ember', sweep: 'boulder', truck: 'truck' },
+  { id: 'volcano', sides: ['wall', 'drop'], beats: 'e g R O f g z J L e g n X t R o j', hard: 'lava', soft: 'crate', fall: 'ember', sweep: 'boulder', truck: 'truck' },
   { id: 'city', sides: ['rail', 'rail'], beats: 't g z v j g R t O L g n t X z v o', hard: 'barrier', soft: 'cone', fall: 'donut', sweep: 'taxi', truck: 'taxi' },
   { id: 'park', sides: ['rail', 'rail'], beats: 'b g L b B g R j b S g z X b J L O', hard: 'gate', soft: 'balloons', fall: 'balloons', sweep: 'horse', truck: 'horse' },
   { id: 'dino', sides: ['wall', 'drop'], beats: 'l g o X R g S z e g L J n f g O v j', hard: 'bone', soft: 'fern', fall: 'boulder', sweep: 'raptor', truck: 'trike' },

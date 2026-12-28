@@ -1,29 +1,34 @@
-// Simulated thumbs. They see the road ahead, choose a lane, and answer late.
+// Simulated thumbs. Every skill plays the same way: imagine a few ways to steer, pick the one that looks best, act late.
+// They differ in how far ahead they imagine, how well they judge what they see, how late they act and how much they overlook.
 import { THINGS } from '../src/sim.js';
 export const SKILLS = {
-  clumsy: { see: 1.0, late: 0.38, noise: 1.0, calm: 0.35, miss: 0.22, hand: 16 },
-  newcomer: { see: 1.25, late: 0.3, noise: 0.6, calm: 0.6, miss: 0.1, hand: 12 },
-  casual: { see: 1.5, late: 0.3, noise: 0.35, calm: 0.85, miss: 0.04, hand: 9 },
-  good: { see: 1.8, late: 0.22, noise: 0.15, calm: 1, miss: 0.01, hand: 7.5 },
+  clumsy: { late: 0.36, far: 0.3, judge: 2.6, miss: 0.2, hand: 16, think: 0.22, slip: 0.9 },
+  newcomer: { late: 0.32, far: 0.6, judge: 1.3, miss: 0.09, hand: 13, think: 0.18, slip: 0.55 },
+  casual: { late: 0.3, far: 0.9, judge: 0.6, miss: 0.04, hand: 11, think: 0.15, slip: 0.3 },
+  good: { late: 0.26, far: 1.25, judge: 0.2, miss: 0.01, hand: 10, think: 0.12, slip: 0.12 },
 };
-export function thumb(skill, rand, late = null) {
-  const k = SKILLS[skill]; const lag = late ?? k.late; let aim = 0; let think = 0; let bias = 0; let blind = null; const queue = []; let clock = 0; let hand = 0;
+function imagine(s) {
+  const c = Object.create(Object.getPrototypeOf(s)); Object.assign(c, s); c.on = () => {}; c.pile = s.pile.map((p) => ({ ...p })); c.top = { ...s.top }; c.tow = { ...s.tow }; c.r_ = { ...s.r_ }; c.r2_ = { ...s.r2_ }; c.flying = []; c.rand = () => 0.5; c.meet = () => {}; c.stops = () => {}; c.coin = () => {}; return c;
+}
+export function thumb(skill, rand) {
+  const k = SKILLS[skill]; let aim = 0; let on = true; let think = 0; let clock = 0; let hand = 0; let off = 0; let queue = []; const wide = [0, -0.6, 0.6, -1.5, 1.5, -2.8, 2.8];
+  const now = (q, t) => { let c = q[0]; for (const e of q) if (e[0] <= t) c = e; return c && c[0] <= t ? c : [0, 0, true]; };
   return (sim, dt) => {
     clock += dt; think -= dt;
     if (think <= 0) {
-      think = 0.13; if (rand() < 0.12) bias = (rand() * 2 - 1) * k.noise; const w = sim.road.at(sim.s + 8).w - 0.4; let best = -1e9; let to = aim;
-      const ahead = sim.v * k.see + 6; const list = sim.road.items.filter((o) => o.s > sim.s - 3 && o.s < sim.s + ahead + (o.go < 0 ? 14 : 0) && !o.hit && !(o.drop && o.fell === undefined));
-      for (const o of list) if (o.blind === undefined) o.blind = rand() < k.miss;
-      const g = sim.road.gates[sim.gn];
-      for (let i = 0; i <= 12; i++) {
-        const x = -w + (2 * w * i) / 12; let v = -Math.abs(x - sim.x) * 0.16 * k.calm - Math.abs(x) * 0.05;
-        for (const o of list) { if (o.blind) continue; const t = THINGS[o.type]; const near = 1 - (o.s - sim.s) / (ahead + 14); const time = Math.max(0, (o.s - sim.s) / Math.max(5, sim.v - (o.go || 0))); const ox = o.x + (o.sweep ? o.dir * 4.6 * time : 0); const d = Math.abs(ox - x) - (t.hw || 0) - 1; if (t.hard && d < 0.5) v -= (0.5 - d) * 5 * near; if (t.soft && d < 0.2) v -= 1.2 * near; if ((o.type === 'ramp' || o.type === 'bouncer') && d < 0.2) v += 1.6; }
-        for (let c = sim.cn; c < sim.road.coins.length && sim.road.coins[c].s < sim.s + 16; c++) if (Math.abs(sim.road.coins[c].x - x) < 1.2) v += 0.2;
-        if (g && g.s - sim.s < 26 && Math.abs(x) < 1) v -= 0.8; if (v > best) { best = v; to = x; }
+      think = k.think; if (rand() < 0.3) off = (rand() * 2 - 1) * k.slip; const w = sim.road.at(sim.s).w; const items = sim.road.items.filter((o) => o.s > sim.s - 4 && o.s < sim.s + 45 && !o.hit && !(o.drop && o.fell === undefined) && THINGS[o.type].hw && o.type !== 'geyser');
+      for (const o of items) if (o.blind === undefined) o.blind = rand() < k.miss; let best = 1e9; const H = 1 / 20;
+      for (const d of wide) for (const go of [true, false]) {
+        if (!go && d) continue; const x = Math.max(-w + 0.3, Math.min(w - 0.3, aim + d)); const c = imagine(sim); let h = hand; let cost = Math.abs(d) * 0.05 + Math.abs(x) * 0.03 + (go ? 0 : 0.5) + rand() * k.judge; const n = Math.round((k.late + k.far) / H);
+        for (let i = 1; i <= n; i++) {
+          const t = clock + i * H; const [, qx, qo] = i * H < k.late ? now(queue, t) : [0, x, go]; h += Math.max(-k.hand * H, Math.min(k.hand * H, qx - h)); c.step(H, { on: qo, x: h });
+          if (c.mode === 'roof') cost += c.lean ** 4 * 0.35; else if (sim.mode === 'roof') { cost += 14; break; } else cost += Math.max(0, Math.abs(c.tow.x - c.x) - 1.3) * 0.8; if (c.over_) { cost += 40; break; }
+          for (const o of items) { if (o.blind) continue; const kind = THINGS[o.type]; const T = i * H; const os = o.s + (o.go || 0) * T; const ox = o.x + (o.sweep ? o.dir * 4.6 * T : 0) + (o.walk || 0) * T; if (Math.abs(os - c.s) > kind.hl + 1.6) continue; const gap = Math.abs(ox - c.x) - kind.hw - 0.95; if (o.type === 'ramp' || o.type === 'bouncer' || o.type === 'cow') { if (gap < 0) cost -= 0.25; } else if (gap < 0.25 && c.y - c.r_.y < kind.tall) cost += kind.hard ? 2.5 : 0.5; }
+        }
+        for (let i = sim.cn; i < sim.road.coins.length && sim.road.coins[i].s < sim.s + 18; i++) if (Math.abs(sim.road.coins[i].x - x) < 1.2) cost -= 0.06;
+        if (cost < best) { best = cost; aim = x; on = go; }
       }
-      aim = to + bias; if (sim.mode === 'roof' && sim.lean > 0.6 && k.calm > 0.5) aim += Math.sign(sim.top.u) * 1.1 * k.calm;
     }
-    queue.push([clock + lag, aim, !(k.calm > 0.8 && sim.lean > 0.85)]); while (queue.length > 1 && queue[1][0] <= clock) queue.shift(); const [, x, on] = queue[0][0] <= clock ? queue[0] : [0, 0, true];
-    hand += Math.max(-k.hand * dt, Math.min(k.hand * dt, x - hand)); return { on, x: hand };
+    queue.push([clock + k.late, aim + off, on]); while (queue.length > 1 && queue[1][0] <= clock) queue.shift(); const [, x, go] = now(queue, clock); hand += Math.max(-k.hand * dt, Math.min(k.hand * dt, x - hand)); return { on: go, x: hand };
   };
 }

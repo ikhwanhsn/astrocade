@@ -25,8 +25,8 @@ export const CARS = {
   tub: { price: 100, slide: 0.8, joy: 1.35 },
   van: { price: 300, magnet: 3.2 },
   tractor: { price: 600, soft: true, stiff: 1.2, speed: 0.94 },
-  sofa: { price: 1000, jump: 1.3, joy: 1.15 },
-  monster: { price: 1500, soft: true, armor: true },
-  duck: { price: 2200, float: true },
-  bed: { price: 3000, turbo: 2.5, joy: 1.25 },
+  sofa: { price: 1500, jump: 1.3, joy: 1.15 },
+  monster: { price: 2600, soft: true, armor: true },
+  duck: { price: 4000, float: true },
+  bed: { price: 6000, turbo: 2.5, joy: 1.25 },
 };
