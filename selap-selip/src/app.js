@@ -3,7 +3,7 @@ import { AREAS, endlessRide, missionRide } from './areas.js';
 import { Editor } from './editor.js';
 import { Input } from './input.js';
 import { Progress, SHOP } from './progress.js';
-import { KINDS, Sim } from './sim.js';
+import { KINDS, ROW, Sim } from './sim.js';
 import { Sound } from './sound.js';
 import { Stage, VIEWS } from './stage.js';
 import { UI } from './ui.js';
@@ -94,8 +94,8 @@ export class App {
     this.index = i;
     this.m = i === null ? null : this.config.missions[i];
     const route = this.m ? missionRide(this.m) : endlessRide();
-    this.tally = {};
-    this.sim = new Sim(route, { bike: this.progress.data.wear.bike, tuning: this.config.tuning, easy: this.set.easy, first: i === 0 && !this.progress.data.taught, seed: (Math.random() * 1e9) | 0, on: (n, d) => this.happen(n, d) });
+    this.tally = {}; this.found = 0;
+    this.sim = new Sim(route, { bike: this.progress.data.wear.bike, tuning: this.config.tuning, easy: this.set.easy, coins: true, first: i === 0 && !this.progress.data.taught, seed: (Math.random() * 1e9) | 0, on: (n, d) => this.happen(n, d) });
     this.sim.v = 9;
     // After two falls on the same errand, a spare helmet or two.
     const spare = this.m ? Math.max(0, Math.min(2, (this.fails || 0) - 1)) : 0;
@@ -162,7 +162,7 @@ export class App {
     if (a === 'flip') { d.set[of] = !d.set[of]; this.apply(); p.save(); this.ui.settings(d.set, this.from); if (of === 'buzz') haptic(d.set.buzz, 'thud'); }
     if (a === 'set') { const [k, v] = of.split(':'); d.set[k] = v === 'true' ? true : v === 'false' ? false : v; this.apply(); p.save(); this.ui.settings(d.set, this.from); }
     if (a === 'slide') { d.set.feel = Number(of); this.apply(); p.save(); }
-    if (a === 'close') { if (this.from === 'pause') { this.ui.ride(this.sim, this.set, this.m); this.ui.tick(this.sim, this.m); this.ui.pause(this.m); } else if (this.from === 'result') this.ui.result(this.last_); else this.ui.home(p, this.config.missions); }
+    if (a === 'close') { if (this.from === 'pause') { this.ui.ride(this.sim, this.set, this.m); this.ui.tick(this.sim, this.m, p); this.ui.pause(this.m); } else if (this.from === 'result') this.ui.result(this.last_); else this.ui.home(p, this.config.missions); }
     if (a === 'garage') { this.garage(); }
     if (a === 'tab') { this.tab = of; this.pick = d.wear[of]; this.shelf(); }
     if (a === 'pick') { this.pick = of; if (d.own[this.tab].includes(of)) { d.wear[this.tab] = of; p.save(); } this.shelf(); }
@@ -245,6 +245,16 @@ export class App {
       const worth = { selip: 0, tipis: 1, lawan: 2, jepit: 3 }[d.name] + d.combo / 60;
       if (d.name !== 'selip' && worth > this.pose) { this.pose = worth; this.click = true; }
       if (d.name === 'jepit') { count('jepit'); this.slow = 0.45; haptic(set.buzz, 'tap'); } else haptic(set.buzz, { intensity: d.name === 'selip' ? 0.35 : 0.6, sharpness: 0.9 });
+    }
+    if (n === 'koin') {
+      const { data } = this.progress;
+      const { wish } = this.progress;
+      const short = wish && data.cash < wish.cost;
+      data.cash += d.pay; this.found += d.pay;
+      au.clink(d.step); haptic(set.buzz, { intensity: 0.3, sharpness: 1 });
+      stage.puff(d.c.x, 0.75, -0.6, 4, [1, 0.8, 0.25], { size: 0.05, rise: 2.6, spread: 1.2, life: 0.4, alpha: 1 });
+      if (d.full) { ui.pop('Borong!', d.pay * ROW, 360, 700, 'coins'); au.coin(0.08); this.progress.save(); }
+      if (short && data.cash >= wish.cost) { ui.pop('Bisa dibeli!', 0, 360, 420, 'jepit'); au.win(); }
     }
     if (n === 'puncak') { this.slow = Math.min(this.slow, 0.55); ui.pop('Mantap!', d.bonus, 360, 440, 'jepit'); au.win(); haptic(set.buzz, 'success'); this.confetti(3); }
     if (n === 'jatuh') {
@@ -344,7 +354,8 @@ export class App {
     const points = Math.round(sim.points);
     const record = !m && points > d.best;
     if (!m) { if (record) { d.best = points; Promise.resolve().then(() => window.lib.addPlayerScoreToLeaderboard(points)).catch(() => {}); } d.far = Math.max(d.far, Math.round(sim.s)); }
-    d.cash += cash; d.rides++;
+    // Coins were banked as they were picked up.
+    d.cash += cash; cash += this.found; d.rides++;
     const errand = this.close();
     p.save(true);
     const place = m ? p.place(this.index) : 0;
@@ -446,7 +457,7 @@ export class App {
         if (this.dead) { this.dead -= real; if (this.dead <= 0) { this.finish(); } }
       }
       if (this.alone > 0 && !this.dead) { if (this.input.touched) this.alone = 0; else { this.alone -= real; if (this.alone <= 0) this.pause(); } }
-      if (this.state === 'ride') { ui.tick(sim, this.m); this.sound.rev(sim.v, !sim.braking, !!this.dead && sim.state === 'habis'); }
+      if (this.state === 'ride') { ui.tick(sim, this.m, this.progress); this.sound.rev(sim.v, !sim.braking, !!this.dead && sim.state === 'habis'); }
     } else if (this.state === 'flow') {
       dt = real; sim.step(real, { dx: 0 }); this.input.take(0);
       this.auto_ -= real;

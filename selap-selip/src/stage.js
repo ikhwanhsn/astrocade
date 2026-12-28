@@ -19,8 +19,10 @@ const TINTS = {
   taksi: ['#58b7d8'], bajaj: ['#1f6fc4', '#1f6fc4', '#f08a24'], bus: ['#e9e4d8', '#c93a2e'], metro: ['#f08a24', '#2ba07a'], truk1: ['#d8a92a', '#2f7f9c', '#c2402e'], truk2: ['#2f8f5a', '#c2402e', '#e0b02c'], pickup: ['#f2f2ee', '#26282c', '#3a5f8a', '#7a7f86'],
 };
 for (const k of Object.keys(TINTS)) TINTS[k] = TINTS[k].map(linear);
-const CAPS = { kelapa: 40, pisang: 60, rindang: 50, semak: 80, padi: 420, orang1: 50, orang2: 50, orang3: 50, duduk: 40, median: 40, kerucut: 24, lapak: 48, umbul: 40, polisi_tidur: 10, lubang: 16, zebra: 10 };
+const CAPS = { kelapa: 40, pisang: 60, rindang: 50, semak: 80, padi: 420, orang1: 50, orang2: 50, orang3: 50, duduk: 40, median: 40, kerucut: 24, lapak: 48, umbul: 40, polisi_tidur: 10, lubang: 16, zebra: 10, koin: 60 };
 const WHITE = linear('#ffffff');
+// Gold, then red, then purple for the dearest.
+const MONEY = ['#ffc51f', '#ff3b4a', '#a94dff'].map(linear);
 // These lie on the road or are too thin to throw a useful shadow.
 const FLAT = { tiang: 1, lubang: 1, zebra: 1, rel: 1, polisi_tidur: 1, padi: 1, gedung1: 1, gedung2: 1, gedung3: 1 };
 
@@ -302,6 +304,12 @@ export class Stage {
         if (f.t > 1.8 && f.t < 8) { const lead = 70 - (f.t - 1.8) * 46; for (let i = 0; i < 4; i++) this.flock('kereta').put(lead + i * 19.6, 0.1, z, 0, WHITE); if (night > 0.2 || true) this.glow(lead - 9.7, 1.4, z, 1.6, 1, 0.92, 0.7, 0.9, wet); }
       }
       if (f.type === 'banjir' && z - f.len < 20 && pool < 3) { const m = this.floods[pool++]; m.visible = true; m.material.uniforms.uSpan.value.set(f.s, f.s + f.len); }
+    }
+    for (const c of sim.coins) {
+      const z = sim.s - c.s;
+      if (z > 8 || z < -100) continue;
+      this.flock('koin').put(c.x, 0.62 + Math.sin(sim.t * 4 + c.s) * 0.05, z, sim.t * 3.4 + c.s * 0.35, MONEY[sim.worth], 0, 0, 0, 1 + sim.worth * 0.12);
+      if (night > 0.25) this.glow(c.x, 0.62, z, 0.8, 1, 0.72, 0.25, night * 0.5, wet, 0.6);
     }
     for (const p of sim.people) {
       const z = sim.s - p.s;

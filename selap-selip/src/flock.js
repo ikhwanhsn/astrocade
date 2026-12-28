@@ -32,6 +32,31 @@ export function unpack() {
     };
     count[name] = ix / 3;
   }
+  mint();
+}
+
+// A coin standing on the road, made here because it is only a few rings: rim, raised face, and a star pressed into it.
+function mint() {
+  const N = 20;
+  const [pos, norm, ink, ix] = [[], [], [], []];
+  const dot = (x, y, z, n, c) => { pos.push(x, y, z); norm.push(...n.map((v) => Math.round(v * 127)), 1 - 64); ink.push(c, c, c, 255); return pos.length / 3 - 1; };
+  const ring = (at, n, c) => Array.from({ length: N }, (_, i) => { const a = (i / N) * Math.PI * 2; const [r, z] = at(i); return dot(Math.cos(a) * r, Math.sin(a) * r, z, n(a), c); });
+  const join = (a, b) => { for (let i = 0; i < N; i++) { const j = (i + 1) % N; ix.push(a[i], b[i], b[j], a[i], b[j], a[j]); } };
+  for (const f of [1, -1]) {
+    const flat = () => [0, 0, f];
+    join(ring(() => [0.38, 0.05 * f], flat, 255), ring(() => [0.3, 0.05 * f], flat, 255));
+    join(ring(() => [0.3, 0.03 * f], flat, 190), ring((i) => [[0.2, 0.15, 0.1, 0.15][i % 4], 0.03 * f], flat, 190));
+    const star = ring((i) => [[0.2, 0.15, 0.1, 0.15][i % 4], 0.045 * f], flat, 255);
+    const mid = dot(0, 0, 0.045 * f, [0, 0, f], 255);
+    for (let i = 0; i < N; i++) ix.push(mid, star[i], star[(i + 1) % N]);
+  }
+  const edge = (a) => [Math.cos(a), Math.sin(a), 0];
+  join(ring(() => [0.38, 0.05], edge, 225), ring(() => [0.38, -0.05], edge, 225));
+  shapes.koin = {
+    position: new BufferAttribute(new Float32Array(pos), 3), norm: new BufferAttribute(new Int8Array(norm), 4), ink: new BufferAttribute(new Uint8Array(ink), 4, true),
+    uv: new BufferAttribute(new Uint16Array((pos.length / 3) * 2).fill(PLAIN), 2, true), index: new BufferAttribute(new Uint16Array(ix), 1), far: null,
+  };
+  count.koin = ix.length / 3;
 }
 
 function dress(g, name, far) {

@@ -79,22 +79,24 @@ export class UI {
 
   ride(sim, set, m) {
     const goal = m && GOALS[m.goal.type](m.goal.n);
-    this.show('ride ' + (set.left ? 'left' : ''), '<div class="bar"><div class="side">' + btn('pause', 'pause', 'Jeda') + '<div class="lives"></div></div><div class="mid"><div class="score">0</div><div class="combo"><b></b><u><s></s></u></div></div><div class="side r">' + btn('view', 'camera', 'Ganti kamera') + (m ? '<div class="chip t">' + ICONS.clock + '<b></b></div><div class="chip g">' + ICONS[goal[0]] + '<b></b></div>' : '<div class="chip d">' + ICONS.finish + '<b></b></div>') + '</div></div>' +
+    this.show('ride ' + (set.left ? 'left' : ''), '<div class="bar"><div class="side">' + btn('pause', 'pause', 'Jeda') + '<div class="lives"></div><div class="chip purse">' + ICONS.coin + '<b></b><u><s></s></u></div></div><div class="mid"><div class="score">0</div><div class="combo"><b></b><u><s></s></u></div></div><div class="side r">' + btn('view', 'camera', 'Ganti kamera') + (m ? '<div class="chip t">' + ICONS.clock + '<b></b></div><div class="chip g">' + ICONS[goal[0]] + '<b></b></div>' : '<div class="chip d">' + ICONS.finish + '<b></b></div>') + '</div></div>' +
       (m ? '<div class="route"><s></s><i>' + ICONS.helmet + '</i><em>' + ICONS.finish + '</em></div>' : '') +
       '<div class="signs"></div><div class="pops"></div><div class="talk"></div><div class="coach"></div><div class="speed"><b>0</b><small>' + t('km/j') + '</small></div>' +
       '<div class="pads"><div class="pad horn" data-hold="horn" role="button" aria-label="' + t('Klakson') + '" data-say="' + t('Klakson!') + '"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle class="fill" cx="50" cy="50" r="45" pathLength="100"/></svg>' + ICONS.horn + '</div><div class="pad brake" data-hold="brake" role="button" aria-label="' + t('Rem') + '" data-say="' + t('Tahan rem') + '">' + ICONS.brake + '<span>' + t('REM') + '</span></div></div><div class="edge"></div>');
     const q = (s) => this.q(s);
-    this.refs = { score: q('.score'), combo: q('.combo'), comboN: q('.combo b'), comboT: q('.combo s'), lives: q('.lives'), t: q('.chip.t b'), tc: q('.chip.t'), g: q('.chip.g b'), gc: q('.chip.g'), d: q('.chip.d b'), route: q('.route s'), dot: q('.route i'), speed: q('.speed b'), horn: q('.pad.horn'), ring: q('.ring .fill'), pops: q('.pops'), signs: q('.signs'), talk: q('.talk'), coach: q('.coach'), edge: q('.edge') };
+    this.refs = { score: q('.score'), combo: q('.combo'), comboN: q('.combo b'), comboT: q('.combo s'), lives: q('.lives'), purse: q('.purse'), purseN: q('.purse b'), purseS: q('.purse s'), t: q('.chip.t b'), tc: q('.chip.t'), g: q('.chip.g b'), gc: q('.chip.g'), d: q('.chip.d b'), route: q('.route s'), dot: q('.route i'), speed: q('.speed b'), horn: q('.pad.horn'), ring: q('.ring .fill'), pops: q('.pops'), signs: q('.signs'), talk: q('.talk'), coach: q('.coach'), edge: q('.edge') };
     this.was = {};
   }
 
   set(key, value, fn) { if (this.was[key] !== value) { this.was[key] = value; fn(value); } }
 
-  tick(sim, m) {
+  tick(sim, m, p) {
     const r = this.refs;
     if (!r) return;
     this.set('score', Math.round(sim.points / 5) * 5, (v) => { r.score.textContent = number(v); });
     this.set('lives', sim.chances, (v) => { const n = Math.max(sim.full ||= v, v); r.lives.innerHTML = Array.from({ length: n }, (_, i) => '<i class="' + (i < v ? 'on' : '') + '">' + ICONS.helmet + '</i>').join(''); });
+    // The purse fills towards the next thing in the garage.
+    this.set('purse', p.data.cash, (v) => { const w = p.wish; r.purseN.textContent = number(v); r.purseS.style.transform = 'scaleX(' + (w ? Math.min(1, v / w.cost) : 1).toFixed(3) + ')'; r.purse.classList.toggle('full', !!w && v >= w.cost); });
     this.set('combo', sim.combo > 1 ? sim.combo : 0, (v) => { r.combo.classList.toggle('on', v > 0); r.combo.dataset.m = sim.mult; r.comboN.textContent = v ? v + (sim.mult > 1 ? ' ×' + sim.mult : '') : ''; });
     if (sim.combo > 1) r.comboT.style.transform = 'scaleX(' + Math.max(0, sim.comboT / 5.2).toFixed(3) + ')';
     this.set('kmh', Math.round(sim.v * 3.6), (v) => { r.speed.textContent = v; });

@@ -3,6 +3,9 @@
 export const LANES = [-3.3, 0, 3.3];
 export const EDGE = 5.25;
 const HALF = 0.3;
+// What one coin on the road pays. Every whole row moves up a step; a fall starts again from the first.
+export const COINS = [100, 200, 500];
+export const ROW = 5;
 const LONG = 0.92;
 const SEEN = 135;
 
@@ -32,7 +35,7 @@ export function dice(seed) {
 }
 
 export class Sim {
-  constructor(ride, { bike = 'bebek', tuning = {}, easy = false, first = false, seed = 1, on = () => {} } = {}) {
+  constructor(ride, { bike = 'bebek', tuning = {}, easy = false, first = false, coins = false, seed = 1, on = () => {} } = {}) {
     this.ride = ride;
     this.rnd = dice(seed);
     this.on = on;
@@ -54,6 +57,8 @@ export class Sim {
     this.front = [0, 0, 0]; this.bikeFront = 30;
     this.planned = [...(ride.events || [])].map((e) => ({ ...e })).sort((a, b) => a.at - b.at);
     this.endlessAt = 90; this.odd = 0;
+    // Coins have dice of their own, so they never change the traffic, and they pay money, never points.
+    this.coins = []; this.worth = 0; this.rowAt = coins ? 15 : Infinity; this.rowX = 1.65; this.luck = dice(seed + 77);
     this.rain = 0;
     // Someone's very first metres: bumping into things slows the bike but does not bring it down.
     this.soft = first ? 100 : ride.gentle ? 60 : 0;
@@ -133,8 +138,10 @@ export class Sim {
     this.horn(dt, input);
     this.ridePart(dt, input);
     this.touch(dt);
+    this.pickup();
     this.direct(dt);
     this.cars = this.cars.filter((c) => c.s > this.s - 26 && c.s < this.s + SEEN + 40);
+    this.coins = this.coins.filter((c) => c.s > this.s - 8);
     this.fixed = this.fixed.filter((f) => f.s + (f.len || 0) > this.s - 26);
     this.people = this.people.filter((p) => p.s > this.s - 16 && !p.gone);
     if (!this.ride.endless && this.s >= this.ride.len) { this.state = 'sampai'; this.on('sampai'); }
@@ -287,6 +294,7 @@ export class Sim {
     this.lose(why);
     this.combo = 0;
     this.why = why;
+    this.worth = 0;
     this.v = Math.min(this.v, 4);
     this.on('jatuh', { why, c, last: this.chances <= 0 });
     if (this.chances <= 0) { this.state = 'habis'; this.on('habis', { why }); return; }
@@ -468,6 +476,7 @@ export class Sim {
 
   events(dt) {
     if (this.ride.endless) this.invent();
+    this.scatter();
     while (this.planned.length && this.planned[0].at < this.s + SEEN) {
       const e = this.planned.shift();
       if (e.type === 'mobil') { this.place(e.kind, e.lane, e.at, e.x, e.own); continue; }
@@ -500,6 +509,35 @@ export class Sim {
         }
       }
     }
+  }
+
+  // Rows of coins lie in the gaps between the lanes, mostly on the other side from the row before, so they lead across the traffic.
+  scatter() {
+    while (this.rowAt < this.s + 105) {
+      const at = this.rowAt;
+      const long = (ROW - 1) * 2.7;
+      if (at + long > this.end - 14) { this.rowAt = Infinity; return; }
+      const near = (e, s) => (e.type === 'mobil' ? e.x === this.rowX && s > at - 14 : !LOOSE[e.type] || e.type === 'lubang') && s > at - 10 && s < at + long + 24;
+      if (this.planned.some((e) => near(e, e.at)) || this.fixed.some((f) => near(f, f.s))) { this.rowAt += 6; continue; }
+      const row = { left: ROW };
+      for (let i = 0; i < ROW; i++) this.coins.push({ s: at + i * 2.7, x: this.rowX, row });
+      this.rowAt += long + 34 + this.luck() * 16;
+      if (this.luck() < 0.8) this.rowX = -this.rowX;
+    }
+  }
+
+  pickup() {
+    if (this.state !== 'jalan') return;
+    for (const c of this.coins) {
+      if (c.got || Math.abs(c.s - this.s) > LONG || Math.abs(c.x - this.x) > 0.72) continue;
+      c.got = true;
+      c.row.left--;
+      const pay = COINS[this.worth];
+      const full = c.row.left === 0;
+      if (full) this.worth = Math.min(COINS.length - 1, this.worth + 1);
+      this.on('koin', { c, pay, step: ROW - 1 - c.row.left, full });
+    }
+    this.coins = this.coins.filter((c) => !c.got);
   }
 
   walkers(dt) {

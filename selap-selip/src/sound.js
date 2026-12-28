@@ -77,6 +77,8 @@ export class Sound {
   splash() { this.hiss(0.5, 1400, 400, 0.35); }
   tap() { this.beep(760, 0.05, { type: 'triangle', gain: 0.1 }); }
   coin(at = 0) { this.beep(988, 0.07, { type: 'square', gain: 0.045, at }); this.beep(1319, 0.18, { type: 'square', gain: 0.045, at: at + 0.07 }); }
+  // Five coins in a row climb a scale.
+  clink(step) { const hz = [988, 1109, 1319, 1480, 1760][step] || 1760; this.beep(hz, 0.05, { type: 'square', gain: 0.03 }); this.beep(hz * 1.5, 0.13, { type: 'triangle', gain: 0.07, at: 0.04 }); }
   win() { [523, 659, 784, 1047].forEach((h, i) => this.beep(h, 0.3, { type: 'triangle', gain: 0.13, at: i * 0.11 })); }
 
   loop(id, want) {

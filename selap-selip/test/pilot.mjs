@@ -8,7 +8,9 @@ export const SKILLS = {
 };
 
 export class Pilot {
-  constructor(skill, rnd) {
+  // greedy: how many metres of free road a coin is worth; 0 rides as if there were none.
+  constructor(skill, rnd, greedy = 0) {
+    this.greedy = greedy;
     Object.assign(this, SKILLS[skill]);
     this.rnd = rnd;
     this.memory = [];
@@ -60,7 +62,7 @@ export class Pilot {
       const twoWay = sim.oncoming;
       for (let x = -EDGE + 0.35; x <= EDGE - 0.35; x += 0.15) {
         const f = free(x, sim.x);
-        const score = f - Math.abs(x - sim.x) * 1.6 - Math.abs(x - this.goal) * 0.5 - (twoWay && x > 1.95 ? 14 : 0);
+        const score = f - Math.abs(x - sim.x) * 1.6 - Math.abs(x - this.goal) * 0.5 - (twoWay && x > 1.95 ? 14 : 0) + (this.greedy && sim.coins.some((c) => c.s > sim.s && c.s < sim.s + 24 && Math.abs(c.x - x) < 0.3) ? this.greedy : 0);
         if (score > top) { top = score; this.goal = x; this.room = f; }
       }
       this.wob = (this.rnd() - 0.5) * 2 * this.shake;

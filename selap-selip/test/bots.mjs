@@ -1,4 +1,4 @@
-// node test/bots.mjs endless [runs] | missions [runs] [day 0-3] | walls [runs]
+// node test/bots.mjs endless [runs] | missions [runs] [day 0-3] | walls [runs] | coins [runs]
 import fs from 'node:fs';
 import { endlessRide, missionRide } from '../src/areas.js';
 import { EDGE, Sim, dice } from '../src/sim.js';
@@ -67,6 +67,33 @@ if (what === 'walls') {
     if (spell) spells.push(spell);
   }
   console.log(shots + ' looks at the road, ' + shut + ' shut (' + ((shut / shots) * 100).toFixed(2) + '%), spells', spells.length, 'median', mid(spells) || 0, 's, 95%', mid(spells, 0.95) || 0, 's, longest', Math.max(0, ...spells), 's');
+}
+
+// Riders who ignore the coins against riders who go after them, and proof that the coins alone change neither traffic nor score.
+if (what === 'coins') {
+  const play = (route, skill, seed, coins, greedy, limit = 600) => {
+    const out = { money: 0, whole: 0, quiet: 0 };
+    let gap = 0;
+    const LIVELY = ['nilai', 'telolet', 'mulus', 'lompat', 'puncak', 'jatuh', 'gerimis', 'senggol', 'ayam', 'sabar', 'koin'];
+    const sim = new Sim(route, { tuning: config.tuning, seed, coins, on: (n, d) => { if (n === 'koin') { out.money += d.pay; out.whole += d.full ? 1 : 0; } if (LIVELY.includes(n)) { if (gap > 4) out.quiet += gap; gap = 0; } } });
+    const pilot = new Pilot(skill, dice(seed + 9), greedy);
+    while (sim.state !== 'habis' && sim.state !== 'sampai' && sim.t < limit) { sim.step(DT, pilot.steer(sim, DT)); gap += DT; }
+    if (gap > 4) out.quiet += gap;
+    return { ...out, sim };
+  };
+  let same = 0;
+  for (let i = 0; i < runs; i++) { const [a, b] = [false, true].map((c) => play(i % 2 ? endlessRide() : missionRide(config.missions[i % config.missions.length]), 'biasa', i * 13 + 1, c, 0, 200).sim); if (a.points === b.points && a.s === b.s && a.t === b.t) same++; }
+  console.log('same ride with and without coins: ' + same + ' of ' + runs);
+  const line = (label, make, skill) => {
+    const say = [false, true].map((on) => {
+      const all = Array.from({ length: runs }, (_, k) => play(make(), skill, k * 131 + 7, on, on ? 9 : 0));
+      const m = (f, q) => mid(all.map(f), q);
+      return (on ? 'coins ' : 'none ') + 'arrive ' + Math.round((all.filter((r) => r.sim.state === 'sampai').length / runs) * 100) + '% falls ' + (all.reduce((n, r) => n + r.sim.crashes, 0) / runs).toFixed(2) + ' t ' + m((r) => r.sim.t).toFixed(0) + ' score ' + m((r) => r.sim.points).toFixed(0) + ' quiet ' + (m((r) => r.quiet / r.sim.t) * 100).toFixed(0) + '%' + (on ? ' Rp ' + m((r) => r.money) + ' rows ' + m((r) => r.whole) : '');
+    });
+    console.log(label.padEnd(16), skill.padEnd(6), say.join(' | '));
+  };
+  for (const skill of ['pemula', 'biasa']) { for (const i of config.order.slice(0, 6)) line(config.missions[i].name, () => missionRide(config.missions[i]), skill); }
+  for (const skill of Object.keys(SKILLS)) line('endless', endlessRide, skill);
 }
 
 function open(sim) {

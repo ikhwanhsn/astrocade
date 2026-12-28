@@ -8,6 +8,7 @@ A 3D motorbike game set in Indonesian traffic jams. The throttle looks after its
 - **Brake**: hold the red button. Letting go accelerates again.
 - **Horn**: drivers ahead move over, doors close, stopped angkot pull away, and people on foot either hurry or wait. Each toot uses up a quarter of the street's patience, shown as the ring round the button; it refills slowly. Run it dry and the drivers close in while the horn stays dead for seven seconds. Tooting beside a school costs double. Big buses answer once, for a bonus.
 - **Selip**: passing close scores, and passes in a row build a combo up to ×5. Every tenth in a row pays a bonus and refills the horn.
+- **Coins**: rows of five lie in the gaps between the lanes, mostly switching sides, so they lead across the traffic. They pay garage money, never points, so the leaderboard is untouched. Every whole row makes the next coins worth more (100, 200, then 500: gold, red, purple); a fall starts again from gold. The purse on the left fills towards the next thing in the garage and turns green when it can be bought.
 - **Three chances**: running into something costs one. Brushing a car's side ends the combo and sets the bike swaying; a second brush before it settles is a fall. Hitting a person costs two on an errand and ends an endless ride. Two failures in a row on the same errand bring a spare helmet, then two.
 - Speed bumps want slowing for, potholes and floods cost speed, and at the level crossing the barrier has to be waited out.
 - Keyboard: arrows or A and D steer, Down or Space brakes, H or Enter toots, C changes the camera, P pauses, R retries.
@@ -47,7 +48,7 @@ Lanes hold still in the rules: the road's bends and dips are only drawn. Distant
 | `truk` | Two paintings generated with Astrocade's image tool, combined | Astrocade generation |
 | `music_*` (3), `amb_*` (2), `sfx_*` (3) | Generated with Astrocade's audio tools for this game | Astrocade generation |
 | `v_*` (6) | Voice lines generated with Astrocade's speech tool | Astrocade generation |
-| Every 3D model, road, sign, icon, the engine, horn, bus melody and chimes | Made by this game's own code | None needed |
+| Every 3D model (the coin is made in `src/flock.js`), road, sign, icon, the engine, horn, bus melody and chimes | Made by this game's own code | None needed |
 
 Fonts embedded in `index.html`, all SIL Open Font License 1.1: Shrikhand (Jonny Pinhorn), Titan One (Rodrigo Fuenzalida), Baloo 2 (Ek Type).
 
