@@ -1,0 +1,5 @@
+{
+  "tuning": { "speed": 1, "power": 1, "sleep": 1, "music": 0.45, "quality": "auto" },
+  "extra": {},
+  "persistent_storage_config": { "leaderboard": { "sort_ascending": false } }
+}

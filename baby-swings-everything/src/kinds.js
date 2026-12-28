@@ -1,0 +1,127 @@
+// Everything that can be wrecked.
+// m: model and s: its scale. r: radius, or w and d: a box on the floor. h: height. hp: how much it takes (a first swing of the duck is about 1). v: price.
+// fly: leaves whole and tumbles, for the lighter things. smash: colours of the pieces. stack: floors knocked out one at a time, from the bottom.
+// fx: boom, geyser, roll, launch, candy, note, gong. drive: moves about by itself at that speed. tint: colours to pick from.
+const RED = '#ef4b4b'; const WOOD = ['#c98246', '#a3632f', '#e0a46a']; const GLASS = '#a8e4ff'; const LEAF = ['#4fae3f', '#74c94f', '#3a8f3f'];
+export const TINTS = [[1, 0.45, 0.42], [1, 0.76, 0.28], [0.42, 0.78, 0.98], [0.56, 0.86, 0.45], [0.98, 0.98, 1], [0.86, 0.6, 1], [1, 0.62, 0.78]];
+export const KINDS = {
+  // living room
+  blocks: { r: 0.42, h: 0.62, hp: 0.4, v: 10, stack: 4, fly: 1, smash: [RED, '#ffc53a', '#4fa8f0'], tint: 1 },
+  lamp: { r: 0.32, h: 2.5, hp: 0.6, v: 90, fly: 1, smash: ['#ffe39a', '#2a2636', '#ff8f5a'] },
+  sofa: { w: 2.8, d: 1.2, h: 1.1, hp: 2, v: 400, fly: 1, smash: ['#f0634f', '#ff8f78', '#ffc53a', '#fff'] },
+  plant: { r: 0.42, h: 1.4, hp: 0.5, v: 45, fly: 1, smash: ['#c8663a', '#6a4a2c', ...LEAF] },
+  tv: { r: 0.65, h: 1.2, hp: 1, v: 600, fly: 1, smash: ['#2a2636', GLASS, '#555064'] },
+  vase: { r: 0.32, h: 0.9, hp: 0.3, v: 80, fly: 1, smash: ['#3f7fd0', '#f4f7ff', '#f4f7ff'], glass: 1 },
+  chair: { r: 0.45, h: 1.3, hp: 0.6, v: 35, fly: 1, smash: WOOD },
+  table: { w: 2.6, d: 1.6, h: 1.1, hp: 1.6, v: 120, fly: 1, smash: WOOD },
+  bookcase: { w: 2.8, d: 0.7, h: 3, hp: 2.4, v: 250, smash: ['#7a4326', '#5a2f1c', RED, '#2f8f9f', '#ffc53a', '#fff3dc'], burst: 14 },
+  globe: { r: 0.45, h: 1.3, hp: 0.6, v: 150, fly: 1, smash: ['#62bf5a', '#3f9fe0', '#7a4326'] },
+  duckling: { r: 0.3, h: 0.5, hp: 0.2, v: 8, fly: 1, bounce: 1 },
+  vacuum: { r: 0.5, h: 0.3, hp: 0.5, v: 250, fly: 1, smash: ['#2a2636', '#d8dcea', '#9a92a8'], drive: 1.7, dust: 1 },
+  piano: { w: 2.9, d: 2.4, h: 1.4, s: 1.25, hp: 4.6, v: 5000, smash: ['#21192b', '#fff', '#fff', '#8a2f3c', '#3a3048'], burst: 34, fx: 'note' },
+  // supermarket
+  cans: { r: 0.62, h: 0.52, hp: 0.35, v: 24, stack: 4, fly: 1, smash: [RED, '#fff', '#ffc53a'], tint: 1, metal: 1 },
+  goods: { w: 2.6, d: 0.8, h: 2.1, hp: 1.6, v: 220, smash: ['#b9c2d8', RED, '#ffc53a', '#5fc05a', '#4fa8f0', '#fff'], burst: 18 },
+  melon: { r: 0.42, h: 0.64, s: 0.45, m: 'c_melon', hp: 0.25, v: 25, fly: 1, smash: ['#ff4d5a', '#2f8f3f', '#ff7a80'], splat: '#ff6a72' },
+  crate: { r: 0.5, h: 0.8, m: 'c_crate', hp: 0.5, v: 30, fly: 1, smash: WOOD },
+  trolley: { r: 0.6, h: 1.1, hp: 0.5, v: 90, fly: 1, metal: 1 },
+  cart2: { r: 0.6, h: 1.1, m: 'trolley', hp: 0.5, v: 160, fly: 1, metal: 1, drive: 2.6 },
+  freezer: { r: 1.05, h: 1.75, m: 'fridge', s: 0.44, hp: 1.7, v: 800, fly: 1, smash: ['#9fe0f0', '#fff', '#5fb4d0', RED], metal: 1 },
+  till: { w: 2.9, d: 1.1, h: 0.9, m: 'belt', hp: 1.5, v: 350, smash: ['#5a6478', '#2a2636', '#ffc53a'], burst: 14 },
+  eggs: { r: 0.4, h: 0.5, hp: 0.2, v: 18, fly: 1, smash: ['#fff', '#ffc53a', '#c9a27a'], splat: '#ffd34a' },
+  cantower: { r: 1.5, h: 1, hp: 0.95, v: 700, stack: 8, fly: 1, smash: [RED, '#fff', '#ffc53a'], metal: 1, tint: 1 },
+  // birthday
+  cake: { r: 0.8, h: 1.3, m: 'c_cake', s: 0.8, hp: 0.5, v: 500, fly: 1, smash: ['#fff', '#ff7fb0', '#f7c9a0'], splat: '#fff6f8', fx: 'candy' },
+  balloon: { r: 0.4, h: 1.9, hp: 0.1, v: 15, pop: 1, tint: 1 },
+  pot: { r: 0.55, h: 1.15, s: 0.6, hp: 0.4, v: 40, fly: 1, smash: ['#e8814c', '#6b4226', '#ff5fa2', '#4fae3f'] },
+  gnome: { r: 0.36, h: 1.1, hp: 0.4, v: 60, fly: 1, smash: ['#4f7fd0', RED, '#fff'], glass: 1 },
+  present: { r: 0.42, h: 0.75, hp: 0.3, v: 70, fly: 1, smash: ['#ff7fb0', '#7fd0f5', '#ffc53a', '#fff'], tint: 1 },
+  laundry: { r: 0.95, h: 1.1, s: 0.6, hp: 0.6, v: 90, fly: 1, smash: ['#fff', '#5fb8ff', '#ff7f9f', '#d9a35c'] },
+  bush: { r: 1, h: 1.35, s: 0.68, hp: 0.9, v: 40, smash: [...LEAF, '#ff5f9e'], burst: 14, leaf: 1 },
+  swing: { w: 2.4, d: 1.4, h: 2.3, hp: 1.8, v: 350, fly: 1, smash: [RED, '#ffc53a', '#4fa8f0'], metal: 1 },
+  pool: { r: 1.5, h: 0.5, hp: 0.9, v: 150, smash: ['#4fa8f0', '#fff', '#ff8f5a'], splat: '#bfeeff', fx: 'geyser' },
+  castle: { w: 4.6, d: 3.6, h: 3.4, hp: 7, v: 6000, smash: [RED, '#ffc53a', '#4fa8f0', '#7be05a', '#fff'], burst: 40, pop: 1 },
+  // street
+  cone: { r: 0.3, h: 0.7, m: 'd_cone', hp: 0.15, v: 8, fly: 1 },
+  bin: { r: 0.42, h: 1.05, hp: 0.4, v: 30, fly: 1, smash: ['#4f8f5a', '#e8dcc0', '#ffc53a', '#fff'], metal: 1 },
+  hydrant: { r: 0.32, h: 0.9, hp: 0.5, v: 120, fly: 1, fx: 'geyser', metal: 1 },
+  bench: { r: 0.8, h: 0.8, s: 0.8, hp: 0.6, v: 70, fly: 1, smash: WOOD },
+  car: { w: 1.3, d: 2.4, h: 1.25, m: 'auto', hp: 1.5, v: 1500, fly: 1, smash: ['#b8bccb', GLASS, '#2a2636', RED], metal: 1, tint: 1, alarm: 1 },
+  tree: { r: 0.62, h: 3, m: 'tree2', hp: 1.3, v: 120, fly: 1, smash: ['#8c5a34', ...LEAF], leaf: 1 },
+  stall: { r: 1.3, h: 2.2, s: 0.75, hp: 1.3, v: 420, smash: [RED, '#fff', '#c98246', '#ffc53a'], burst: 18 },
+  lamppost: { r: 0.24, h: 3.6, hp: 0.9, v: 200, fly: 1, metal: 1 },
+  van: { w: 1.4, d: 2.7, h: 2, hp: 1.6, v: 2500, fly: 1, smash: ['#ffd1e0', '#fff', '#7fe0d0', '#f7c9a0'], splat: '#fff3f6', drive: 2.4, fx: 'candy', jingle: 1 },
+  donutshop: { w: 4.4, d: 3.2, h: 3, hp: 7, v: 20000, smash: ['#ffd1a0', '#fff', '#ff8fb8', GLASS, '#c98246'], burst: 34, fx: 'roll', roll: 'donut' },
+  // fair
+  tent: { r: 1.5, h: 2.7, hp: 1.4, v: 900, smash: [RED, '#fff', '#fff', '#ffc53a'], burst: 18, tint: 0 },
+  teacup: { r: 0.85, h: 1, hp: 0.7, v: 400, fly: 1, smash: ['#ffd1e0', '#fff', '#c98246'], tint: 1, glass: 1 },
+  popcorn: { r: 0.62, h: 1.7, hp: 0.6, v: 300, smash: ['#fff3d0', '#fff', '#ffe08a', RED], burst: 26, fx: 'candy' },
+  carousel: { r: 1.9, h: 3, hp: 3, v: 4000, smash: ['#ff8fb8', '#fff', '#ffc53a', '#7fd0f5'], burst: 30, turn: 0.8 },
+  duckstand: { r: 0.95, h: 1.4, hp: 0.8, v: 260, smash: ['#4fa8f0', '#ffd93b', '#ffd93b', '#fff'], burst: 16 },
+  minitrain: { w: 1, d: 2.1, h: 1.4, hp: 1.3, v: 1800, fly: 1, smash: [RED, '#ffc53a', '#2a2636'], metal: 1, drive: 3 },
+  bigwheel: { w: 4.4, d: 2, h: 6, m: 'wheel', s: 1.12, hp: 8, v: 40000, smash: ['#4b6fd0', '#fff', '#ffd23a'], burst: 24, fx: 'roll', roll: 'bigwheel2' },
+  // museum
+  urn: { r: 0.62, h: 2, hp: 0.5, v: 900, fly: 1, smash: ['#2fa58a', '#ffd76a', '#e9fff6'], glass: 1 },
+  bust: { r: 0.48, h: 1.9, m: 'busted', hp: 0.7, v: 1500, fly: 1, smash: ['#f1eee6', '#d8d2c4', '#fff'] },
+  statue: { r: 0.58, h: 2.7, hp: 1.3, v: 4000, fly: 1, smash: ['#f1eee6', '#d8d2c4', '#ffc53a'] },
+  mummy: { r: 0.55, h: 2.4, hp: 0.9, v: 2500, fly: 1, smash: ['#ffc53a', '#f4e8c8', '#2f6fd0'] },
+  rope: { r: 0.2, h: 1, hp: 0.15, v: 20, fly: 1, metal: 1 },
+  painting: { w: 1.7, d: 0.6, h: 2.2, hp: 0.6, v: 9000, fly: 1, smash: ['#ffc53a', '#7fd0f5', '#ff8f5a', '#5fc05a'] },
+  egg2: { r: 0.75, h: 1.5, hp: 0.9, v: 3000, fly: 1, smash: ['#fff6e0', '#ffd76a', '#8fd8c0'], fx: 'candy' },
+  dino: { w: 6.4, d: 2, h: 4, hp: 9, v: 90000, smash: ['#fff7e2', '#f6ecd2', '#e9dcb8'], burst: 40, fx: 'note' },
+  // harbour
+  box: { w: 1.3, d: 2.7, h: 1.2, m: 'container', hp: 1, v: 1200, stack: 3, fly: 1, smash: ['#ef6a4a', '#4f8fd0', '#ffc53a'], tint: 1, metal: 1 },
+  barrel: { r: 0.42, h: 1.05, hp: 0.35, v: 150, fx: 'boom', smash: [RED, '#ffa02e', '#5a5364'], metal: 1 },
+  forklift: { r: 0.85, h: 1.8, hp: 1.1, v: 1400, fly: 1, smash: ['#ffc53a', '#2a2636'], metal: 1, drive: 2.3 },
+  crab: { r: 0.9, h: 0.9, m: 'fishbox', hp: 0.5, v: 200, fly: 1, smash: ['#7fb8f0', '#e8f2ff', '#ff8a5c'] },
+  boatup: { w: 1.3, d: 3, h: 2.6, m: 'boat', s: 3.2, hp: 1.8, v: 3000, fly: 1, smash: ['#e8453a', '#ffe2b0', '#fff'] },
+  crane: { r: 1.1, h: 6, hp: 3, v: 9000, smash: ['#ffa02e', '#ffc53a', '#5a5364'], burst: 24, metal: 1 },
+  ship: { w: 3.4, d: 8.4, h: 6, m: 'liner', s: 2.9, hp: 12, v: 2e6, smash: ['#2f4a9a', '#fff', '#e8413a', '#7fd0f5'], burst: 44, fx: 'geyser' },
+  // city
+  minicar: { r: 0.42, h: 0.6, m: 'auto', s: 0.36, hp: 0.25, v: 9000, fly: 1, tint: 1, metal: 1, drive: 2.2, smash: ['#b8bccb', GLASS, '#2a2636'] },
+  treelet: { r: 0.42, h: 1.2, hp: 0.2, v: 400, fly: 1, smash: LEAF, leaf: 1 },
+  hut: { r: 0.85, h: 1.7, hp: 0.6, v: 40000, smash: ['#fff', '#d9583c', '#ffe39a', '#7a4526'], burst: 16, tint: 1 },
+  flat: { w: 1.6, d: 1.6, h: 0.72, hp: 0.6, v: 30000, stack: 4, fly: 1, smash: ['#f2d8c0', '#ffe6a8', '#6f7aa8', '#b8bccb'], tint: 1, roof: 'flatroof' },
+  office: { w: 2, d: 2, h: 0.72, hp: 0.8, v: 70000, stack: 6, fly: 1, smash: ['#3f8fd8', '#bfeaff', '#fff'], roof: 'officeroof' },
+  watertower: { r: 0.95, h: 3.2, m: 'tank', s: 0.72, hp: 1, v: 90000, smash: ['#5fc0e8', '#e8553c', '#8a93b8'], burst: 16, fx: 'geyser' },
+  gas: { r: 0.75, h: 1.3, m: 'gastank', hp: 0.5, v: 60000, smash: ['#fff', '#ffa02e', RED], burst: 12, fx: 'boom' },
+  minibus: { r: 0.5, h: 0.9, m: 'bus', s: 0.62, hp: 0.4, v: 20000, fly: 1, metal: 1, drive: 2, smash: ['#ff9a2e', '#fff', '#2a2636'] },
+  stadium: { r: 1.75, h: 1.7, hp: 1.6, v: 400000, smash: ['#e9edf8', '#58c24a', '#fff'], burst: 24 },
+  skyscraper: { w: 3, d: 3, h: 1.05, m: 'towerfloor', hp: 1.25, v: 1e6, stack: 10, fly: 1, smash: ['#6a5fd8', '#ffe6a8', '#8a80f0', '#fff'], roof: 'towerroof' },
+  // rocket base
+  fuel: { r: 0.6, h: 1.95, m: 'd_tank', hp: 0.5, v: 200000, fx: 'boom', smash: ['#fff', '#ffa02e', RED], metal: 1 },
+  console: { w: 2.2, d: 0.9, h: 1.2, hp: 0.8, v: 300000, fly: 1, smash: ['#5a64a8', '#7a86d0', RED, '#ffd23a'], metal: 1 },
+  dish: { r: 0.8, h: 2.1, m: 'd_dish', hp: 0.8, v: 500000, fly: 1, smash: ['#fff', '#b8bccb'], metal: 1 },
+  rover: { r: 0.95, h: 1.5, hp: 0.9, v: 900000, fly: 1, smash: ['#ffc53a', '#2f5fb0', '#2a2636'], metal: 1, drive: 2 },
+  lander: { r: 1.45, h: 3.3, hp: 1.8, v: 2e6, smash: ['#ffc53a', '#f4f6fb', '#2f5fb0'], burst: 22, metal: 1 },
+  minirocket: { r: 0.6, h: 2.5, m: 'd_rocket', s: 0.36, hp: 0.7, v: 1e6, fx: 'launch', smash: ['#fff', RED], metal: 1 },
+  bigrocket: { r: 1.7, h: 8.6, m: 'd_rocket', s: 1.25, hp: 12, v: 5e7, fx: 'launch', smash: ['#fff', RED, '#ffc53a'], burst: 30, metal: 1 },
+  // space
+  rock: { r: 0.44, h: 0.8, hp: 0.25, v: 1e6, fly: 1, smash: ['#7a6a96', '#c3b4d8'] },
+  sat: { r: 0.55, h: 0.9, hp: 0.4, v: 2e7, fly: 1, smash: ['#f2f4ff', '#4b8cff', '#ffc53a'], metal: 1, drive: 1.6 },
+  planet: { r: 1.02, h: 2, hp: 1, v: 5e8, fly: 1, smash: ['#5fd06a', '#3f9cf0', '#ff8f3a'], burst: 20 },
+  pink: { r: 1, h: 2, hp: 1, v: 4e8, fly: 1, smash: ['#ff86c0', '#ffc4de', '#fff'], burst: 20, fx: 'candy' },
+  ringed: { r: 1.3, h: 2.3, hp: 1.5, v: 1e9, fly: 1, smash: ['#ffc96a', '#ffe2a0', '#ffa860'], burst: 22 },
+  gasball: { r: 1.6, h: 3.2, m: 'c_gas', hp: 1.6, v: 2e9, fx: 'boom', smash: ['#6f4be0', '#5fe0e8'], burst: 24 },
+  icecream: { r: 0.8, h: 2, hp: 0.7, v: 3e8, fly: 1, smash: ['#ffd1e0', '#fff3d0', '#c98246'], splat: '#ffe3ec' },
+  sleepymoon: { r: 3, h: 6, hp: 14, v: 1e11, smash: ['#fff0b8', '#eed588', '#fff', '#7f8cf0'], burst: 50 },
+  potty: { r: 0.6, h: 1, hp: 0.3, v: 0, fly: 1, smash: ['#ffd23a', '#fff3b0', '#ffb01f'], drive: 5, gold: 1, metal: 1 },
+};
+for (const [id, k] of Object.entries(KINDS)) { k.id = id; k.m = k.m || id; k.s = k.s || 1; if (!k.r) k.r = Math.min(k.w, k.d) / 2; k.half = k.w ? Math.max(k.w, k.d) / 2 : k.r; }
+
+// What hangs on the rope. pow: how hard it hits. len: rope against the usual. fx: what else it does.
+export const TOYS = {
+  duck: { r: 0.42, pow: 1, m: 'duck', s: 1.1, noise: 'squeak' },
+  toilet: { r: 0.55, pow: 1.3, m: 'toilet', s: 1.05, fx: 'splash', noise: 'clang' },
+  fridge: { r: 0.72, pow: 1.65, m: 'fridge', s: 0.4, fx: 'snack', noise: 'clang' },
+  pinata: { r: 0.66, pow: 1.75, m: 'pinata', s: 1, fx: 'sweets', noise: 'thump' },
+  car: { r: 0.85, pow: 2.1, m: 'auto', s: 0.72, fx: 'far', noise: 'horn' },
+  fireworks: { r: 0.62, pow: 2.1, m: 'fireworks', s: 1, fx: 'boom', noise: 'thump' },
+  gum: { r: 0.55, pow: 2.3, m: 'gum', s: 1, fx: 'grow', noise: 'squelch' },
+  magnet: { r: 0.7, pow: 2.5, m: 'magnet', s: 1.1, fx: 'pull', noise: 'clang' },
+  whale: { r: 0.98, pow: 2.7, m: 'whale', s: 1.05, fx: 'lift', noise: 'boing' },
+  bus: { r: 1.05, pow: 3, m: 'bus', s: 0.95, fx: 'far', noise: 'horn' },
+  rocket: { r: 0.72, pow: 3.2, m: 'd_rocket', s: 0.3, fx: 'self', noise: 'boomy' },
+  moon: { r: 1.15, pow: 3.8, m: 'moonball', s: 1.1, fx: 'pull', noise: 'boomy' },
+};
+export const TOY_IDS = Object.keys(TOYS);
