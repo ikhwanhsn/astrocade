@@ -1,5 +1,0 @@
-<canvas id=view style="width:720px;height:1280px"></canvas><script type=module>
-import {Stage} from '/src/stage.js';import {Sim} from '/src/sim.js';import {build,randomizer} from '/src/places.js';import {thumb} from '/test/brain.mjs';
-const st=new Stage(document.getElementById('view'));window.st=st;window.go=(n,toy,secs,o={})=>{let s;s=new Sim(build(n),{toy,seed:3,cards:o.cards||{},on:(t,d)=>{if(t==='broke')d.fly||st.smash(d.o,[d.nx,d.nz],6);if(t==='shatter')st.smash(d,[0,0],3);if(t==='grow')st.sqv+=8;}});st.enter(s);window.sim=s;window.think=thumb('casual',randomizer(4),0.1);return adv(secs);};
-window.adv=(secs)=>{st.quiet=true;for(let i=0;i<secs*60;i++){sim.step(1/60,think(sim,1/60));st.draw(sim,1/60);}st.quiet=false;st.draw(sim,1/60);return [sim.stage,sim.got/sim.need,st.gl.info.render.calls,st.gl.info.render.triangles,sim.t];};window.ready=1;
-</script>
