@@ -15,23 +15,23 @@ export function randomizer(seed) {
 
 export class Sim {
   // room: { w, d, hero: [x, z], goal, things: [{ type, x, z, y, face }], folk: [{ who, x, z, job }] }
-  constructor(room, { tuning, seed = 1, on = () => {} }) {
-    this.room = room; this.tune = tuning; this.on = on; this.rand = randomizer(seed); this.t = 0;
+  constructor(room, { tuning, seed = 1, on = () => {}, kit = {} }) {
+    this.kit = kit; this.room = room; this.tune = tuning; this.on = on; this.rand = randomizer(seed); this.t = 0;
     this.gravity = 24 * (room.pull || 1); this.W = room.w / 2; this.D = room.d / 2;
     this.hero = { x: room.hero[0], z: room.hero[1], y: 0, vx: 0, vz: 0, vy: 0, aim: room.face ?? Math.PI / 2, breath: 0, holding: false, spin: 0, turn: 0, dizzy: 0, safe: 1.5, load: null, shots: 0 };
-    this.hearts = tuning.hearts; this.money = 0; this.wrecked = 0; this.total = 0; this.chain = 0; this.chainT = 0; this.bill = {}; this.sneezes = 0; this.best = 0; this.won = false; this.lost = false; this.woken = false; this.idle = 0;
+    this.hearts = tuning.hearts + (kit.soup || 0); this.puddles = []; this.hic = 1.5; this.money = 0; this.wrecked = 0; this.total = 0; this.chain = 0; this.chainT = 0; this.bill = {}; this.sneezes = 0; this.best = 0; this.won = false; this.lost = false; this.woken = false; this.idle = 0;
     this.gusts = []; this.clouds = []; this.later = [];
     this.things = room.things.map((o) => this.make(o)); this.folk = room.folk.map((o) => this.person(o)); this.wave = 0; this.waves = [...(room.waves || [])];
     this.grid = new Map(); for (const o of this.things) this.file(o);
-    this.total = this.things.reduce((a, o) => a + o.worth, 0) || 1; this.goal = room.goal;
+    this.total = this.things.reduce((a, o) => a + o.worth, 0) || 1; this.goal = room.goal; this.brew();
   }
 
   make({ type, x, z, y = 0, face = 0, yaw = 0, look = 0, lean = 0 }) {
     const k = KINDS[type]; const side = Math.abs(Math.sin(face)) > 0.7;
     return { k, type, x, y, z, face, yaw, look, lean, r: k.r, h: k.h, m: k.m, v: k.v, worth: Math.pow(k.v, 0.42), w: k.w ? (side ? k.d : k.w) : 0, d: k.w ? (side ? k.w : k.d) : 0, vx: 0, vy: 0, vz: 0, a: 0, b: 0, wa: 0, wb: 0, state: 'idle', done: false, tough: k.tough || 0, lit: 0, bub: 0, tip: null, hue: this.rand() };
   }
-  person({ who, x, z, job = 'guest', wait = 0, face = Math.PI / 2, sits = false }) {
-    return { who, x, z, y: 0, job, wait, face, sits, vx: 0, vy: 0, vz: 0, r: 0.42, h: 1.8, m: 1.1, state: 'up', down: 0, tilt: 0, roll: 0, wt: 0, itch: 0, ice: 0, bub: 0, lit: 0, mad: job === 'chase' ? 0 : -1, roam: this.rand() * TAU, step: this.rand() * 9, done: false, seed: this.rand() };
+  person({ who, x, z, job = 'guest', wait = 0, late = false, face = Math.PI / 2, sits = false }) {
+    return { who, x, z, y: 0, job, wait, late, face, sits, vx: 0, vy: 0, vz: 0, r: 0.42, h: 1.8, m: 1.1, state: 'up', down: 0, tilt: 0, roll: 0, wt: 0, itch: 0, ice: 0, bub: 0, lit: 0, mad: job === 'chase' ? 0 : -1, roam: this.rand() * TAU, step: this.rand() * 9, done: false, seed: this.rand() };
   }
 
   // ---- finding things
@@ -79,15 +79,35 @@ export class Sim {
   take(o) { o.eaten = true; o.state = 'gone'; if (o.cell !== null) this.unfile(o); this.wrecked += o.done ? 0 : o.worth; o.done = true; this.hero.load = o.k.load; this.hero.shots = LOADS[o.k.load]; this.on('take', o); }
 
   // ---- sneezing
+  get lungs() { return 1 + (this.kit.lungs || 0) * 0.17; }
   blow(who, a, power, type, perfect) {
-    const wide = type === 'mega' ? Math.PI : (0.42 + power * 0.14) * this.tune.width; const g = { x: who.x, z: who.z, a, wide, reach: (2.4 + power * 2.7) * (type === 'mega' ? 1.1 : 1) * this.tune.reach, power, type, perfect, t: 0, front: 0, hit: new Set(), own: who === this.hero, who, n: 0 };
+    const deep = who === this.hero ? this.lungs : 1; const wide = type === 'mega' ? Math.PI : (0.42 + power * 0.14) * this.tune.width * Math.sqrt(deep); const g = { x: who.x, z: who.z, a, wide, reach: (2.4 + power * 2.7) * (type === 'mega' ? 1.1 : 1) * this.tune.reach * deep, power, type, perfect, t: 0, front: 0, hit: new Set(), own: who === this.hero, who, n: 0 };
     this.gusts.push(g); return g;
   }
   sneeze(wild) {
     const h = this.hero; const c = h.breath; const perfect = !wild && c >= PERFECT[0] && c <= PERFECT[1]; const power = wild ? 1 : perfect ? 1.3 : c < PERFECT[0] ? 0.3 + 0.6 * (c / PERFECT[0]) : 0.85; const type = h.load;
     if (wild) { h.aim += (this.rand() - 0.5) * 2.2; h.dizzy = 0.7; } if (type && --h.shots <= 0) h.load = null; if (type === 'mega') this.on('mega');
     const g = this.blow(h, h.aim, type === 'mega' ? 1.5 : power, type, perfect); h.last = g; const help = 1 + (h.dry || 0) * 0.25; g.reach *= help; g.power *= help; const kick = ((4.5 + power * 7.5) * this.tune.recoil) / (help * help); h.vx = -Math.cos(h.aim) * kick; h.vz = -Math.sin(h.aim) * kick; h.vy = 3 + power * 2.2; h.y = 0.05; h.breath = 0; h.holding = false; h.air = true; h.by = g; h.safe = Math.max(h.safe, 0.35); this.sneezes++; this.woken = true;
-    this.on('sneeze', { power, perfect, wild, type, g });
+    this.on('sneeze', { power, perfect, wild, type, g }); this.ail(g, power); this.brew();
+  }
+  // What his symptoms add to a sneeze. Extra blasts count double when the sneeze was perfect.
+  ail(g, power) {
+    const h = this.hero; const { double = 0, toot = 0, rubber = 0, slime = 0 } = this.kit; g.kin = [];
+    if (rubber) { h.vx *= 1 + rubber * 0.14; h.vz *= 1 + rubber * 0.14; }
+    if (toot) { const t = this.blow(h, g.a + Math.PI, 0.3 + toot * 0.22, 'toot', g.perfect); t.wide = 0.6 + toot * 0.1; g.kin.push(t); this.on('toot', t); }
+    if (slime) { this.puddles.push({ x: h.x, z: h.z, r: 1 + slime * 0.25, t: 6 + slime * 2, life: 6 + slime * 2 }); if (this.puddles.length > 5) this.puddles.shift(); }
+    for (let i = 1; i <= double; i++) this.later.push({ t: 0.3 * i, run: () => { if (this.won || this.lost) return; const e = this.blow(h, g.a, Math.max(0.35, power * 0.62), null, g.perfect); g.kin.push(e); if (!h.holding) { h.vx -= Math.cos(g.a) * 4; h.vz -= Math.sin(g.a) * 4; h.vy = Math.max(h.vy, 3); h.y = Math.max(h.y, 0.05); h.air = true; } this.on('echo', e); } });
+  }
+  // Fever, bubbles and shivers load every third sneeze, every second, then every one.
+  brew() {
+    const h = this.hero; if (h.load) return; const due = [['fever', 'fire'], ['bubbles', 'bubble'], ['shivers', 'ice']].filter(([id]) => this.kit[id] && this.sneezes % (4 - this.kit[id]) === 0); if (!due.length) return; h.load = due[this.sneezes % due.length][1]; h.shots = 1;
+  }
+  hiccup(dt) {
+    const h = this.hero; const lv = this.kit.hiccup; if (!lv || !this.woken || this.won || this.lost || (this.hic -= dt) > 0) return; this.hic = 2.7 - lv * 0.45; const g = this.blow(h, h.aim, 0.3 + lv * 0.1, null, false); g.wide = Math.PI; g.reach = 1.8 + lv * 0.35; this.on('hic', g);
+  }
+  slip(dt) {
+    for (const p of this.folk) if (p.slick > 0) p.slick -= dt; if (!this.puddles.length) return;
+    for (const q of this.puddles) { q.t -= dt; for (const p of this.folk) if (p.job === 'chase' && p.state === 'up' && !p.wait && !p.ice && !(p.slick > 0) && Math.hypot(p.x - q.x, p.z - q.z) < q.r) { p.slick = 4.5; this.knock(p, Math.cos(p.face) * 4, 4.5, Math.sin(p.face) * 4, null); this.on('slip', p); } } this.puddles = this.puddles.filter((q) => q.t > 0);
   }
   gust(g, dt) {
     g.t += dt; const before = g.front; g.front = Math.min(g.reach, g.front + 30 * dt); if (before >= g.reach) { g.end = (g.end || 0) + dt; return; }
@@ -102,18 +122,18 @@ export class Sim {
   }
   light(o, by) { if (o.lit || o.state === 'gone') return; o.lit = 1.2 + this.rand() * 0.8; o.litBy = by; }
   freeze(p, vx, vz) { p.ice = 4; p.state = 'up'; p.vx = vx * 1.1; p.vz = vz * 1.1; p.tilt = 0; this.praise(p, null); this.on('ice', p); }
-  praise(p, by) { if (p.job === 'chase' && !this.won) this.wrecked += this.total * 0.014; if (p.done) return; p.done = true; this.bill.people = (this.bill.people || 0) + 1; this.money += 100 * (this.room.rate || 1); if (by) by.n = (by.n || 0) + 1; }
+  praise(p, by) { if (p.job === 'chase' && !p.late && !this.won) this.wrecked += this.total * 0.014; if (p.done) return; p.done = true; this.bill.people = (this.bill.people || 0) + 1; this.money += 100 * (this.room.rate || 1); if (by) by.n = (by.n || 0) + 1; }
 
   knock(p, vx, vy, vz, by) {
-    if (p.ice > 0) { p.vx += vx; p.vz += vz; return; } const was = p.state; p.state = 'fly'; p.sits = false; p.vx = vx; p.vz = vz; p.vy = Math.max(3, vy); p.y = Math.max(p.y, 0.05); p.wt = (this.rand() < 0.5 ? -1 : 1) * (4 + Math.hypot(vx, vz) * 0.7); p.down = (p.job === 'chase' ? 2.1 : 1.6) * this.tune.daze; p.by = by; p.itch = 0; p.ill = this.room.catching && by && by.own; this.praise(p, by); if (was === 'up') this.on('knock', { p, v: Math.hypot(vx, vz) });
+    if (p.ice > 0) { p.vx += vx; p.vz += vz; return; } const was = p.state; p.state = 'fly'; p.sits = false; p.vx = vx; p.vz = vz; p.vy = Math.max(3, vy); p.y = Math.max(p.y, 0.05); p.wt = (this.rand() < 0.5 ? -1 : 1) * (4 + Math.hypot(vx, vz) * 0.7); p.down = (p.job === 'chase' ? 2.1 : 1.6) * this.tune.daze; p.by = by; p.itch = 0; p.ill = by && (by.own ? this.room.catching || this.kit.germs : by.germs && this.rand() < 0.5); this.praise(p, by); if (was === 'up') this.on('knock', { p, v: Math.hypot(vx, vz) });
   }
 
   // ---- one step. hold: the thumb is down; aim: where it points, or null for the nearest thing worth sneezing at
   step(raw, hold, aim) {
     const h = this.hero; if (this.won || this.lost) hold = false; const charging = h.holding; const dt = raw * (charging ? SLOW : 1); this.t += dt; if (!this.woken) this.idle += raw;
-    if (hold && !h.holding && !h.dizzy && h.y <= 0.02 && Math.hypot(h.vx, h.vz) < 5) { h.holding = true; h.dry = h.last && !h.last.n ? Math.min(3, (h.dry || 0) + 1) : 0; h.breath = 0; h.vx = h.vz = 0; h.free = !aim; if (!aim) h.aim = this.suggest(); this.on('breathe'); }
+    if (hold && !h.holding && !h.dizzy && h.y <= 0.02 && Math.hypot(h.vx, h.vz) < 5) { h.holding = true; h.dry = h.last && !h.last.n && !h.last.kin?.some((g) => g.n) ? Math.min(3, (h.dry || 0) + 1) : 0; h.breath = 0; h.vx = h.vz = 0; h.free = !aim; if (!aim) h.aim = this.suggest(); this.on('breathe'); }
     if (h.holding) { if (aim !== null && aim !== undefined) { h.free = false; h.aim = aim; } h.breath += raw / this.tune.breath; if (this.gentle) h.breath = Math.min(h.breath, (PERFECT[0] + PERFECT[1]) / 2); if (!hold) { if (h.breath > 0.1) this.sneeze(false); else { h.holding = false; h.breath = 0; } } else if (h.breath > BURST) this.sneeze(true); }
-    this.moveHero(dt);
+    this.moveHero(dt); this.hiccup(dt); this.slip(dt);
     for (const l of this.later) l.t -= dt; if (this.later.length) { const now = this.later.filter((l) => l.t <= 0); this.later = this.later.filter((l) => l.t > 0); for (const l of now) l.run(); }
     for (const g of this.gusts) this.gust(g, dt); this.gusts = this.gusts.filter((g) => !(g.end > 0.35)); for (const c of this.clouds) { c.t -= dt; if (!c.used) { c.used = true; for (const p of this.folk) if (p.state === 'up' && !p.wait && Math.hypot(p.x - c.x, p.z - c.z) < c.r) p.itch = 0.7 + this.rand() * 0.9; if (!h.load && Math.hypot(h.x - c.x, h.z - c.z) < 1.6) { h.load = 'mega'; h.shots = 1; this.on('take', { type: 'pepper', x: h.x, z: h.z }); } } } this.clouds = this.clouds.filter((c) => c.t > 0);
     for (const o of this.things) { if (o.lit > 0) this.burn(o, dt); if (o.state === 'fly') this.fly(o, dt); else if (o.tip) this.tipping(o, dt); }
@@ -135,11 +155,11 @@ export class Sim {
   }
 
   moveHero(dt) {
-    this.stroll(dt); const h = this.hero; h.safe = Math.max(0, h.safe - dt); h.dizzy = Math.max(0, h.dizzy - dt); if (h.holding) return; const v = Math.hypot(h.vx, h.vz); h.x += h.vx * dt; h.z += h.vz * dt; h.vy -= this.gravity * dt; h.y = h.y + h.vy * dt; if (h.y <= 0) { if (h.air) { h.air = false; this.on('land', v); } h.y = 0; h.vy = 0; } const f = Math.exp(-dt * (h.y > 0 ? 1.1 : 4.2)); if (h.y > 0 && h.vy < -3 && this.room.pull && h.y < 3) h.vy -= 10 * dt; h.vx *= f; h.vz *= f; if (h.y === 0 && v < 0.4) h.vx = h.vz = 0;
-    const W = this.W - 0.5; const D = this.D - 0.5; if (Math.abs(h.x) > W) { h.x = clamp(h.x, -W, W); h.vx *= -0.5; if (v > 4) this.on('wall', v); } if (Math.abs(h.z) > D) { h.z = clamp(h.z, -D, D); h.vz *= -0.5; if (v > 4) this.on('wall', v); }
+    this.stroll(dt); const h = this.hero; h.safe = Math.max(0, h.safe - dt); h.dizzy = Math.max(0, h.dizzy - dt); if (h.holding) return; const v = Math.hypot(h.vx, h.vz); h.x += h.vx * dt; h.z += h.vz * dt; h.vy -= this.gravity * dt; h.y = h.y + h.vy * dt; if (h.y <= 0) { if (h.air) { h.air = false; this.on('land', v); } h.y = 0; h.vy = 0; } const soft = this.kit.rubber || 0; const f = Math.exp(-dt * (h.y > 0 ? 1.1 : 4.2 - (v > 3 ? soft * 0.9 : 0))); if (h.y > 0 && h.vy < -3 && this.room.pull && h.y < 3) h.vy -= 10 * dt; h.vx *= f; h.vz *= f; if (h.y === 0 && v < 0.4) h.vx = h.vz = 0;
+    const W = this.W - 0.5; const D = this.D - 0.5; if (Math.abs(h.x) > W) { h.x = clamp(h.x, -W, W); h.vx *= soft ? -0.85 : -0.5; if (v > 4) this.on('wall', v); } if (Math.abs(h.z) > D) { h.z = clamp(h.z, -D, D); h.vz *= soft ? -0.85 : -0.5; if (v > 4) this.on('wall', v); }
     this.near(h.x, h.z, 1.2, (o) => {
       if (o.state !== 'idle' || o.tip || o.y > h.y + 1.6) return; const gap = this.gap(o, h.x, h.z) - 0.45; if (o.k.load && gap < 0.9) { this.take(o); return; } if (gap > 0) return; const now = Math.hypot(h.vx, h.vz);
-      if (now > 2.2) { const give = now / Math.pow(o.m + 0.6, 0.5); this.wake(o, h.vx * 0.9 / Math.sqrt(o.m + 0.5), 2 + give * 0.4, h.vz * 0.9 / Math.sqrt(o.m + 0.5), h.by); const lose = clamp(1 - o.m * 0.07, 0.25, 1); h.vx *= lose; h.vz *= lose; if (o.m > 1.5) this.on('bump', { o, v: now }); }
+      if (now > 2.2) { const give = now / Math.pow(o.m + 0.6, 0.5); this.wake(o, h.vx * 0.9 / Math.sqrt(o.m + 0.5), 2 + give * 0.4, h.vz * 0.9 / Math.sqrt(o.m + 0.5), h.by); const lose = clamp(1 - (o.m * 0.07) / (1 + soft), 0.25, 1); h.vx *= lose; h.vz *= lose; if (o.m > 1.5) this.on('bump', { o, v: now }); }
       else { const dx = h.x - o.x || 0.01; const dz = h.z - o.z; const d = Math.hypot(dx, dz) || 1; h.x += (dx / d) * 0.05; h.z += (dz / d) * 0.05; }
     });
     for (const p of this.folk) if (!p.wait && p.state === 'up' && !p.ice && v > 4 && h.y < 1.4 && Math.hypot(p.x - h.x, p.z - h.z) < 0.95) { this.knock(p, h.vx * 1.1, 5, h.vz * 1.1, h.by); h.vx *= 0.7; h.vz *= 0.7; this.on('bonk', p); }
@@ -178,7 +198,7 @@ export class Sim {
     }
     if (p.state === 'down') { const f = Math.exp(-dt * 4); p.vx *= f; p.vz *= f; p.x += p.vx * dt; p.z += p.vz * dt; const flat = Math.round((p.tilt - Math.PI / 2) / Math.PI) * Math.PI + Math.PI / 2; p.tilt += (flat - p.tilt) * Math.min(1, dt * 14); p.down -= dt; if (p.down <= 0) { p.state = 'rise'; p.up = 0; p.from = p.tilt - Math.round(p.tilt / TAU) * TAU; } return; }
     if (p.state === 'rise') { p.up += dt / 0.4; p.tilt = p.from * (1 - Math.min(1, p.up)); if (p.up >= 1) { p.state = 'up'; p.tilt = 0; if (p.ill) { p.ill = false; p.itch = 0.8 + this.rand() * 0.5; } } return; }
-    if (p.itch > 0) { p.itch -= dt; if (p.itch <= 0) { const a = this.rand() * TAU; p.face = a; const g = this.blow(p, a, 0.85, null, false); this.on('atchoo', { p, g }); this.knock(p, -Math.cos(a) * 8, 5, -Math.sin(a) * 8, g); } return; }
+    if (p.itch > 0) { p.itch -= dt; if (p.itch <= 0) { const a = this.rand() * TAU; p.face = a; const g = this.blow(p, a, 0.85 + (this.kit.germs || 0) * 0.12, null, false); g.germs = this.kit.germs > 1; this.on('atchoo', { p, g }); this.knock(p, -Math.cos(a) * 8, 5, -Math.sin(a) * 8, g); } return; }
     if (!this.woken && p.job !== 'pace') return; if (this.lost || this.won) { p.step += dt * 9; return; }
     const dx = h.x - p.x; const dz = h.z - p.z; const d = Math.hypot(dx, dz) || 1; let go; let speed;
     if (p.job === 'chase') { if (p.mad < 0.5) { p.mad += dt; p.face = Math.atan2(dz, dx); return; } go = Math.atan2(dz, dx); speed = this.tune.chase * (this.room.speed || 1) * (0.92 + p.seed * 0.16); if (d < 0.95 && h.y < 0.6 && !h.safe && Math.hypot(h.vx, h.vz) < 4) { this.caught(p); return; } }

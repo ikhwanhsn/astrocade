@@ -37,6 +37,9 @@ export class Sound {
   breathe() { if (!this.c || !this.on) return; this.hush(); const t = this.c.currentTime; const o = this.c.createOscillator(); const f = this.c.createBiquadFilter(); const g = this.c.createGain(); const w = this.c.createOscillator(); const wg = this.c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(130, t); o.frequency.linearRampToValueAtTime(300, t + 1.5); w.frequency.value = 9; wg.gain.value = 9; w.connect(wg); wg.connect(o.frequency); f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(620, t); f.frequency.linearRampToValueAtTime(1150, t + 1.3); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.1, t + 0.15); g.gain.linearRampToValueAtTime(0.2, t + 1.3); o.connect(f); f.connect(g); g.connect(this.out); o.start(t); w.start(t); this.hiss(0.9, 500, 2400, 0.12); this.air = { o, w, g }; }
   hush() { if (!this.air) return; const { o, w, g } = this.air; this.air = null; const t = this.c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.015); o.stop(t + 0.1); w.stop(t + 0.1); }
   choo(power) { this.hush(); this.hiss(0.35 + power * 0.15, 3600, 500, 0.35 + power * 0.25); this.beep(150, 0.35, { type: 'sine', gain: 0.35 * power, to: 45 }); this.beep(520, 0.16, { type: 'sawtooth', gain: 0.06, to: 180 }); }
+  toot() { [0, 0.07, 0.14, 0.22].forEach((at, i) => this.beep(118 - i * 9, 0.09, { type: 'sawtooth', gain: 0.16, at, to: 70 })); this.hiss(0.3, 300, 160, 0.25); }
+  hic() { this.beep(480, 0.09, { type: 'triangle', gain: 0.2, to: 980 }); this.hiss(0.1, 1600, 700, 0.12, 0.05); }
+  slip() { this.beep(1100, 0.28, { type: 'sine', gain: 0.16, to: 260 }); }
   ready() { this.bell(1047, 0.07); }
   slam(big) { this.beep(big ? 80 : 130, big ? 0.35 : 0.12, { type: 'sine', gain: big ? 0.6 : 0.2, to: 40 }); this.hiss(big ? 0.25 : 0.08, 700, 200, big ? 0.35 : 0.12); }
   thud(v) { const g = Math.min(0.5, v * 0.04); this.beep(120, 0.16, { type: 'sine', gain: g, to: 45 }); }

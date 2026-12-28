@@ -2,11 +2,14 @@
 import { ICONS } from './icons.js';
 import { NOSES } from './progress.js';
 import { COUNT, roomId } from './rooms.js';
-import { comma, headline, money, nose, place, say } from './words.js';
+import { ROOM, WORST } from './symptoms.js';
+import { comma, does, headline, money, nose, place, say, symptom } from './words.js';
 
 const safe = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const round = (act, icon, label, cls = '', of = '') => '<button class="round ' + cls + '" data-act="' + act + '" data-of="' + of + '" aria-label="' + label + '">' + ICONS[icon] + '</button>';
 export const NOSE_COLOR = { red: '#ff5348', berry: '#e8203a', carrot: '#ff8a1f', clown: '#ffd034', long: '#f2b98c', bulb: '#fff3a0', horn: '#f0ac22', gold: '#ffd700' };
+
+const pips = (lv, was = lv) => '<b class="pips">' + Array.from({ length: WORST }, (_, i) => '<u class="' + (i < lv ? (i < was ? 'on' : 'on new') : '') + '"></u>').join('') + '</b>';
 
 export class UI {
   constructor(root, act) {
@@ -18,12 +21,14 @@ export class UI {
 
   title(p) { this.hud.innerHTML = ''; this.say(''); this.tip(''); this.screen.innerHTML = '<div class="logo">DON’T<b>SNEEZE!</b></div>' + (p.far ? round('settings', 'gear', say('settings'), 'corner right') + round('places', roomId(p.room), say('places'), 'corner left pic') + round('board', 'cup', say('board'), 'corner mid') : round('settings', 'gear', say('settings'), 'tr')) + '<div class="finger">' + ICONS.hand + '</div><div class="start out">' + say('start') + '</div>'; }
 
-  play(sim, id) {
-    this.screen.innerHTML = ''; this.old = {}; this.hud.innerHTML = '<div class="cash out"><i></i></div><div class="bar"><u></u></div><div class="goal">' + ICONS[id] + '</div><div class="lives">' + Array.from({ length: Math.max(3, sim.hearts) }, () => '<s>' + ICONS.heart + '</s>').join('') + '</div>' + round('pause', 'pause', say('paused'), 'tr');
+  play(sim, id, kit = []) {
+    this.screen.innerHTML = ''; this.old = {}; this.hud.innerHTML = '<div class="cash out"><i></i></div><div class="bar"><u></u></div><div class="goal">' + ICONS[id] + '</div><div class="lives">' + Array.from({ length: Math.max(3, sim.hearts) }, () => '<s>' + ICONS.heart + '</s>').join('') + '</div><div class="ills">' + kit.map((s) => '<span class="ill" data-ill="' + s.id + '">' + ICONS[s.id] + pips(s.lv) + '</span>').join('') + '</div>' + round('pause', 'pause', say('paused'), 'tr');
     const q = (s) => this.hud.querySelector(s); this.e = { cash: q('.cash'), text: q('.cash i'), bar: q('.bar u'), lives: [...this.hud.querySelectorAll('.lives s')] };
   }
   put(key, value, write) { if (this.old[key] !== value) { this.old[key] = value; write(value); } }
   tick(sim, cash) { const { e } = this; if (!e) return; this.put('cash', money(cash), (v) => { e.text.textContent = v; }); this.put('bar', Math.round(Math.min(1, sim.wrecked / (sim.goal * sim.total)) * 100) / 100, (v) => { e.bar.style.transform = 'scaleX(' + v + ')'; }); this.put('lives', sim.hearts, (v) => e.lives.forEach((s, i) => { s.className = i < v ? '' : 'off'; })); }
+  // His symptom shows itself
+  nudge(id) { const k = id && this.hud.querySelector('[data-ill=' + id + ']'); if (!k) return; k.classList.remove('up'); void k.offsetWidth; k.classList.add('up'); }
   thump() { const k = this.e?.cash; if (!k) return; k.classList.remove('up'); void k.offsetWidth; k.classList.add('up'); }
 
   thumb(s) { this.stick.style.display = s ? 'block' : 'none'; if (s) { this.stick.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px)'; this.stick.firstChild.style.transform = 'translate(' + s.dx + 'px,' + s.dy + 'px)'; } }
@@ -37,9 +42,14 @@ export class UI {
 
   // The front page. o: { won, id, bill, best, record, chain, gift, photo }
   paper(o) {
-    this.clear(); this.screen.innerHTML = '<div class="paper"><h1>' + say('paper') + '</h1><h2>' + (o.won ? headline(o.id) : say('lost')) + '</h2><div class="photo"></div><div class="sum"><b class="' + (money(o.bill).length > 6 ? 'long' : '') + '">' + money(o.bill) + '</b><p><span class="' + (o.record ? 'new' : '') + '">' + (o.record ? say('record') : o.best ? say('best') + ' ' + money(o.best) : '') + '</span><br>' + say('longest') + ' ×' + o.chain + '</p></div></div>' + (o.gift ? '<div class="gift">' + say('nose') + ': ' + nose(o.gift) + '!</div>' : '') +
-      '<div class="go"><button class="btn ' + (o.won ? 'green' : '') + '" data-act="' + (o.won ? 'next' : 'again') + '">' + (o.won ? '<em></em>' : '') + '<span>' + say(o.won ? 'next' : 'again') + '</span></button></div><div class="foot">' + (o.won ? round('again', 'back', say('again')) : round('places', o.id, say('places'), 'pic')) + round('noses', 'star', say('noses')) + round('board', 'cup', say('board')) + round('share', 'share', 'Share') + '</div>';
-    if (o.photo) this.screen.querySelector('.photo').append(o.photo); this.fill = this.screen.querySelector('.go em');
+    this.clear(); this.screen.className = 'screen' + (o.offer.length ? ' choice' : ''); this.screen.innerHTML = '<div class="paper"><h1>' + say('paper') + '</h1><h2 class="' + ((o.won ? headline(o.id) : say('lost')).length > 29 ? 'long' : '') + '">' + (o.won ? headline(o.id) : say('lost')) + '</h2><div class="photo"></div><div class="sum"><b class="' + (money(o.bill).length > 6 ? 'long' : '') + '">' + money(o.bill) + '</b><p><span class="' + (o.record ? 'new' : '') + '">' + (o.record ? say('record') : o.best ? say('best') + ' ' + money(o.best) : '') + '</span><br>' + say('longest') + ' ×' + o.chain + '</p></div></div>' + (o.gift ? '<div class="gift">' + say('nose') + ': ' + nose(o.gift) + '!</div>' : '') +
+      (o.offer.length ? this.choose(o) : '<div class="go"><button class="btn ' + (o.won ? 'green' : '') + '" data-act="' + (o.won ? 'next' : 'again') + '">' + (o.won ? '<em></em>' : '') + '<span>' + say(o.won ? 'next' : 'again') + '</span></button></div>') + '<div class="foot">' + (o.won ? round('again', 'back', say('again')) : round('places', o.id, say('places'), 'pic')) + round('noses', 'star', say('noses')) + round('board', 'cup', say('board')) + round('share', 'share', 'Share') + '</div>';
+    if (o.photo) this.screen.querySelector('.photo').append(o.photo); this.fill = this.screen.querySelector('.go em, .picks em'); const picks = this.screen.querySelector('.picks'); setTimeout(() => picks?.classList.remove('wait'), 600); // a thumb still sneezing must not choose
+  }
+  // Three symptoms; tapping one starts the next place, or the same one again after a loss.
+  choose(o) {
+    const slots = Array.from({ length: ROOM }, (_, i) => '<span class="ill' + (o.kit[i] ? '' : ' none') + '">' + (o.kit[i] ? ICONS[o.kit[i].id] + pips(o.kit[i].lv) : '') + '</span>').join('');
+    return '<div class="pick out"><span>' + say('catch') + '</span>' + slots + '</div><div class="picks wait">' + o.offer.map((s, i) => '<button class="card' + (o.won ? '' : ' red') + '" style="animation-delay:' + (0.25 + i * 0.08) + 's" data-act="' + (o.won ? 'next' : 'again') + '" data-of="' + s.id + '">' + (o.won && !i ? '<em></em>' : '') + '<i>' + ICONS[s.id] + '</i><strong>' + symptom(s.id) + '</strong><small>' + (s.lv > 1 ? say('worse') : does(s.id)) + '</small>' + pips(s.lv, s.lv - 1) + (s.fresh ? '<q>' + say('fresh') + '</q>' : s.out ? '<q class="lose">' + ICONS[s.out] + '</q>' : '') + '</button>').join('') + '</div>';
   }
   auto(k) { if (this.fill) this.fill.style.transform = 'scaleX(' + k.toFixed(3) + ')'; }
 
