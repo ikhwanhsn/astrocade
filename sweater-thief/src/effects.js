@@ -9,6 +9,7 @@ export class Effects {
     this.texts = [];
     this.loops = [];
     this.scraps = [];
+    this.bolts = [];
     this.shake = 0;
   }
 
@@ -26,6 +27,13 @@ export class Effects {
 
   loop(points, color) {
     this.loops.push({ points, color, t: 0 });
+  }
+
+  bolt(from, to) {
+    const n = 7;
+    const points = [from];
+    for (let i = 1; i < n; i++) points.push({ x: from.x + ((to.x - from.x) * i) / n + rand(-22, 22), y: from.y + ((to.y - from.y) * i) / n + rand(-22, 22) });
+    this.bolts.push({ points: [...points, to], t: 0 });
   }
 
   scrap(points, color) {
@@ -49,10 +57,11 @@ export class Effects {
       s.x += s.vx * dt;
       s.y += s.vy * dt;
     }
-    for (const list of [this.texts, this.loops]) for (const item of list) item.t += dt;
+    for (const list of [this.texts, this.loops, this.bolts]) for (const item of list) item.t += dt;
     this.puffs = this.puffs.filter((p) => p.t < p.life);
     this.texts = this.texts.filter((t) => t.t < 1.1);
     this.loops = this.loops.filter((l) => l.t < 0.35);
+    this.bolts = this.bolts.filter((b) => b.t < 0.4);
     this.scraps = this.scraps.filter((s) => s.t < 0.9 && s.y < H);
   }
 
@@ -76,6 +85,18 @@ export class Effects {
       ctx.translate(s.x, s.y);
       thread(ctx, s.points, s.color);
       ctx.restore();
+    }
+    for (const b of this.bolts) {
+      ctx.globalAlpha = 1 - b.t / 0.4;
+      ctx.beginPath();
+      b.points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#ffd62e';
+      ctx.lineWidth = 16;
+      ctx.stroke();
+      ctx.strokeStyle = '#fffbe0';
+      ctx.lineWidth = 7;
+      ctx.stroke();
     }
     for (const p of this.puffs) {
       ctx.globalAlpha = 1 - p.t / p.life;

@@ -175,5 +175,105 @@
     "subtype": "character",
     "type": "image",
     "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAET5B64HF57DH9YGDATGR32_fdfae7d9-e289-4fae-acd2-bb290952f2d8_6944a02a-5b6f-4298-bc44-28717800040f.webp"
+  },
+  "popcorn": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798426965475_01MAX9KDF3JY2GME9627W0CNBB.webp",
+    "type": "image",
+    "subtype": "character",
+    "description": "Sheep with popcorn wool in a striped tub"
+  },
+  "giant_sheep": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798426980765_01MAX9KWCXJ3YBFT87GZWW90AW.webp",
+    "type": "image",
+    "subtype": "character",
+    "description": "Enormous never-shorn sheep"
+  },
+  "disco": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798426976711_01MAX9KRE7B6N498MY7K204SJY.webp",
+    "type": "image",
+    "subtype": "character",
+    "description": "Sheep with mirror ball wool and star sunglasses"
+  },
+  "thunder": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798426978669_01MAX9KTBDZZ98ZKFDVMAHT3W9.webp",
+    "type": "image",
+    "subtype": "character",
+    "description": "Storm-cloud sheep crackling with lightning"
+  },
+  "snooze": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798426972511_01MAX9KMAZZRJPGFPFB0GV204Z.webp",
+    "type": "image",
+    "subtype": "character",
+    "description": "Frosty sleeping sheep in a nightcap"
+  },
+  "midas": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798426974726_01MAX9KPG6B8J7460JQB46CZZK.webp",
+    "type": "image",
+    "subtype": "character",
+    "description": "Sheep with a golden crown and velvet cape"
+  },
+  "rainbow": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798426968535_01MAX9KGEQB9CQY6XMHZYJ3ARR.webp",
+    "type": "image",
+    "subtype": "character",
+    "description": "Sheep with rainbow wool and a party cone"
+  },
+  "rocket": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798426970471_01MAX9KJB7CNQERV48G82KKZDX.webp",
+    "type": "image",
+    "subtype": "character",
+    "description": "Sheep strapped to a toy rocket"
+  },
+  "sfx_popcorn": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "a burst of popcorn popping rapidly, cute and crunchy, ending with tiny happy lamb bleats",
+    "duration_secs": 1.95,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAX9F60F6X5DPECWZDC9N73N_69551bed-7915-4f41-b885-da0ea18b4897_0c50a02f-bf2d-42f4-b2b2-20602699437a.ogg",
+    "prompt": "a burst of popcorn popping rapidly, cute and crunchy, ending with tiny happy lamb bleats",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAX9F60F6X5DPECWZDC9N73N_69551bed-7915-4f41-b885-da0ea18b4897_0c50a02f-bf2d-42f4-b2b2-20602699437a.mp3"
+  },
+  "sfx_rocket": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "toy firework rocket whoosh taking off with a funny screaming sheep baaaa",
+    "duration_secs": 1.74,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAX9F6FKY34DJKH6WWGBZJTB_06425005-bd09-44c7-86a8-169732a39141_39f65a20-104b-4b92-96fe-97570859441e.ogg",
+    "prompt": "toy firework rocket whoosh taking off with a funny screaming sheep baaaa",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAX9F6FKY34DJKH6WWGBZJTB_06425005-bd09-44c7-86a8-169732a39141_39f65a20-104b-4b92-96fe-97570859441e.mp3"
+  },
+  "sfx_thunder": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "short bright cartoon electric zap with small thunder crack",
+    "duration_secs": 1.22,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAX9F6Y3GW7W646VF5HNRFH0_9c55c989-6b80-4575-9b30-84b0a32188b7_988a6cb8-bcfa-4aa2-b79a-18e564797c56.ogg",
+    "prompt": "short bright cartoon electric zap with small thunder crack",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAX9F6Y3GW7W646VF5HNRFH0_9c55c989-6b80-4575-9b30-84b0a32188b7_988a6cb8-bcfa-4aa2-b79a-18e564797c56.mp3"
+  },
+  "sfx_magic": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "short sparkling magical power-up shimmer, warm bells rising",
+    "duration_secs": 1.5,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAX9F7YD5G2JMPZG9PXXC16Z_41db5f69-a0c0-4c8e-8d5f-b6bbad4573b2_d8d2f3ea-feba-4745-b3ba-f972ff895c0b.ogg",
+    "prompt": "short sparkling magical power-up shimmer, warm bells rising",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAX9F7YD5G2JMPZG9PXXC16Z_41db5f69-a0c0-4c8e-8d5f-b6bbad4573b2_d8d2f3ea-feba-4745-b3ba-f972ff895c0b.mp3"
   }
 }

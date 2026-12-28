@@ -3,7 +3,8 @@ import { World } from './world.js';
 import { Effects } from './effects.js';
 import { contains, dist } from './geometry.js';
 import { SWEATERS, hemPoint, giantBox } from './sweaters.js';
-import { backdrop, giant, headTop, label, sprite, thread } from './draw.js';
+import { backdrop, giant, halo, headTop, label, rainbowInk, sprite, thread } from './draw.js';
+import { trickOf } from './tricks.js';
 
 const WOOL = ['#fff6e0', '#ffe9c4', '#ffffff'];
 const GOLD = ['#ffd84d', '#fff2a8', '#ffb52e'];
@@ -25,7 +26,8 @@ export class Play {
     this.tick = 0;
     this.newSweater = 0;
     this.newBest = false;
-    this.world = new World(this.config, (name, data) => this[`on_${name}`]?.(data));
+    this.world = new World(this.config, (name, data) => this[`on_${name}`]?.(data), app.tonight());
+    this.card = null;
   }
 
   get design() {
@@ -62,11 +64,43 @@ export class Play {
     const y = loop.reduce((s, p) => s + p.y, 0) / loop.length;
     for (const s of sheep) this.fx.burst(s.x, s.y, s.gold ? GOLD : WOOL, 9);
     for (const m of moths) this.fx.burst(m.x, m.y, ['#d4324d', '#ff9f6b'], 10);
-    this.fx.text(`+${points}`, x, y, Math.min(92, 46 + sheep.length * 9), sheep.length >= 4 ? '#ffe45c' : '#fff');
+    this.fx.text(`+${points}`, x, y, Math.min(110, 46 + sheep.length * 9), sheep.length >= 4 ? '#ffe45c' : '#fff');
     if (sheep.length) sound.play('sfx_catch');
     sound.note(this.world.streak + 2, 0.3);
     lib.haptics.play(sheep.length >= 3 ? 'success' : 'thud');
     this.app.markTaught();
+  }
+
+  on_trick(s) {
+    const trick = trickOf(s.kind);
+    const { sound, lib } = this.app;
+    this.card = { trick, fresh: this.app.meet(s.kind), t: 0 };
+    sound.play({ popcorn: 'sfx_popcorn', rocket: 'sfx_rocket', thunder: 'sfx_thunder' }[s.kind] ?? 'sfx_magic');
+    lib.haptics.play('success');
+    this.fx.shake = Math.max(this.fx.shake, 9);
+    this.fx.burst(s.x, s.y, { popcorn: ['#fff3c4', '#ffd76b', '#ff6b57'], disco: ['#ff7ddb', '#7fe3ff', '#c79bff'], midas: GOLD }[s.kind] ?? [`rgb(${trick.glow})`, '#fff'], 26, 560);
+  }
+
+  on_shear(s) {
+    this.fx.shake = 10;
+    this.fx.burst(s.x, s.y, WOOL, 26, 520);
+    this.app.lib.haptics.play('thud');
+  }
+
+  on_strike({ from, to }) {
+    for (const p of to) this.fx.bolt(from, p);
+  }
+
+  on_gild(s) {
+    this.fx.burst(s.x, s.y, GOLD, 10);
+  }
+
+  on_ram({ x, y, points, hits }) {
+    this.fx.text(`+${points}`, x, y, 46 + Math.min(30, hits * 5), '#ffb86b');
+    this.fx.burst(x, y, WOOL, 10, 360);
+    this.app.sound.play('sfx_catch');
+    this.app.sound.note(3 + hits, 0.2);
+    this.app.lib.haptics.play('thud');
   }
 
   on_snap({ path, reason, at }) {
@@ -113,6 +147,8 @@ export class Play {
     this.time += dt;
     this.world.update(dt);
     this.fx.update(dt);
+    if (this.card && (this.card.t += dt) > 1.7) this.card = null;
+    for (const r of this.world.rockets) this.fx.burst(r.x - Math.cos(r.angle) * 60, r.y - Math.sin(r.angle) * 60, ['#ffb13d', '#ff6b57', '#fff2a8'], 1, 130);
     this.newSweater = Math.max(0, this.newSweater - dt * 1.4);
     this.shown += (this.world.score - this.shown) * Math.min(1, dt * 9);
     this.yarnShown += (this.world.yarnLeft - this.yarnShown) * Math.min(1, dt * 14);
@@ -156,7 +192,7 @@ export class Play {
     const { images } = this.app;
     const { world, time } = this;
     const cold = world.over ? 1 - this.awake * 0.6 : Math.max(0, (24 - world.yarnLeft) / 24);
-    const color = this.design.colors[0];
+    const color = world.rainbow ? rainbowInk(ctx, time) : this.design.colors[0];
     ctx.save();
     if (this.fx.shake) ctx.translate(Math.sin(time * 71) * this.fx.shake, Math.cos(time * 83) * this.fx.shake);
     backdrop(ctx, images.bg);
@@ -177,14 +213,27 @@ export class Play {
     this.drawSheep(ctx, images);
     if (world.path.length > 1) this.drawThread(ctx, hemPoint(box, fraction), color);
     this.drawMoths(ctx, images);
+    for (const r of world.rockets) sprite(ctx, images.rocket, r.x, r.y, 150, { flip: Math.cos(r.angle) < 0, rotate: Math.cos(r.angle) < 0 ? r.angle - Math.PI : r.angle });
     this.drawWool(ctx, hemPoint(box, world.yarn / 100));
     if (!this.app.save.taught && !world.over) this.drawLesson(ctx, color);
     const lift = this.finger ? -48 : 0;
     sprite(ctx, images.mouse, this.mouse.x, this.mouse.y + lift, 66, { rotate: (this.mouse.spin ?? 0) + (this.finger ? Math.sin(time * 18) * 0.1 : 0) });
     this.fx.draw(ctx);
+    if (world.nap > 0) this.drawNap(ctx);
     if (cold > 0) this.drawFrost(ctx, cold);
     ctx.restore();
     if (this.app.screen === 'play') this.drawHud(ctx);
+  }
+
+  drawNap(ctx) {
+    ctx.fillStyle = `rgba(90,150,255,${0.24 * Math.min(1, this.world.nap * 2)})`;
+    ctx.fillRect(-40, -40, W + 80, H + 80);
+    [...this.world.sheep, ...this.world.moths, ...this.world.hogs].forEach((o, i) => {
+      const k = (this.time * 0.8 + i * 0.37) % 1;
+      ctx.globalAlpha = Math.sin(k * Math.PI);
+      label(ctx, 'z', o.x + 40 + k * 26, o.y - 30 - k * 60, 30 + k * 18, '#dbe6ff');
+    });
+    ctx.globalAlpha = 1;
   }
 
   drawSnore(ctx, box) {
@@ -202,17 +251,37 @@ export class Play {
     for (const s of this.world.sheep) {
       const held = aiming && contains(aiming, s);
       const bob = Math.sin(this.time * 2.4 + s.phase);
-      const size = (s.gold ? 104 : 112) * (held ? 1.14 : 1);
+      if (s.kind) {
+        this.drawTrick(ctx, images, s, bob, held);
+        continue;
+      }
+      const size = (s.lamb ? 74 : s.gold ? 104 : 112) * (held ? 1.14 : 1);
       if (s.gold) {
-        const glow = ctx.createRadialGradient(s.x, s.y, 30, s.x, s.y, 96);
-        glow.addColorStop(0, 'rgba(255,216,77,.75)');
-        glow.addColorStop(1, 'rgba(255,216,77,0)');
-        ctx.fillStyle = glow;
-        ctx.globalAlpha = 0.8 + bob * 0.2;
-        ctx.fillRect(s.x - 96, s.y - 96, 192, 192);
-        ctx.globalAlpha = 1;
+        halo(ctx, s.x, s.y, 96, '255,216,77', 0.6 + bob * 0.15);
       }
       sprite(ctx, images[s.gold ? 'goldsheep' : 'sheep'], s.x, s.y + bob * 6, size, { flip: s.face < 0, rotate: bob * 0.06 + (s.spin ?? 0), sy: 1 + bob * 0.03 });
+    }
+  }
+
+  drawTrick(ctx, images, s, bob, held) {
+    const trick = trickOf(s.kind);
+    const size = trick.size * (s.shears ? 0.52 + s.shears * 0.16 : 1) * (held ? 1.12 : 1) * (1 + Math.sin((s.pop || 0) * Math.PI) * 0.25);
+    if (s.kind === 'disco') this.drawLights(ctx, s);
+    halo(ctx, s.x, s.y, size * 0.5 + 56, trick.glow, 0.7 + bob * 0.2);
+    const img = images[s.kind] ?? images.sheep;
+    const party = s.kind === 'disco' ? Math.sin(this.time * 8) * 0.16 : bob * 0.07;
+    sprite(ctx, img, s.x, s.y + bob * 7, size, { flip: s.face < 0, rotate: party + (s.spin ?? 0), sy: 1 + bob * 0.04 });
+  }
+
+  drawLights(ctx, s) {
+    const colors = ['255,120,220', '120,230,255', '255,235,110', '150,255,170'];
+    for (let i = 0; i < 8; i++) {
+      const a = this.time * 0.9 + (i / 8) * 6.283;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.arc(s.x, s.y, 330, a, a + 0.24);
+      ctx.fillStyle = `rgba(${colors[i % 4]},.17)`;
+      ctx.fill();
     }
   }
 
@@ -325,6 +394,39 @@ export class Play {
 
   drawHud(ctx) {
     label(ctx, String(Math.round(this.shown)), W / 2, 84, 84);
+    this.drawTimer(ctx);
+    this.drawCard(ctx);
     if (this.world.multiplier > 1) label(ctx, `×${this.world.multiplier}`, W / 2, 156, 48, '#ffe45c');
+  }
+
+  drawTimer(ctx) {
+    const { nap, rainbow } = this.world;
+    if (!nap && !rainbow) return;
+    const share = rainbow ? rainbow / 7 : nap / 5;
+    ctx.beginPath();
+    ctx.arc(this.mouse.x, this.mouse.y - (this.finger ? 48 : 0), 72, -1.57, -1.57 + 6.283 * share);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 16;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = rainbow ? rainbowInk(ctx, this.time) : '#a8e2ff';
+    ctx.stroke();
+  }
+
+  // The name of the trick that was just caught, bigger the first time ever.
+  drawCard(ctx) {
+    if (!this.card) return;
+    const { trick, fresh, t } = this.card;
+    const enter = Math.min(1, t * 6);
+    const leave = Math.min(1, (1.7 - t) * 4);
+    ctx.save();
+    ctx.globalAlpha = leave;
+    ctx.translate(W / 2, 292);
+    ctx.rotate(-0.05);
+    ctx.scale(1.5 - enter * 0.5, 1.5 - enter * 0.5);
+    label(ctx, trick.name, 0, 0, fresh ? 92 : 64, `rgb(${trick.glow})`);
+    if (fresh) label(ctx, 'NEW SHEEP', 0, -68, 34, '#fff');
+    ctx.restore();
   }
 }

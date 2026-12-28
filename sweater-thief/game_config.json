@@ -1,6 +1,8 @@
 {
   "yarn": { "start": 65, "threadLength": 5600, "drain": 1.5, "perSheep": 5 },
   "sheep": { "count": 7, "speed": 34, "goldChance": 0.12 },
+  "tricks": { "every": 6 },
+  "pace": { "heatEvery": 20, "grow": 0.25 },
   "danger": { "mothSpeed": 105, "maxMoths": 5, "maxHedgehogs": 3 },
   "giant": { "x": 360, "y": 1046 },
   "openingSheep": [

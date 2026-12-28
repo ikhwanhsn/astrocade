@@ -5,8 +5,10 @@ import { Play } from './play.js';
 import { Editor } from './editor.js';
 import * as screens from './screens.js';
 import { button } from './draw.js';
+import { TRICKS, FIRST_TRICKS, lineup } from './tricks.js';
 
 const SPRITES = { bg: 720, giant: 1120, sheep: 256, goldsheep: 256, moth: 220, hedgehog: 220, mouse: 300 };
+const TRICK_WIDTH = { giant_sheep: 480 };
 
 // Sprites are shrunk once at load so the game loop never resamples big files.
 function loadImage(lib, id, width) {
@@ -37,10 +39,13 @@ export class App {
     this.images = {};
     this.time = 0;
     this.screen = 'loading';
-    this.save = { best: 0, unlocked: [0], wear: 0, muted: false, taught: false };
+    this.save = { best: 0, unlocked: [0], wear: 0, muted: false, taught: false, flock: {}, tricks: FIRST_TRICKS };
+    this.restored = false;
+    this.unsaved = false;
     this.board = null;
     this.leaderboardFrom = 'title';
-    this.pressed = null;
+    this.flockFrom = 'title';
+    this.presses = new Map();
     this.pointer = null;
     this.events = new AbortController();
 
@@ -61,36 +66,66 @@ export class App {
   }
 
   async start() {
+    for (const { kind } of TRICKS) loadImage(this.lib, kind, TRICK_WIDTH[kind] ?? 300).then((img) => { this.images[kind] = img; });
     const load = Object.entries(SPRITES).map(async ([id, width]) => { this.images[id] = await loadImage(this.lib, id, width); });
     if (!this.editor) load.push(Promise.race([this.restore(), new Promise((done) => setTimeout(done, 2500))]));
     await Promise.all(load);
     if (this.screen === 'loading') this.screen = this.editor ? 'edit' : 'title';
   }
 
-  async restore() {
+  // Nothing is saved until the old progress has been read, so a slow or failed
+  // load can never overwrite it.
+  async restore(tries = 1) {
     try {
-      const { state } = await this.lib.getUserGameState();
-      if (!state) return;
+      const reply = await this.lib.getUserGameState();
+      if (reply?.success === false) throw new Error('no answer');
+      this.merge(reply?.state);
+      this.restored = true;
+      if (this.unsaved) this.persist();
+    } catch (error) {
+      this.lib.log(`Could not load progress: ${error.message}`);
+      if (tries < 5) setTimeout(() => this.restore(tries + 1), 3000);
+    }
+  }
+
+  merge(state) {
+    if (state) {
       const unlocked = (state.unlocked ?? []).filter((i) => Number.isInteger(i) && i >= 0 && i < SWEATERS.length);
       this.save = {
         best: Math.max(this.save.best, Number(state.best) || 0),
         unlocked: [...new Set([...this.save.unlocked, ...unlocked])],
         wear: unlocked.includes(state.wear) ? state.wear : 0,
-        muted: !!state.muted,
+        muted: this.unsaved ? this.save.muted : !!state.muted,
         taught: this.save.taught || !!state.taught,
+        flock: Object.fromEntries(TRICKS.map(({ kind }) => [kind, (Number(state.flock?.[kind]) || 0) + (this.save.flock[kind] ?? 0)]).filter(([, n]) => n > 0)),
+        tricks: Math.min(TRICKS.length, Math.max(this.save.tricks, Number(state.tricks) || 0)),
       };
       this.sound.muted = this.save.muted;
-    } catch (error) {
-      this.lib.log(`Could not load progress: ${error.message}`);
     }
   }
 
   persist() {
+    if (!this.restored) {
+      this.unsaved = true;
+      return;
+    }
     this.lib.saveUserGameState({ ...this.save }).catch((error) => this.lib.log(`Could not save progress: ${error.message}`));
   }
 
   show(screen) {
     this.screen = screen;
+  }
+
+  tonight() {
+    return lineup(this.save.tricks, this.save.flock);
+  }
+
+  // Counts a caught trick sheep. True the first time a kind is ever caught.
+  meet(kind) {
+    const fresh = !this.save.flock[kind];
+    this.save.flock[kind] = (this.save.flock[kind] ?? 0) + 1;
+    if (fresh) this.persist();
+    return fresh;
   }
 
   play() {
@@ -123,14 +158,18 @@ export class App {
 
   finish(score) {
     const best = score > this.save.best;
-    if (best) {
-      this.save.best = score;
-      this.persist();
-    }
+    if (best) this.save.best = score;
+    if (score > 0 && this.save.tricks < TRICKS.length) this.save.tricks++;
+    this.persist();
     if (score > 0) {
       this.submitted = this.lib.addPlayerScoreToLeaderboard(score, 10).catch((error) => this.lib.log(`Score not submitted: ${error.message}`));
     }
     return best;
+  }
+
+  showFlock(from) {
+    this.flockFrom = from;
+    this.screen = 'flock';
   }
 
   async showLeaderboard(from) {
@@ -165,29 +204,35 @@ export class App {
     const hit = (p) => this.buttons().findIndex((b) => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h);
     const on = (target, type, handler) => target.addEventListener(type, handler, { signal: this.events.signal });
 
+    // Buttons track their own finger, so a tap counts even while another finger
+    // is still down from drawing.
     on(this.canvas, 'pointerdown', (e) => {
-      if (this.pointer !== null) return;
       e.preventDefault();
-      this.pointer = e.pointerId;
-      this.canvas.setPointerCapture(e.pointerId);
       const p = at(e);
       const index = hit(p);
-      this.pressed = index >= 0 ? { index, screen: this.screen } : null;
-      if (!this.pressed) this.scene()?.down(p);
+      const drawing = this.screen === 'play' && this.run.finger;
+      if (index >= 0) this.presses.set(e.pointerId, { index, screen: this.screen });
+      else if (this.pointer === null || !drawing) {
+        this.pointer = e.pointerId;
+        this.scene()?.down(p);
+      } else return;
+      this.canvas.setPointerCapture(e.pointerId);
     });
     on(this.canvas, 'pointermove', (e) => {
-      if (e.pointerId !== this.pointer || this.pressed) return;
+      if (e.pointerId !== this.pointer) return;
       const trail = e.getCoalescedEvents?.() ?? [];
       for (const step of trail.length ? trail : [e]) this.scene()?.move(at(step));
     });
     const release = (e, tapped) => {
-      if (e.pointerId !== this.pointer) return;
-      this.pointer = null;
       this.sound?.unlock();
-      const pressed = this.pressed;
-      this.pressed = null;
-      if (!pressed) return this.scene()?.up();
-      if (!tapped || pressed.screen !== this.screen || hit(at(e)) !== pressed.index) return;
+      if (e.pointerId === this.pointer) {
+        this.pointer = null;
+        this.scene()?.up();
+        return;
+      }
+      const pressed = this.presses.get(e.pointerId);
+      this.presses.delete(e.pointerId);
+      if (!pressed || !tapped || pressed.screen !== this.screen || hit(at(e)) !== pressed.index) return;
       this.lib.haptics.play('tap');
       this.sound?.note(4, 0.1);
       this.buttons()[pressed.index].tap();
@@ -229,7 +274,8 @@ export class App {
     if (this.screen === 'edit') this.editor.draw(ctx);
     else if (this.screen === 'play') this.run.draw(ctx);
     else screens[this.screen].draw(ctx, this);
-    this.buttons().forEach((b, i) => { if (!b.bare) button(ctx, b, this.pressed?.index === i); });
+    const pressed = [...this.presses.values()].map((p) => p.index);
+    this.buttons().forEach((b, i) => { if (!b.bare) button(ctx, b, pressed.includes(i)); });
   }
 
   destroy() {

@@ -6,12 +6,17 @@ const CLOSE_GAP = 110;
 const MIN_AREA = 3500;
 const SKY_TOP = 190;
 const SKY_BOTTOM = 770;
+const SHEARS = 3;
+const LAMBS = 6;
+const NAP = 5;
+const RAINBOW = 7;
+const ROCKET_TIME = 3.4;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // The rules, free of any drawing or sound. `emit(name, data)` reports what
 // happened so the presentation layer can react.
 export class World {
-  constructor(config, emit) {
+  constructor(config, emit, lineup = []) {
     this.config = config;
     this.emit = emit;
     this.yarn = config.yarn.start;
@@ -27,6 +32,12 @@ export class World {
     this.mothTimer = 5;
     this.hogTimer = 3;
     this.sheepTimer = 0;
+    this.lineup = lineup;
+    this.met = 0;
+    this.trickTimer = 4;
+    this.nap = 0;
+    this.rainbow = 0;
+    this.rockets = [];
     this.wool = [];
     this.moths = [];
     this.hogs = [];
@@ -39,6 +50,17 @@ export class World {
 
   get multiplier() {
     return Math.min(5, 1 + Math.floor(this.streak / 2));
+  }
+
+  // Every sweater is bigger than the last: it takes more wool, and cools slower.
+  get size() {
+    return 1 + this.config.pace.grow * this.level;
+  }
+
+  // How hard the night is. It follows the sweaters finished, but never faster
+  // than the clock, so knitting quickly does not shorten the run.
+  get heat() {
+    return Math.min(this.level, Math.floor(this.time / this.config.pace.heatEvery));
   }
 
   makeSheep(x, y, gold) {
@@ -109,31 +131,81 @@ export class World {
   }
 
   closeLoop(loop, next) {
-    const hog = this.hogs.find((h) => contains(loop, h));
-    if (hog) {
+    const hogs = this.hogs.filter((h) => contains(loop, h));
+    const hog = hogs[0];
+    if (hog && !this.rainbow) {
       hog.pop = 1;
       this.dropThread(0.4, 'spike', hog);
       return;
     }
     const sheep = this.sheep.filter((s) => contains(loop, s));
     const moths = this.moths.filter((m) => contains(loop, m));
-    this.sheep = this.sheep.filter((s) => !sheep.includes(s));
+    for (const storm of sheep.filter((s) => s.kind === 'thunder')) this.strike(storm, sheep, moths);
+    this.hogs = this.hogs.filter((h) => !hogs.includes(h));
+    this.sheep = this.sheep.filter((s) => !sheep.includes(s) || s.shears > 1);
     this.moths = this.moths.filter((m) => !moths.includes(m));
     const n = sheep.length;
     let points = 0;
-    if (n || moths.length) {
+    if (n || moths.length || hogs.length) {
       this.streak++;
-      points = (10 * n * n + 40 * moths.length + 50 * sheep.filter((s) => s.gold).length) * this.multiplier;
+      const weight = sheep.reduce((sum, s) => sum + (s.lamb ? 0.5 : 1), 0);
+      const tricks = sheep.filter((s) => s.kind && !(s.shears > 1)).length;
+      points = (10 * Math.ceil(weight * weight) + 40 * (moths.length + hogs.length) + 50 * (sheep.filter((s) => s.gold).length + tricks)) * this.multiplier * (this.rainbow ? 2 : 1);
       this.score += points;
       this.caught += n;
-      const bonus = 1 + 0.15 * Math.max(0, n - 1);
-      sheep.forEach((s, i) => {
-        this.wool.push({ x: s.x, y: s.y, sx: s.x, sy: s.y, t: -i * 0.07, gold: s.gold, amount: this.config.yarn.perSheep * bonus * (s.gold ? 3 : 1) });
-      });
+      const bonus = 1 + 0.15 * Math.min(6, Math.max(0, n - 1));
+      sheep.forEach((s, i) => this.throwWool(s, bonus, -i * 0.07));
     }
-    this.emit('loop', { loop, sheep, moths, points });
+    this.emit('loop', { loop, sheep, moths: [...moths, ...hogs], points });
+    for (const s of sheep) if (s.kind) this.trigger(s);
     this.path = next ? [{ ...next }] : [];
     this.spent = 0;
+  }
+
+  throwWool(s, bonus = 1, t = 0) {
+    const share = s.gold ? 3 : s.lamb ? 0.35 : s.kind ? 1.5 : 1;
+    this.wool.push({ x: s.x, y: s.y, sx: s.x, sy: s.y, t, gold: s.gold, amount: (this.config.yarn.perSheep * bonus * share) / this.size });
+  }
+
+  // Lightning jumps from a stormy sheep to its nearest neighbours, which then
+  // count as part of the same loop.
+  strike(storm, sheep, moths) {
+    const near = (list, taken, limit) => list
+      .filter((o) => !taken.includes(o) && !o.shears && !o.full && o.x > 0 && o.x < W)
+      .sort((a, b) => dist(a, storm) - dist(b, storm)).slice(0, limit);
+    const flock = near(this.sheep, sheep, 4);
+    const pests = near(this.moths, moths, 3);
+    sheep.push(...flock);
+    moths.push(...pests);
+    this.emit('strike', { from: { x: storm.x, y: storm.y }, to: [...flock, ...pests].map((o) => ({ x: o.x, y: o.y })) });
+  }
+
+  trigger(s) {
+    if (s.kind === 'giant_sheep' && s.shears > 1) {
+      s.shears--;
+      s.pop = 1;
+      s.angle = rand(0, 6.28);
+      this.emit('shear', s);
+      return;
+    }
+    if (s.kind === 'popcorn') {
+      for (let i = 0; i < LAMBS; i++) {
+        const a = (i / LAMBS) * 6.28 + rand(-0.3, 0.3);
+        const lamb = this.makeSheep(s.x, s.y, false);
+        this.sheep.push({ ...lamb, lamb: true, angle: a, fling: 1 });
+      }
+    }
+    if (s.kind === 'snooze') this.nap = NAP;
+    if (s.kind === 'rainbow') this.rainbow = RAINBOW;
+    if (s.kind === 'midas') {
+      const plain = this.sheep.filter((o) => !o.kind && !o.lamb && !o.gold).sort((a, b) => dist(a, s) - dist(b, s));
+      for (const o of plain.slice(0, 4)) {
+        o.gold = true;
+        this.emit('gild', o);
+      }
+    }
+    if (s.kind === 'rocket') this.rockets.push({ x: s.x, y: s.y, angle: -1.57, life: 0, hits: 0 });
+    this.emit('trick', s);
   }
 
   dropThread(lossShare, reason, at) {
@@ -149,11 +221,17 @@ export class World {
     if (this.over) return;
     this.time += dt;
     const { yarn, danger, sheep } = this.config;
-    this.yarn -= (yarn.drain * (1 + 0.13 * this.level) + this.time * 0.01) * dt;
+    this.rainbow = Math.max(0, this.rainbow - dt);
     this.updateWool(dt);
-    this.updateSheep(dt, sheep);
-    this.updateMoths(dt, danger);
-    this.updateHogs(dt, danger);
+    this.updateRockets(dt);
+    if (this.nap > 0) this.nap = Math.max(0, this.nap - dt);
+    else {
+      this.yarn -= (yarn.drain * (1 + 0.13 * this.heat) + this.time * 0.01) * dt / this.size;
+      this.updateTricks(dt);
+      this.updateSheep(dt, sheep);
+      this.updateMoths(dt, danger);
+      this.updateHogs(dt, danger);
+    }
     if (this.yarn <= 0) {
       this.yarn = 0;
       this.over = true;
@@ -172,15 +250,59 @@ export class World {
     if (this.yarn >= 100) {
       this.level++;
       this.yarn = Math.min(90, this.yarn - 30);
-      const points = 200 * this.level;
+      const points = 200 * Math.min(10, this.level);
       this.score += points;
       this.emit('sweater', { level: this.level, points });
     }
   }
 
+  // A new trick joins with every sweater, or every 25 seconds for a slower
+  // player, and always shows up before the ones already met.
+  updateTricks(dt) {
+    const known = Math.min(this.lineup.length, 1 + Math.max(this.level, Math.floor(this.time / 25)));
+    const about = this.sheep.filter((s) => s.kind);
+    this.trickTimer -= dt;
+    if (!known || this.trickTimer > 0 || about.length >= (this.level < 3 ? 1 : 2)) return;
+    const pool = this.lineup.slice(0, known).filter((k) => !about.some((s) => s.kind === k));
+    const kind = this.met < known ? this.lineup[this.met++] : pool[Math.floor(Math.random() * pool.length)];
+    const left = Math.random() < 0.5;
+    const s = this.makeSheep(left ? -90 : W + 90, rand(SKY_TOP + 130, SKY_BOTTOM - 130), false);
+    this.sheep.push({ ...s, kind, angle: left ? 0 : Math.PI, shears: kind === 'giant_sheep' ? SHEARS : 0, pop: 0 });
+    this.trickTimer = this.config.tricks.every;
+    this.emit('arrive', { kind });
+  }
+
+  updateRockets(dt) {
+    for (const r of this.rockets) {
+      r.life += dt;
+      let goal = null;
+      for (const s of this.sheep) if (!s.kind && s.x > 0 && s.x < W && (!goal || dist(s, r) < dist(goal, r))) goal = s;
+      const done = r.life > ROCKET_TIME;
+      const want = goal && !done ? Math.atan2(goal.y - r.y, goal.x - r.x) : -1.57;
+      const turn = Math.atan2(Math.sin(want - r.angle), Math.cos(want - r.angle));
+      r.angle += Math.max(-7 * dt, Math.min(7 * dt, turn));
+      const speed = Math.min(760, 260 + r.life * 700);
+      r.x += Math.cos(r.angle) * speed * dt;
+      r.y += Math.sin(r.angle) * speed * dt;
+      const hit = this.sheep.filter((s) => !s.kind && dist(s, r) < 78);
+      const pests = this.moths.filter((m) => !m.full && dist(m, r) < 78);
+      if (!hit.length && !pests.length) continue;
+      this.sheep = this.sheep.filter((s) => !hit.includes(s));
+      this.moths = this.moths.filter((m) => !pests.includes(m));
+      for (const s of [...hit, ...pests]) {
+        const points = (20 + 10 * r.hits++) * this.multiplier;
+        this.score += points;
+        this.emit('ram', { x: s.x, y: s.y, points, hits: r.hits });
+      }
+      this.caught += hit.length;
+      for (const s of hit) this.throwWool(s);
+    }
+    this.rockets = this.rockets.filter((r) => r.y > -160 && r.life < ROCKET_TIME + 3);
+  }
+
   updateSheep(dt, settings) {
     this.sheepTimer -= dt;
-    if (this.sheep.length < settings.count && this.sheepTimer <= 0) {
+    if (this.sheep.filter((s) => !s.kind && !s.lamb).length < settings.count && this.sheepTimer <= 0) {
       const left = Math.random() < 0.5;
       const gold = this.time > 12 && Math.random() < settings.goldChance;
       const s = this.makeSheep(left ? -60 : W + 60, rand(SKY_TOP + 40, SKY_BOTTOM - 40), gold);
@@ -188,11 +310,31 @@ export class World {
       this.sheep.push(s);
       this.sheepTimer = 0.45;
     }
-    const speed = settings.speed + this.level * 7;
+    const speed = settings.speed + this.heat * 7;
+    const ball = this.sheep.find((s) => s.kind === 'disco' && s.x > 60 && s.x < W - 60);
     for (const s of this.sheep) {
+      if (s.pop) s.pop = Math.max(0, s.pop - dt * 2.5);
+      if (s.fling) s.fling = Math.max(0, s.fling - dt * 1.7);
+      if (ball && !s.kind && dist(s, ball) < 420) {
+        this.dance(s, ball, dt);
+        continue;
+      }
       s.angle += Math.sin(this.time * 0.7 + s.phase) * dt * 0.8;
-      this.roam(s, speed * (s.gold ? 2 : 1), dt, 60);
+      const entering = s.x < 50 || s.x > W - 50;
+      const pace = entering ? (s.kind ? 7 : 3) : s.fling ? 1 + s.fling * 12 : s.gold ? 2 : s.kind ? 0.8 : 1;
+      this.roam(s, speed * pace, dt, s.shears ? 130 : 60);
     }
+  }
+
+  // Sheep near the disco sheep circle it closely, so one loop can take them all.
+  dance(s, ball, dt) {
+    const a = Math.atan2(s.y - ball.y, s.x - ball.x) + dt * 1.5;
+    const r = dist(s, ball);
+    const near = r + (105 - r) * Math.min(1, dt * 1.3);
+    const x = ball.x + Math.cos(a) * near;
+    s.face = Math.sign(x - s.x) || s.face;
+    s.x = x;
+    s.y = ball.y + Math.sin(a) * near;
   }
 
   roam(o, speed, dt, margin) {
@@ -209,15 +351,15 @@ export class World {
   }
 
   updateMoths(dt, danger) {
-    const wanted = this.time < 10 && this.level === 0 ? 0 : Math.min(danger.maxMoths, 1 + Math.floor(this.level * 0.7));
+    const wanted = this.time < 10 && this.level === 0 ? 0 : Math.min(danger.maxMoths, 1 + Math.floor(this.heat * 0.7));
     this.mothTimer -= dt;
     if (this.moths.filter((m) => !m.full).length < wanted && this.mothTimer <= 0) {
       const left = Math.random() < 0.5;
       this.moths.push({ x: left ? -70 : W + 70, y: rand(SKY_TOP, SKY_BOTTOM), angle: left ? 0 : Math.PI, phase: rand(0, 6), full: false, face: 1 });
-      this.mothTimer = Math.max(1.4, 4.5 - this.level * 0.4);
+      this.mothTimer = Math.max(1.4, 4.5 - this.heat * 0.4);
       this.emit('moth', {});
     }
-    const speed = danger.mothSpeed * (1 + 0.06 * this.level);
+    const speed = danger.mothSpeed * (1 + 0.06 * this.heat);
     for (const m of this.moths) {
       if (m.full) {
         m.y -= 420 * dt;
@@ -233,7 +375,7 @@ export class World {
           target = p;
         }
       }
-      if (target && best < 30 && this.path.length > 5) {
+      if (target && !this.rainbow && best < 30 && this.path.length > 5) {
         m.full = true;
         this.dropThread(0.45, 'bite', m);
         continue;
@@ -249,7 +391,7 @@ export class World {
   }
 
   updateHogs(dt, danger) {
-    const wanted = this.level < 2 ? 0 : Math.min(danger.maxHedgehogs, 1 + Math.floor((this.level - 2) / 2));
+    const wanted = this.heat < 2 ? 0 : Math.min(danger.maxHedgehogs, 1 + Math.floor((this.heat - 2) / 2));
     this.hogTimer -= dt;
     if (this.hogs.length < wanted && this.hogTimer <= 0) {
       const lane = this.freeLane();

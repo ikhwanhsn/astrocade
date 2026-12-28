@@ -1,6 +1,57 @@
 import { W, H, FONT, INK, GIANT_W } from './config.js';
 import { drawSweater, giantBox } from './sweaters.js';
 
+// Older Android browsers have no canvas roundRect.
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function roundRectPath(x, y, w, h, radius) {
+    const r = Math.min(radius, w / 2, h / 2);
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+  };
+}
+
+const RAINBOW = ['#ff5f5f', '#ffb13d', '#ffe45c', '#5fe08a', '#5fb8ff', '#b98bff'];
+
+// A moving rainbow that works anywhere a thread colour does.
+export function rainbowInk(ctx, time) {
+  const g = ctx.createLinearGradient(0, 0, 420, 420);
+  const shift = (time * 0.6) % 1;
+  const at = (k) => RAINBOW[Math.floor((((k + shift) % 1) + 1) % 1 * RAINBOW.length)];
+  for (let i = 0; i <= 12; i++) g.addColorStop(i / 12, at(i / 12));
+  return g;
+}
+
+const shades = new Map();
+
+// A sprite as a flat dark shape, for sheep the player has not caught yet.
+export function silhouette(img, color) {
+  if (!img) return null;
+  if (!shades.has(img)) {
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    shades.set(img, canvas);
+  }
+  return shades.get(img);
+}
+
+export function halo(ctx, x, y, radius, rgb, alpha) {
+  const glow = ctx.createRadialGradient(x, y, radius * 0.3, x, y, radius);
+  glow.addColorStop(0, `rgba(${rgb},${alpha})`);
+  glow.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
 export function label(ctx, text, x, y, size, color = '#fff', { align = 'center', stroke = 0.2, strokeColor = INK } = {}) {
   ctx.font = `900 ${size}px ${FONT}`;
   ctx.textAlign = align;
@@ -193,6 +244,23 @@ const ICONS = {
     white(ctx, r * 0.6);
     path(ctx, [[x - r * 0.45, y - r], [x + r * 0.45, y - r], [x + r * 1.25, y - r * 0.2], [x + r * 0.85, y + r * 0.25], [x + r * 0.65, y + r * 0.05], [x + r * 0.65, y + r], [x - r * 0.65, y + r], [x - r * 0.65, y + r * 0.05], [x - r * 0.85, y + r * 0.25], [x - r * 1.25, y - r * 0.2]]);
     ctx.fill();
+    ctx.stroke();
+  },
+  sheep(ctx, x, y, r) {
+    white(ctx, r);
+    ctx.beginPath();
+    for (const [dx, dy] of [[-0.75, 0.1], [-0.45, -0.5], [0.15, -0.6], [0.5, -0.1], [0.1, 0.45], [-0.45, 0.45]]) {
+      ctx.moveTo(x + (dx + 0.5) * r, y + dy * r);
+      ctx.arc(x + dx * r, y + dy * r, r * 0.5, 0, 7);
+    }
+    ctx.fill();
+    ctx.fillRect(x - r * 0.65, y + r * 0.6, r * 0.26, r * 0.65);
+    ctx.fillRect(x + r * 0.1, y + r * 0.6, r * 0.26, r * 0.65);
+    ctx.beginPath();
+    ctx.ellipse(x + r * 0.95, y - r * 0.1, r * 0.38, r * 0.5, -0.3, 0, 7);
+    ctx.fillStyle = INK;
+    ctx.fill();
+    ctx.lineWidth = r * 0.14;
     ctx.stroke();
   },
   sound(ctx, x, y, r, b) {

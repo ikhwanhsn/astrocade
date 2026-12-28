@@ -1,4 +1,4 @@
-const VOLUME = { sfx_catch: 0.55, sfx_snip: 0.6, sfx_sneeze: 0.9, sfx_newsweater: 0.7 };
+const VOLUME = { sfx_catch: 0.55, sfx_snip: 0.6, sfx_sneeze: 0.9, sfx_newsweater: 0.7, sfx_popcorn: 0.6, sfx_rocket: 0.6, sfx_thunder: 0.55, sfx_magic: 0.55 };
 
 export class Sound {
   constructor(lib) {
