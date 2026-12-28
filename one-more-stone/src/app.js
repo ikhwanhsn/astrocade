@@ -10,6 +10,7 @@ import { Round } from './round.js';
 import { Screens } from './screens.js';
 import { bounds, makeShape } from './shapes.js';
 import { Stage } from './stage.js';
+import { THINGS, THING_IDS, nextThing, thingShape } from './things.js';
 import { Tower } from './tower.js';
 
 const lib = () => window.lib;
@@ -49,6 +50,7 @@ export class App {
         await this.goTo(this.progress.data.place);
         this.listen();
         this.home();
+        this.fetchThings(2);
       }
     } catch (error) {
       lib().log(`Could not start: ${error.message}`);
@@ -112,7 +114,7 @@ export class App {
     stage.sway = 0.09;
     stage.focus = 1.75;
     const d = progress.data;
-    this.screens.home({ sound: this.sound.on, best: d.best, streak: progress.streak(), dailyOpen: progress.triesLeft() > 0, found: Object.keys(d.stones).length, total: Object.keys(MINERALS).length, news: false });
+    this.screens.home({ sound: this.sound.on, best: d.best, streak: progress.streak(), dailyOpen: progress.triesLeft() > 0, found: Object.keys(d.stones).length + Object.keys(d.things).length, total: Object.keys(MINERALS).length + THING_IDS.length, news: false });
   }
 
   standTower() {
@@ -134,8 +136,17 @@ export class App {
   play() {
     const { config, progress } = this;
     const { tuning = {} } = config;
-    const deck = new FreeDeck({ place: this.place, rareChance: tuning.rareChance, stoneSize: tuning.stoneSize, opening: config.opening });
+    const deck = new FreeDeck({ place: this.place, rareChance: tuning.rareChance, stoneSize: tuning.stoneSize, opening: config.opening, thingGap: tuning.thingGap, ready: (id) => this.stage.loadThing(id).state === 'ready' });
+    this.fetchThings(3);
     this.begin('free', deck, null, progress.data.best);
+  }
+
+  // Pictures of the things that come next, one after another: first the ones not collected yet, then any.
+  async fetchThings(count) {
+    const { things } = this.progress.data;
+    const left = THING_IDS.filter((id) => !this.stage.things.has(id));
+    const next = [...left.filter((id) => !things[id]), ...left.filter((id) => things[id]).sort(() => Math.random() - 0.5)].slice(0, count);
+    for (const id of next) await this.stage.loadThing(id).wait;
   }
 
   dailyDeck() {
@@ -167,12 +178,13 @@ export class App {
 
   begin(mode, deck, goal, best) {
     this.finds = [];
+    this.star = null;
     this.gift = null;
     this.standing = null;
     this.photo.getContext('2d').clearRect(0, 0, 480, 720);
     this.photoBest = -1;
     this.screens.hud({ mode, goals: mode === 'daily' ? this.goals : null, slips: this.config.tuning?.slips ?? 2 });
-    this.round = new Round({ stage: this.stage, sound: this.sound, deck, mode, tuning: this.config.tuning, best, goal, found: () => this.progress.data.stones, notify: (what, data) => this.heard(what, data) });
+    this.round = new Round({ stage: this.stage, sound: this.sound, deck, mode, tuning: this.config.tuning, best, goal, found: () => ({ ...this.progress.data.stones, ...this.progress.data.things }), notify: (what, data) => this.heard(what, data) });
   }
 
   async openDaily() {
@@ -216,10 +228,15 @@ export class App {
     } else if (what === 'slip') {
       screens.slip(data.left);
     } else if (what === 'kept') {
-      const { type } = data.stone;
-      const first = progress.keep(type);
+      const { type, thing } = data.stone;
+      const first = progress.keep(type, thing ? 'things' : 'stones');
       if (first && !this.finds.includes(type)) this.finds.push(type);
-      screens.note(MINERALS[type].name, first);
+      if (thing) {
+        this.star = THINGS[thing].name;
+        this.fetchThings(1);
+      }
+      screens.note((MINERALS[type] || THINGS[type]).name, first, !!thing);
+      if (thing) screens.slip(round.tower.slips);
     } else if (what === 'photo') {
       if (round.cm > this.photoBest) {
         this.photoBest = round.cm;
@@ -238,6 +255,7 @@ export class App {
     const { mode } = round;
     const r = progress.finish(mode, cm, this.goals || []);
     if (this.gift) this.finds.push(this.gift);
+    const { things } = progress.data;
     if (this.photoBest < 0) this.stage.photo(this.photo);
     const total = progress.data.total / 100;
     let bar = null;
@@ -252,7 +270,7 @@ export class App {
     if (r.opened.length || r.record) this.sound.play('sfx_chime', 0.7, 1.2, 0);
     if (r.record) lib().haptics?.play('success');
     this.result = r;
-    this.screens.result({ ...r, mode, photo: this.photo, finds: this.finds, bar, opened: r.opened.length > 0, goals: this.goals, medal: progress.day().medal, left: progress.triesLeft(), all: this.config.dailyTries ?? 3, streak: progress.streak(), tomorrow: dailyFind(today() + 1), canShare: !!lib().share && cm > 0 });
+    this.screens.result({ ...r, mode, photo: this.photo, finds: this.finds.slice(-3), next: this.config.tuning?.thingGap === 0 ? null : nextThing(things), shelf: `${Object.keys(things).length} / ${THING_IDS.length}`, bar, opened: r.opened.length > 0, goals: this.goals, medal: progress.day().medal, left: progress.triesLeft(), all: this.config.dailyTries ?? 3, streak: progress.streak(), tomorrow: dailyFind(today() + 1), canShare: !!lib().share && cm > 0 });
     this.fillGems();
   }
 
@@ -272,7 +290,7 @@ export class App {
     } else if (what === 'again' || what === 'start-daily') this.playDaily();
     else if (what === 'daily') this.openDaily();
     else if (what === 'stones') {
-      screens.stones(progress.data.stones);
+      screens.stones(progress.data.stones, progress.data.things);
       this.fillGems();
     } else if (what === 'places') this.openPlaces();
     else if (what === 'go') {
@@ -333,7 +351,7 @@ export class App {
     const cm = this.result?.cm || 0;
     const c = newCanvas(720, 1080);
     c.getContext('2d').drawImage(this.photo, 0, 0, 720, 1080);
-    lib().share({ image: c, title: `${cm} cm`, description: `I stacked ${cm} cm before it fell. Can you go higher?` })?.catch?.((error) => lib().log(error.message));
+    lib().share({ image: c, title: `${cm} cm`, description: `I stacked ${cm} cm${this.star ? ` with a ${this.star} in it` : ''}. Can you go higher?` })?.catch?.((error) => lib().log(error.message));
   }
 
   // ---------- mineral pictures, painted one at a time ----------
@@ -342,10 +360,15 @@ export class App {
     this.wanted = [...document.querySelectorAll('#ui [data-gem]')];
     if (!this.wanted.length) return;
     this.wanted = this.wanted.filter((node) => {
-      const c = this.portraits.get(node.dataset.gem);
+      const c = this.portraits.get(this.gemKey(node));
       if (c) this.placePortrait(node, c);
       return !c;
     });
+  }
+
+  // A thing not found yet is drawn plain, so its pictures are not downloaded just for a shadow.
+  gemKey({ dataset, classList }) {
+    return THINGS[dataset.gem] && classList.contains('dark') ? `${dataset.gem}-dark` : dataset.gem;
   }
 
   placePortrait(node, source) {
@@ -358,13 +381,23 @@ export class App {
     const node = this.wanted.shift();
     if (!node.isConnected) return;
     const type = node.dataset.gem;
-    if (!this.portraits.has(type)) {
+    const key = this.gemKey(node);
+    if (THINGS[type] && !this.portraits.has(key)) {
+      if (key === type && this.stage.loadThing(type).state === 'loading') {
+        this.wanted.push(node);
+        return;
+      }
+      const c = newCanvas(300, 300);
+      this.stage.portrait(type, thingShape(type), c);
+      this.portraits.set(key, c);
+    }
+    if (!this.portraits.has(key)) {
       const c = newCanvas(300, 300);
       const n = Object.keys(MINERALS).indexOf(type);
       this.stage.portrait(type, makeShape(['egg', 'loaf', 'wedge'][n % 3], 400 + n * 17, 0.95), c);
       this.portraits.set(type, c);
     }
-    this.placePortrait(node, this.portraits.get(type));
+    this.placePortrait(node, this.portraits.get(key));
   }
 
   // ---------- input ----------

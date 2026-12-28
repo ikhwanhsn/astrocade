@@ -192,5 +192,145 @@
     "subtype": "effect",
     "type": "audio",
     "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAG1J6DTER93YQJ08CQ0G7Z4_6c414694-ca7a-45b9-9894-73d011bec8f1_0abce315-4295-44e7-865a-a487672ccd0c.mp3"
+  },
+  "thing_tv_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427056214_01MAX9P62PRMAH6NXQWD8T4SQB.jpg",
+    "type": "image",
+    "description": "thing_tv_diff texture, see README.md for source and licence"
+  },
+  "thing_tv_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427056549_01MAX9P6D5NRS4RWN3HG40WS47.jpg",
+    "type": "image",
+    "description": "thing_tv_nor texture, see README.md for source and licence"
+  },
+  "thing_duck_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427056459_01MAX9P6ABTT5DGYCMG3GY17V6.jpg",
+    "type": "image",
+    "description": "thing_duck_diff texture, see README.md for source and licence"
+  },
+  "thing_duck_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427056921_01MAX9P6RS3YACF086FWC9SXTS.jpg",
+    "type": "image",
+    "description": "thing_duck_nor texture, see README.md for source and licence"
+  },
+  "thing_chest_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427059288_01MAX9P92SFEC8A0E865E0F87H.jpg",
+    "type": "image",
+    "description": "thing_chest_diff texture, see README.md for source and licence"
+  },
+  "thing_chest_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427059010_01MAX9P8T2MAFVGEBXS3B0F17B.jpg",
+    "type": "image",
+    "description": "thing_chest_nor texture, see README.md for source and licence"
+  },
+  "thing_cat_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427059661_01MAX9P9EDV0AS2VN4AXKCDSBD.jpg",
+    "type": "image",
+    "description": "thing_cat_nor texture, see README.md for source and licence"
+  },
+  "thing_cat_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427060775_01MAX9PAH7Q9J1RJK1PB77MPKH.jpg",
+    "type": "image",
+    "description": "thing_cat_diff texture, see README.md for source and licence"
+  },
+  "thing_suitcase_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427062826_01MAX9PCHAXYC4AZ3SFSGQBFYS.jpg",
+    "type": "image",
+    "description": "thing_suitcase_nor texture, see README.md for source and licence"
+  },
+  "thing_suitcase_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427063320_01MAX9PD0RAXZRHV8BERBRWX08.jpg",
+    "type": "image",
+    "description": "thing_suitcase_diff texture, see README.md for source and licence"
+  },
+  "thing_gnome_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427063587_01MAX9PD93W9E6S7NS3K6Q8K32.jpg",
+    "type": "image",
+    "description": "thing_gnome_diff texture, see README.md for source and licence"
+  },
+  "thing_gnome_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427064643_01MAX9PEA33E4S76540AV07N2C.jpg",
+    "type": "image",
+    "description": "thing_gnome_nor texture, see README.md for source and licence"
+  },
+  "thing_barrel_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427066310_01MAX9PFY6Z716CAAMS6DH32GY.jpg",
+    "type": "image",
+    "description": "thing_barrel_diff texture, see README.md for source and licence"
+  },
+  "thing_croissant_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427066440_01MAX9PG284D9TA9DTN612X903.jpg",
+    "type": "image",
+    "description": "thing_croissant_diff texture, see README.md for source and licence"
+  },
+  "thing_barrel_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427066844_01MAX9PGEWGCX0AHMDFWK2AZ5K.jpg",
+    "type": "image",
+    "description": "thing_barrel_nor texture, see README.md for source and licence"
+  },
+  "thing_croissant_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427066755_01MAX9PGC36CW35CBXFN4CHNSG.jpg",
+    "type": "image",
+    "description": "thing_croissant_nor texture, see README.md for source and licence"
+  },
+  "thing_cake_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427068465_01MAX9PJ1HDE7H5TNKSXXD3MMP.jpg",
+    "type": "image",
+    "description": "thing_cake_diff texture, see README.md for source and licence"
+  },
+  "thing_cake_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427068633_01MAX9PJ6SWTNNS5XYF8H7E0EG.jpg",
+    "type": "image",
+    "description": "thing_cake_nor texture, see README.md for source and licence"
+  },
+  "thing_elephant_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427068959_01MAX9PJGZK08121DVEDY3EWH3.jpg",
+    "type": "image",
+    "description": "thing_elephant_nor texture, see README.md for source and licence"
+  },
+  "thing_elephant_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427069996_01MAX9PKHC8SJZRH626M50D8MM.jpg",
+    "type": "image",
+    "description": "thing_elephant_diff texture, see README.md for source and licence"
+  },
+  "thing_tyre_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427071722_01MAX9PN7AQR5HYBVHY5XA5E36.jpg",
+    "type": "image",
+    "description": "thing_tyre_diff texture, see README.md for source and licence"
+  },
+  "thing_bust_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427071743_01MAX9PN7ZT7KNQE63XHZ6SQNQ.jpg",
+    "type": "image",
+    "description": "thing_bust_diff texture, see README.md for source and licence"
+  },
+  "thing_tyre_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427071766_01MAX9PN8PC5MM8XYRQRN1A721.jpg",
+    "type": "image",
+    "description": "thing_tyre_nor texture, see README.md for source and licence"
+  },
+  "thing_bust_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427072665_01MAX9PP4S8H3SCZP3FEYRXK96.jpg",
+    "type": "image",
+    "description": "thing_bust_nor texture, see README.md for source and licence"
+  },
+  "thing_bull_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427074268_01MAX9PQPWNBDXAVNCMETXCJ2M.jpg",
+    "type": "image",
+    "description": "thing_bull_nor texture, see README.md for source and licence"
+  },
+  "thing_horse_nor": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427074669_01MAX9PR3D0QDKH1V0D7QXSYNY.jpg",
+    "type": "image",
+    "description": "thing_horse_nor texture, see README.md for source and licence"
+  },
+  "thing_bull_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427074681_01MAX9PR3SZSFTN76QHN7JG3YR.jpg",
+    "type": "image",
+    "description": "thing_bull_diff texture, see README.md for source and licence"
+  },
+  "thing_horse_diff": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_114009128335835996955/1798427075273_01MAX9PRP9N5V5A0PVXE7XZ6R5.jpg",
+    "type": "image",
+    "description": "thing_horse_diff texture, see README.md for source and licence"
   }
 }

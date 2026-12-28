@@ -56,6 +56,7 @@
     @keyframes float { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -160%); } }
     .note { position: absolute; top: 208px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; white-space: nowrap; padding: 16px 34px; border-radius: 40px; font-size: 34px; background: rgba(14, 22, 26, .6); opacity: 0; }
     .note { top: 224px; }
+    .note svg { width: 38px; height: 38px; color: #ffc861; }
     .hud:has(.medals) .note { top: 300px; }
     .note.go { animation: note 2.6s ease-out; }
     @keyframes note { 0% { opacity: 0; margin-top: 20px; } 12%, 80% { opacity: 1; margin-top: 0; } 100% { opacity: 0; } }
@@ -80,16 +81,18 @@
     .tries { display: flex; justify-content: center; gap: 14px; }
     .tries i { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .6); }
     .tries i.on { background: #ffc861; border-color: #ffc861; }
-    .finds { position: absolute; top: 640px; right: 40px; display: grid; gap: 6px; }
+    .finds { position: absolute; bottom: 540px; right: 36px; display: grid; gap: 6px; }
     .find canvas { width: 128px; height: 128px; display: block; }
     .result .dock .primary { flex: 1; width: auto; }
     .result .finds .find { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); animation: pop .5s ease-out; }
     .dark canvas { filter: saturate(.25) brightness(.3) drop-shadow(0 0 1.5px rgba(255, 255, 255, .7)); }
-    .bar { position: absolute; left: 84px; right: 84px; top: 860px; display: grid; gap: 16px; font-size: 30px; }
+    .bar { position: absolute; left: 84px; right: 84px; top: 786px; display: grid; gap: 16px; font-size: 30px; }
     .bar span { display: flex; align-items: center; gap: 12px; } .bar span svg { width: 34px; height: 34px; }
     .bar div { height: 14px; border-radius: 7px; background: rgba(255, 255, 255, .2); overflow: hidden; }
     .bar i { display: block; height: 100%; border-radius: 7px; background: #ffc861; transition: width 1.2s cubic-bezier(.2, .8, .2, 1); }
     .bar small { font-size: 25px; opacity: .8; }
+    .next { position: absolute; left: 84px; right: 84px; top: 924px; height: 150px; display: flex; align-items: center; gap: 26px; padding: 0 30px; border-radius: 34px; background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .16); font-size: 38px; font-weight: 600; text-align: left; }
+    .next span { flex: 1; display: flex; justify-content: space-between; align-items: center; } .next small { font-size: 30px; font-weight: 400; opacity: .8; }
     .sheet { background: linear-gradient(rgba(11, 17, 20, .9), rgba(11, 17, 20, .82)); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); pointer-events: auto; }
     h2 { position: absolute; top: 48px; left: 0; right: 0; text-align: center; font-size: 56px; font-weight: 400; pointer-events: none; }
     h2 em { font-size: 34px; margin-left: 8px; }

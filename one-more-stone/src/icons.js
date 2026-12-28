@@ -8,6 +8,7 @@ export const ICONS = {
   share: svg('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6.5h14V13"/>'),
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4m0 13.6v2.4M2.8 12h2.4m13.6 0h2.4M5.5 5.5l1.7 1.7m9.6 9.6 1.7 1.7m0-13-1.7 1.7m-9.6 9.6-1.7 1.7"/>'),
   stones: svg('<ellipse cx="12" cy="18" rx="7.5" ry="3"/><ellipse cx="12" cy="12" rx="5.2" ry="2.8"/><ellipse cx="12" cy="6.6" rx="3" ry="2.4"/>'),
+  anchor: svg('<circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M8.5 11h7M4.5 13.5c0 4.5 3.5 7.5 7.5 7.5s7.5-3 7.5-7.5M4.5 13.5 3 16m1.5-2.5L7 15m12.5-1.5L21 16m-1.5-2.5L17 15"/>'),
   gem: svg('<path d="M7 4.5h10l4 5.5-9 10-9-10z"/><path d="M3 10h18M9.5 10 12 20l2.5-10L12 4.5z"/>'),
   map: svg('<path d="m3 18 6-10 4.2 7 2.3-3.6L21 18z"/><circle cx="17" cy="6" r="1.8"/>'),
   lock: svg('<rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>'),

@@ -35,6 +35,7 @@ export function play(deck, skill, random, slips = 2) {
   const tray = [deck.next(), deck.next(), deck.next()];
   let placed = 0;
   let centred = 0;
+  let things = 0;
   while (placed < 80 && tray.some(Boolean) && !tower.fallen) {
     const last = tower.stones.filter((t) => !t.lost).at(-1);
     const base = last ? last.body.getPosition().x : 0;
@@ -64,11 +65,13 @@ export function play(deck, skill, random, slips = 2) {
     while (tower.waiting && !tower.fallen) tower.tick();
     if (tower.fallen) break;
     if (!stone.lost) placed++;
+    if (!stone.lost && stone.thing) things++;
     if (tower.events.some((e) => e.type === 'settled' && e.centred)) centred++;
     tower.events.length = 0;
-    tray[slot] = deck.next();
+    tray[slot] = null;
+    tray[slot] = deck.next({}, tray.some((t) => t?.thing));
   }
-  return { height: tower.best * 10, placed, centred, time: tower.time, fell: tower.fallen };
+  return { height: tower.best * 10, placed, things, centred, time: tower.time, fell: tower.fallen };
 }
 
 if (process.argv[1]?.endsWith('bots.mjs')) {
@@ -77,7 +80,7 @@ if (process.argv[1]?.endsWith('bots.mjs')) {
     const h = runs.map((r) => r.height).sort((a, b) => a - b);
     const at = (q) => h[Math.floor(q * (h.length - 1))].toFixed(0).padStart(4);
     const mean = (k) => (runs.reduce((sum, r) => sum + r[k], 0) / runs.length).toFixed(1);
-    console.log(`${name.padEnd(9)} cm: p10${at(0.1)} median${at(0.5)} p90${at(0.9)} max${at(1)}  stones ${mean('placed')}  centred ${mean('centred')}  first-stone falls ${runs.filter((r) => !r.placed).length}`);
+    console.log(`${name.padEnd(9)} cm: p10${at(0.1)} median${at(0.5)} p90${at(0.9)} max${at(1)}  stones ${mean('placed')}  things ${mean('things')}  centred ${mean('centred')}  first-stone falls ${runs.filter((r) => !r.placed).length}`);
   };
   for (const skill of Object.keys(SKILLS)) {
     line(skill, Array.from({ length: count }, (_, i) => play(new FreeDeck({ place: 'dawn', seed: i + 1 }), skill, seeded(i * 31 + 7))));

@@ -4,7 +4,7 @@ import { MINERALS } from './minerals.js';
 import { PLACE_IDS } from './places.js';
 
 const lib = () => window.lib;
-const fresh = () => ({ v: 1, best: 0, total: 0, runs: 0, stones: {}, place: 'dawn', shown: ['dawn'], daily: { day: 0, tries: 0, best: 0, medal: 0 }, streak: { count: 0, last: 0 }, sound: true, lessons: 0 });
+const fresh = () => ({ v: 1, best: 0, total: 0, runs: 0, stones: {}, things: {}, place: 'dawn', shown: ['dawn'], daily: { day: 0, tries: 0, best: 0, medal: 0 }, streak: { count: 0, last: 0 }, sound: true, lessons: 0 });
 
 export class Progress {
   constructor(config) {
@@ -43,9 +43,10 @@ export class Progress {
     return PLACE_IDS.filter((id) => this.isOpen(id) && !this.data.shown.includes(id));
   }
 
-  keep(type) {
-    const first = !this.data.stones[type];
-    this.data.stones[type] = Math.min(999, (this.data.stones[type] || 0) + 1);
+  keep(type, shelf = 'stones') {
+    const own = this.data[shelf];
+    const first = !own[type];
+    own[type] = Math.min(999, (own[type] || 0) + 1);
     this.save();
     return first;
   }

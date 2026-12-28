@@ -12,6 +12,8 @@ import { PLINTH_SCALE, plinthLedge, unpack } from './plinth.js';
 import { Post } from './post.js';
 import { OCCLUDERS, WATER, dress, occluders, shared } from './shading.js';
 import { bounds } from './shapes.js';
+import { THINGS } from './things.js';
+import { MODELS } from './things-data.js';
 import { Water } from './water.js';
 
 export const FOV = 36;
@@ -26,6 +28,18 @@ const LEVELS = [
   { ratio: 1, post: true, mirror: true, shadow: 1024, bake: 512 },
   { ratio: 1.4, post: true, mirror: true, shadow: 2048, bake: 512 },
 ];
+
+const raw = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer;
+
+function thingBody(id, scale) {
+  const { far, pos, nor, uv, idx } = MODELS[id];
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(Float32Array.from(new Int16Array(raw(pos)), (v) => (v / 32767) * far * scale), 3));
+  g.setAttribute('normal', new BufferAttribute(new Int8Array(raw(nor)), 3, true));
+  g.setAttribute('uv', new BufferAttribute(new Uint16Array(raw(uv)), 2, true));
+  g.setIndex(new BufferAttribute(new Uint16Array(raw(idx)), 1));
+  return g;
+}
 
 export class Stage {
   constructor(canvas) {
@@ -46,6 +60,7 @@ export class Stage {
     this.zoom = 1;
     this.shake = 0;
     this.pieces = new Map();
+    this.things = new Map();
     this.drops = [];
     this.level = 2;
     this.frames = { count: 0, time: 0, good: 0, held: 0 };
@@ -282,16 +297,42 @@ export class Stage {
     this.water.uniforms.uSun.value.copy(this.sunDir);
   }
 
+  // Loads the pictures of one thing. A thing is only dealt once they are here; one that fails is drawn plain.
+  loadThing(id) {
+    if (!this.things.has(id)) {
+      const entry = { state: 'loading' };
+      this.things.set(id, entry);
+      entry.wait = Promise.all([texture(`thing_${id}_diff`, { color: true }), texture(`thing_${id}_nor`)]).then(([map, normalMap]) => {
+        for (const t of [map, normalMap]) t.flipY = false;
+        Object.assign(entry, { map, normalMap, state: 'ready' });
+      }).catch((error) => {
+        entry.state = 'failed';
+        window.lib.log(error.message);
+      });
+    }
+    return this.things.get(id);
+  }
+
+  thingLook(id, look) {
+    const { map = null, normalMap = null } = this.things.get(id) || {};
+    const { rough, metal } = THINGS[id];
+    return dress(new MeshStandardMaterial({ map, normalMap, roughness: rough, metalness: metal, color: map ? 0xffffff : 0x8d8579 }), look);
+  }
+
   // One texture and one mesh per stone.
   piece(stone, bake = LEVELS[this.level].bake) {
     let piece = this.pieces.get(stone.id);
     if (piece) return piece;
-    const geometry = makeBody(stone.shape);
-    const paint = this.painter.paint(geometry, stone.type, stone.shape.seed, bake);
+    const geometry = stone.thing ? thingBody(stone.thing, stone.shape.scale) : makeBody(stone.shape);
+    const paint = stone.thing ? { done: true } : this.painter.paint(geometry, stone.type, stone.shape.seed, bake);
     const look = occluders();
-    const { gloss, metal } = paint.look;
-    const options = { map: paint.map.texture, normalMap: paint.normal.texture, normalMapType: ObjectSpaceNormalMap, roughness: 1, metalness: metal ? 0.85 : 0 };
-    const material = dress(gloss ? new MeshPhysicalMaterial({ ...options, clearcoat: metal ? 0 : 0.85, clearcoatRoughness: 0.06 }) : new MeshStandardMaterial(options), look, { baked: true });
+    let material;
+    if (stone.thing) material = this.thingLook(stone.thing, look);
+    else {
+      const { gloss, metal } = paint.look;
+      const options = { map: paint.map.texture, normalMap: paint.normal.texture, normalMapType: ObjectSpaceNormalMap, roughness: 1, metalness: metal ? 0.85 : 0 };
+      material = dress(gloss ? new MeshPhysicalMaterial({ ...options, clearcoat: metal ? 0 : 0.85, clearcoatRoughness: 0.06 }) : new MeshStandardMaterial(options), look, { baked: true });
+    }
     const mesh = new Mesh(geometry, material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -308,7 +349,7 @@ export class Stage {
     this.scene.remove(piece.mesh);
     piece.mesh.geometry.dispose();
     piece.mesh.material.dispose();
-    this.painter.cancel(piece.paint);
+    if (!stone.thing) this.painter.cancel(piece.paint);
     this.pieces.delete(stone.id);
   }
 
@@ -572,10 +613,11 @@ export class Stage {
     if (l.post) this.post.finish(r, this.time);
   }
 
-  // A small picture of one mineral for the collection.
+  // A small picture of one mineral or thing for the collection.
   portrait(type, shape, canvas) {
     const size = canvas.width;
-    const stone = { id: `portrait-${type}`, type, shape };
+    const thing = THINGS[type] && type;
+    const stone = { id: `portrait-${type}`, type, shape, thing };
     const piece = this.piece(stone, 256);
     this.scene.remove(piece.mesh);
     const scene = new Scene();
@@ -587,6 +629,13 @@ export class Stage {
     piece.mesh.position.set(0, 0, 0);
     piece.mesh.rotation.set(0.25, -0.35, 0.12);
     piece.mesh.scale.setScalar(1);
+    if (thing) {
+      const box = bounds(shape.outline, 0);
+      const fit = 1.62 / Math.max(box.right - box.left, box.top - box.bottom);
+      piece.mesh.position.set((-(box.left + box.right) / 2) * fit, (-(box.top + box.bottom) / 2) * fit, 0);
+      piece.mesh.rotation.set(0.12, -0.3, 0);
+      piece.mesh.scale.setScalar(fit);
+    }
     scene.add(piece.mesh, sun);
     const c = new PerspectiveCamera(22, 1, 0.1, 50);
     c.position.set(0, 0, 5.2);
@@ -594,7 +643,7 @@ export class Stage {
     const ratio = r.getPixelRatio();
     r.setPixelRatio(1);
     r.setSize(size, size, false);
-    this.painter.finish(piece.paint);
+    if (!thing) this.painter.finish(piece.paint);
     r.setClearColor(0x000000, 0);
     r.setRenderTarget(null);
     r.render(scene, c);

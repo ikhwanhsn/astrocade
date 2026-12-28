@@ -3,7 +3,7 @@ import { bounds } from './shapes.js';
 import { WATER } from './shading.js';
 import { Tower } from './tower.js';
 
-const TRAY_TOP = 965;
+const TRAY_TOP = 925;
 const FREE = 860;
 const ABOVE = 120;
 const BACK = 1030;
@@ -38,7 +38,7 @@ export class Round {
   }
 
   deal(slot) {
-    const stone = this.deck.next(this.found());
+    const stone = this.deck.next(this.found(), this.tray.some((s) => s?.thing));
     this.tray[slot] = stone;
     this.angles[slot] = 0;
     this.turning[slot] = 0;
@@ -46,6 +46,7 @@ export class Round {
     if (stone) {
       this.stage.piece(stone);
       this.stage.rest(stone, slot, 0, 0.7);
+      if (stone.thing) this.sound.play('sfx_splash', 0.3, 1.3);
     }
   }
 
@@ -66,7 +67,7 @@ export class Round {
       if (!this.second && this.finger.mode === 'lift') this.second = { id, x, angle: this.finger.angle };
       return;
     }
-    if (this.busy || y < TRAY_TOP || y > 1200) return;
+    if (this.tower.fallen || this.over || y < TRAY_TOP || y > 1200) return;
     const slot = Math.max(0, Math.min(2, Math.floor(x / 240)));
     if (!this.tray[slot]) return;
     this.idle = 0;
@@ -140,7 +141,8 @@ export class Round {
     if (!f || f.mode !== 'lift') return;
     const { stage, tower } = this;
     const stone = this.tray[f.slot];
-    const want = Math.max(0, Math.min(1, (f.y0 - f.y) / Math.max(60, f.y0 - FREE)));
+    // The next stone can be picked up at once, but hovers in front until the last one has settled.
+    const want = Math.max(0, Math.min(tower.waiting ? 0.8 : 1, (f.y0 - f.y) / Math.max(60, f.y0 - FREE)));
     f.t = (f.t || 0) + Math.max(-dt * 7, Math.min(dt * 7, want - (f.t || 0)));
     const p = stage.point(f.x, Math.min(f.y, FREE + 60) - ABOVE);
     if (!f.inPlane) {
@@ -189,7 +191,7 @@ export class Round {
         sound.play('sfx_chime', 0.45, Math.min(1.9, 0.85 + e.streak * 0.12));
         haptic('success');
       }
-      if (e.stone.rare) {
+      if (e.stone.rare || e.stone.thing) {
         this.notify('kept', { stone: e.stone });
         sound.play('sfx_chime', 0.7, 1.5, 0);
       }

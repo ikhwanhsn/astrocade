@@ -3,6 +3,7 @@ import { DAY } from './deck.js';
 import { ICONS } from './icons.js';
 import { MINERALS } from './minerals.js';
 import { PLACES, PLACE_IDS } from './places.js';
+import { THINGS, THING_IDS } from './things.js';
 
 const el = (html) => {
   const t = document.createElement('template');
@@ -16,10 +17,18 @@ const tries = (left, all) => `<div class="tries">${Array.from({ length: all }, (
 export class Screens {
   constructor(root, act) {
     this.root = root;
-    root.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-do]');
-      if (b && !b.disabled) act(b.dataset.do, b.dataset.arg);
+    // Browsers send no click for a tap that follows a drag closely, so buttons answer to the finger itself.
+    const press = (b) => b && !b.disabled && act(b.dataset.do, b.dataset.arg);
+    const down = new Map();
+    root.addEventListener('pointerdown', (e) => down.set(e.pointerId, { b: e.target.closest('[data-do]'), x: e.clientX, y: e.clientY }));
+    root.addEventListener('pointerup', (e) => {
+      const d = down.get(e.pointerId);
+      down.delete(e.pointerId);
+      if (d?.b?.isConnected && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 60) press(d.b);
     });
+    root.addEventListener('pointercancel', (e) => down.delete(e.pointerId));
+    // Only the keyboard: its clicks count no presses.
+    root.addEventListener('click', (e) => !e.detail && press(e.target.closest('[data-do]')));
     this.clock = setInterval(() => this.tick(), 1000);
   }
 
@@ -96,10 +105,11 @@ export class Screens {
     f.classList.add('go');
   }
 
-  note(text, isNew) {
+  // held: this one anchored the tower.
+  note(text, isNew, held) {
     const n = this.root.querySelector('.note');
     if (!n) return;
-    n.innerHTML = `${isNew ? '<i>NEW</i>' : ''}<b></b>`;
+    n.innerHTML = `${isNew ? '<i>NEW</i>' : ''}<b></b>${held ? ICONS.anchor : ''}`;
     n.querySelector('b').textContent = text;
     n.classList.remove('go');
     void n.offsetWidth;
@@ -111,7 +121,7 @@ export class Screens {
     if (h) h.className = `hand ${kind || ''}`;
   }
 
-  result({ mode, cm, record, last, photo, finds, bar, opened, goals, medal, left, all, streak, tomorrow, canShare }) {
+  result({ mode, cm, record, last, photo, finds, next, shelf, bar, opened, goals, medal, left, all, streak, tomorrow, canShare }) {
     const again = mode === 'free' || left > 0;
     const node = el(`<div class="screen result">
       <div class="print"><div class="frame"></div><div class="cap"><b>${cm}<em>cm</em></b>${record && last ? '<i>BEST</i>' : ''}</div></div>
@@ -119,6 +129,7 @@ export class Screens {
       ${finds.length ? `<div class="finds">${finds.map((f) => `<div class="find" data-gem="${f}"></div>`).join('')}</div>` : ''}
       ${mode === 'daily' && !left ? `<div class="panel tomorrow"><div class="find dark" data-gem="${tomorrow}"></div><div><span>${ICONS.flame}${streak}</span><b class="countdown"></b></div></div>` : ''}
       ${mode === 'free' && bar ? `<div class="bar"><span>${opened ? ICONS.map : ICONS.lock}${bar.name}</span><div><i style="width:${bar.from}%"></i></div><small>${bar.text}</small></div>` : ''}
+      ${mode === 'free' && next ? `<button class="next" data-do="again"><div class="find dark" data-gem="${next}"></div><span>Next find<small>${shelf}</small></span></button>` : ''}
       <div class="dock"><div class="row">
         <button class="round" data-do="home" aria-label="Home">${ICONS.home}</button>
         ${again ? `<button class="primary" data-do="again">${ICONS.again}</button>` : '<button class="primary" data-do="play">Play</button>'}
@@ -144,9 +155,10 @@ export class Screens {
       <div class="dock">${left ? `${tries(left, all)}<button class="primary" data-do="start-daily">Start</button>` : '<button class="primary" data-do="play">Play</button>'}</div></div>`));
   }
 
-  stones(found) {
+  stones(minerals, things) {
+    const found = { ...minerals, ...things };
     const card = (id) => {
-      const m = MINERALS[id];
+      const m = MINERALS[id] || THINGS[id];
       const have = found[id];
       return `<div class="gem ${have ? '' : 'dark'}" data-gem="${id}"><span>${have ? m.name : m.days ? `${ICONS.flame}${m.days}` : ''}</span></div>`;
     };
@@ -154,8 +166,8 @@ export class Screens {
     const ids = Object.keys(MINERALS);
     return this.show(el(`<div class="screen sheet">
       <button class="round top left" data-do="home" aria-label="Back">${ICONS.back}</button>
-      <h2>${Object.keys(found).length}<em>/ ${ids.length}</em></h2>
-      <div class="scroll">${PLACE_IDS.map((p) => group(PLACES[p].name, ids.filter((id) => MINERALS[id].place === p))).join('')}${group('Streak', ids.filter((id) => MINERALS[id].days))}</div></div>`));
+      <h2>${Object.keys(found).length}<em>/ ${ids.length + THING_IDS.length}</em></h2>
+      <div class="scroll">${group('Washed up', THING_IDS)}${PLACE_IDS.map((p) => group(PLACES[p].name, ids.filter((id) => MINERALS[id].place === p))).join('')}${group('Streak', ids.filter((id) => MINERALS[id].days))}</div></div>`));
   }
 
   places({ current, isOpen, unlockAt, total, found }) {

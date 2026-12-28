@@ -1,6 +1,7 @@
 // Which stones are offered: free runs get harder as the tower grows, the daily set is the same for everyone.
 import { COMMON, MINERALS, ROCKTYPES } from './minerals.js';
 import { makeShape, seeded } from './shapes.js';
+import { STURDY, THINGS, THING_IDS, thingShape } from './things.js';
 
 export const DAY = 86400000;
 export const today = () => Math.floor(Date.now() / DAY);
@@ -15,8 +16,11 @@ const pick = (random, table) => {
 let serial = 0;
 const build = (form, type, seed, scale) => ({ id: ++serial, type, shape: makeShape(form, seed, scale), grip: MINERALS[type] ? 0.62 : 1, rare: !!MINERALS[type] });
 
+const wash = (id, scale) => ({ id: ++serial, type: id, thing: id, shape: thingShape(id, scale), grip: 1, weight: THINGS[id].weight });
+
 export class FreeDeck {
-  constructor({ place, rareChance = 0.12, stoneSize = 1, opening = [], seed = (Math.random() * 2 ** 32) >>> 0 }) {
+  // ready says whether a thing's pictures have loaded. thingGap: one deal in this many is a thing, 0 for never.
+  constructor({ place, rareChance = 0.12, stoneSize = 1, opening = [], thingGap = 3, ready = () => true, seed = (Math.random() * 2 ** 32) >>> 0 }) {
     this.random = seeded(seed);
     this.place = place;
     this.rareChance = rareChance;
@@ -24,13 +28,35 @@ export class FreeDeck {
     this.opening = opening;
     this.dealt = 0;
     this.dry = 0;
+    this.thingGap = thingGap;
+    this.ready = ready;
+    this.used = new Set();
+    this.thingAt = -Infinity;
   }
 
-  next(found = {}) {
+  // Things not yet collected come first and in order, so what the last result promised is what washes up.
+  thing(found) {
+    const left = THING_IDS.filter((id) => !this.used.has(id) && this.ready(id));
+    const easy = this.used.size ? [] : left.filter((t) => STURDY.includes(t));
+    const pool = easy.length ? easy : left;
+    const id = left.find((t) => !found[t]) || pool[Math.floor(this.random() * pool.length)];
+    if (id) this.used.add(id);
+    return id;
+  }
+
+  // odd: a thing is still waiting on the plank, so no second one comes.
+  next(found = {}, odd = false) {
     const { random } = this;
     const n = this.dealt++;
     const set = this.opening[n];
     if (set) return build(set.form, ROCKTYPES[set.type] ? set.type : 'granite', (random() * 2 ** 32) >>> 0, this.stoneSize);
+    if (this.thingGap && !odd && n - this.thingAt >= this.thingGap) {
+      const id = this.thing(found);
+      if (id) {
+        this.thingAt = n;
+        return wash(id, this.stoneSize);
+      }
+    }
     const late = Math.min(1, Math.max(0, (n - 4) / 16));
     const form = pick(random, [
       ['slab', 3 * (1 - late * 0.75)],

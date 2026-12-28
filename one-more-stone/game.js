@@ -23,6 +23,7 @@ function run(mode) {
       'Slips allowed': { key: 'tuning.slips', type: 'slider', min: 0, max: 5, step: 1 },
       'Stone size': { key: 'tuning.stoneSize', type: 'slider', min: 0.8, max: 1.2, step: 0.05 },
       'Mineral chance': { key: 'tuning.rareChance', type: 'slider', min: 0, max: 0.5, step: 0.02 },
+      'Odd things (every how many stones, 0 for none)': { key: 'tuning.thingGap', type: 'slider', min: 0, max: 8, step: 1 },
       'Daily tries': { key: 'dailyTries', type: 'slider', min: 1, max: 9, step: 1 },
       Music: { key: 'tuning.music', type: 'slider', min: 0, max: 1, step: 0.05 },
       Graphics: { key: 'tuning.quality', type: 'dropdown', options: [{ label: 'Automatic', value: 'auto' }, { label: 'Lightest', value: '0' }, { label: 'Light', value: '1' }, { label: 'Full', value: '2' }, { label: 'Sharpest', value: '3' }] },

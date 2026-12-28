@@ -41,12 +41,14 @@ export class Tower {
 
   place(stone, x, y, angle) {
     const body = this.world.createBody({ type: 'dynamic', position: new Vec2(x, y), angle, linearDamping: 0.15, angularDamping: 0.7 * this.t.steady });
-    body.createFixture({
-      shape: new Polygon(stone.shape.outline.map(([px, py]) => new Vec2(px, py))),
-      density: 1,
-      friction: this.t.grip * (stone.grip ?? 1),
-      restitution: 0.02,
-    });
+    for (const part of stone.shape.parts || [stone.shape.outline]) {
+      body.createFixture({
+        shape: new Polygon(part.map(([px, py]) => new Vec2(px, py))),
+        density: stone.weight ?? 1,
+        friction: this.t.grip * (stone.grip ?? 1),
+        restitution: 0.02,
+      });
+    }
     body.setUserData(stone);
     stone.body = body;
     this.stones.push(stone);
@@ -165,6 +167,7 @@ export class Tower {
         } else if (!this.fallen) {
           this.fallen = true;
           this.waiting = null;
+          for (const each of this.stones) each.body.setType('dynamic');
           this.events.push({ type: 'fall' });
         }
       }
@@ -194,6 +197,15 @@ export class Tower {
       w.stone.body.setLinearDamping(1.2);
       for (let f = w.stone.body.getFixtureList(); f; f = f.getNext()) f.setFriction(1.1);
     }
+    if (w.stone.thing) this.anchor(w.stone);
     this.events.push({ type: 'settled', stone: w.stone, centred, streak: this.streak, height: this.height });
+  }
+
+  // A thing set down safely anchors the tower: it and everything below it no longer moves, until the run ends.
+  // It also gives back one lost chance.
+  anchor(thing) {
+    this.slips = Math.min(this.t.slips, this.slips + 1);
+    const { y } = thing.body.getPosition();
+    for (const s of this.stones) if (s.settled && !s.lost && s.body.getPosition().y <= y) s.body.setType('static');
   }
 }
