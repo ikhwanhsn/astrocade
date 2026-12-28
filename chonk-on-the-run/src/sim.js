@@ -217,13 +217,15 @@ export class Sim {
       while (few.length < 3 && can.length) few.push(can.splice(Math.floor(this.rand() * can.length), 1)[0]); this.owed--; this.picks = few.map((type) => ({ type, t: 0 })); this.lineUp(); this.on('picks', this.picks);
     }
     const { picks } = this; if (!picks.length) return; for (const o of picks) o.t += dt; if (this.moon) return;
-    if (Math.hypot(picks[0].x + 3.9 - this.x, picks[0].z - this.z) > 17) this.lineUp();
+    if (Math.hypot(picks[picks.length >> 1].x - this.x, picks[0].z - this.z) > 17) this.lineUp();
     for (const o of picks) if (Math.hypot(o.x - this.x, o.z - this.z) < this.R * 0.7 + 1 && this.y < 3) { this.power[o.type] = this.has(o.type) + 1; this.picks = []; this.pickIn = 5; if (o.type === 'pan') this.panIn = 0; if (o.type === 'kitten') this.kits.push({ x: o.x, z: o.z, h: this.h, go: null, n: this.kits.length }); this.on('power', o); return; }
   }
   lineUp() {
-    let best = 1e9; let at = null;
-    for (const z of Math.sin(this.h) > 0.3 ? [7, 6, -10] : [-10, -9, 7]) for (const x of [0, 2.5, -2.5]) { const X = this.x + Math.cos(this.h) * 2.5 + x; const Z = this.z + z; let bad = Math.abs(x) * 0.05; for (const o of this.things) if (!this.fits(o.r)) for (const q of [-3.9, 0, 3.9]) bad += Math.max(0, o.r * o.hard + 0.9 - Math.hypot(o.x - X - q, o.z - Z)); if (bad < best - 0.01) { best = bad; at = [X, Z]; } }
-    this.picks.forEach((o, i) => { o.x = at[0] + (i - 1) * 3.9; o.z = at[1]; o.t = 0; });
+    const down = Math.sin(this.h) > 0.5; const gap = down ? 3.2 : 3.9; let best = 1e9; let x = 0; let z = 0; // less of the floor shows below the cat than above it
+    const hides = (o, X, Z) => o.type !== 'moon' && !this.fits(o.r) && [-gap, 0, gap].some((q) => Math.abs(o.x - X - q) < o.r + 0.8 && o.z - Z > -o.r - 0.9 && o.z - Z < o.r + 2.2);
+    for (const b of down ? [5, 5.8] : [-8, -7.2]) for (const a of [0, 1.5, -1.5]) { const X = this.x + Math.cos(this.h) * 2 + a; const Z = this.z + b; const n = this.things.filter((o) => hides(o, X, Z)).length + Math.abs(a) * 0.1; if (n < best) { best = n; x = X; z = Z; } }
+    for (const o of this.things) if (hides(o, x, z)) { o.gone = true; this.on('poof', o); } this.sweep(); // whatever still stands in the way goes up in smoke
+    this.picks.forEach((o, i) => { o.x = x + (i - 1) * gap; o.z = z; o.t = 0; });
   }
 
   use(dt) {

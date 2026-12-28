@@ -67,8 +67,9 @@ export class App {
     if (type === 'smack') { const far = Math.hypot(d.x - sim.x, d.z - sim.z); sound.smack(far); if (far < 12) { stage.puff(d.x, d.z, d.type === 'water' ? 3 : 7, 0.5, d.type === 'water' ? [0.5, 0.85, 1] : [1, 1, 1]); if (d.type === 'water') stage.burst(d.x, 0.3, d.z, 16, { colors: [[0.5, 0.85, 1], [0.9, 1, 1]], spin: false, size: 0.3 }); if (d.type === 'stomp') { stage.shake = Math.max(stage.shake, 0.6); stage.puff(d.x, d.z, 14, 0.8); } } }
     if (type === 'dodge') { sound.dodge(); const [x, y] = this.at(d); ui.pop(say('close'), x, y); this.buzz('tick'); }
     if (type === 'aim') sound.aim(); if (type === 'dash') sound.toss(); if (type === 'jet') sound.jet();
-    if (type === 'picks') { sound.treat(); ui.say(say('pick'), 2200); this.eye = 1.8; }
+    if (type === 'picks') { sound.treat(); ui.say(say('pick'), 2200, d[0].z < sim.z ? 'low' : ''); this.eye = 1.8; }
     if (type === 'power') { sound.power(); this.buzz('success'); stage.ring(d.x, d.z, 6, [0.4, 1, 0.75], 0.6); stage.burst(d.x, 1, d.z, 24, { speed: 7 }); if (d.type === 'kitten') sound.play('sfx_meow', 0.8, 200); this.eye = 0; ui.say(''); const { met } = this.data; const key = 'pw:' + d.type; if (met.includes(key)) { const [x, y] = this.at(d, 2.5); ui.pop(power(d.type)[0] + (sim.has(d.type) > 1 ? ' ×' + sim.has(d.type) : '!'), x, y, 'gold'); } else { met.push(key); this.strips.push({ type: d.type, power: { ...sim.power } }); } }
+    if (type === 'poof') stage.puff(d.x, d.z, 16, 1.1);
     if (type === 'zap') { sound.zap(); stage.zap(d); }
     if (type === 'toot') { sound.toot(); stage.puff(d.x, d.z, 10, 0.7, [0.7, 0.9, 0.35]); }
     if (type === 'stink') { const [x, y] = this.at(d, 3); ui.pop(say('stink'), x, y, 'gold'); sound.play('voice_ouch', 0.8, 2500); }
