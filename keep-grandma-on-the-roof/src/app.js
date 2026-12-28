@@ -32,11 +32,11 @@ export class App {
   // A new trip. Everyone from the last one stays at the sight; Grandma always finds someone to sit on.
   make(daily = null) {
     const d = this.data; const trip = daily ? daily.trip : d.trip; this.daily = daily; const crew = daily ? [daily.only, daily.only, daily.only] : [d.runs ? ['grandpa', 'hen', 'goat', 'strong', 'sumo'][(trip + d.runs) % Math.min(5, 1 + trip)] : 'grandpa']; if (!daily && lapOf(trip)) crew.push('goat');
-    this.sim = new Sim({ trip, seed: daily ? daily.seed : 1 + ((trip * 3 + (d.stars[trip] ? d.runs : 0)) % 97), tuning: this.config.tuning, car: d.car, start: crew, extra: this.config.extra[worldOf(trip).id] || [], ride: daily ? 0 : d.ride, only: daily ? daily.only : null, on: (type, x) => this.happen(type, x) }); this.drops = 0; this.stage.enter(this.sim); this.mark_ = this.data.best; this.beat = this.sim.ride > this.data.best;
+    this.sim = new Sim({ trip, seed: daily ? daily.seed : 1 + ((trip * 3 + (d.stars[trip] ? d.runs : 0)) % 97), tuning: this.config.tuning, car: d.car, start: crew, extra: this.config.extra[worldOf(trip).id] || [], ride: daily ? 0 : d.ride, only: daily ? daily.only : null, on: (type, x) => this.happen(type, x) }); this.drops = 0; this.stage.enter(this.sim); this.beat = this.sim.ride >= this.data.best; this.mark_ = this.beat ? 0 : this.data.best;
   }
   home() { this.state = 'home'; this.input.on = false; this.make(); this.ui.home(this.data, this.progress.today); this.sound.scene(false, true); this.sound.rate = 1; this.slow = 1; this.sound.motor(0); }
   // From standing to driving without a cut: the first touch is already the drive.
-  go(voice = 'voice_whee') { this.state = 'play'; this.sim.go = true; this.input.clear(); this.input.on = true; this.ui.play(this.sim, this.data.best); this.sound.scene(true); this.sound.horn(); this.sound.play(voice, 0.8, 0); this.buzz('success'); this.slow = 1; this.since = 0; const { met } = this.data; this.lesson = !met.includes('under'); }
+  go(voice = 'voice_whee') { this.state = 'play'; this.sim.go = true; this.input.clear(); this.input.on = true; this.ui.play(this.sim, this.mark_); this.sound.scene(true); this.sound.horn(); this.sound.play(voice, 0.8, 0); this.buzz('success'); this.slow = 1; this.since = 0; const { met } = this.data; this.lesson = !met.includes('under'); }
   pop(text, s, x, y = 2, cls = '') { const p = this.stage.spotOn(s, x, y); if (p[2] < 1) this.ui.pop(text, p[0], p[1], cls); }
   popCar(text, cls = 'gold') { this.pop(text, this.sim.s, this.sim.x, 3 + this.sim.tall * 0.8, cls); }
 
@@ -87,8 +87,8 @@ export class App {
   act(a, of) {
     if (!a) return; this.sound.start(); this.sound.tap(); this.buzz('tick'); if (this.editor) { this.editor.act(a, of); return; } this.still = true;
     if (a === 'pause') this.pause();
-    if (a === 'resume') { this.ui.play(this.sim, this.data.best); this.state = 'play'; this.input.clear(); this.input.on = true; this.sound.scene(true); this.hold = 0.5; }
-    if (a === 'again') { this.sim.again(); this.stage.fresh(); this.go('voice_again'); }
+    if (a === 'resume') { this.ui.play(this.sim, this.mark_); this.state = 'play'; this.input.clear(); this.input.on = true; this.sound.scene(true); this.hold = 0.5; }
+    if (a === 'again') { this.sim.again(); this.beat = !this.data.best; this.mark_ = this.data.best; this.stage.fresh(); this.go('voice_again'); }
     if (a === 'next') { if (this.outcome.daily) this.home(); else this.begin(); } if (a === 'retry') { const { trip } = this.sim; if (this.daily) this.begin(this.daily); else { if (this.state === 'pause') this.data.ride = 0; this.data.trip = trip; this.begin(); } }
     if (a === 'daily') this.begin(this.progress.today); if (a === 'trip') { this.data.trip = Number(of); this.begin(); }
     if (a === 'home') this.home(); if (a === 'settings') { this.from = 'home'; this.state = 'menu'; this.ui.pause(this.data.set, false); }
