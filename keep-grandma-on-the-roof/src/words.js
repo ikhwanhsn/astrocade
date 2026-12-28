@@ -1,0 +1,28 @@
+// Everything the game says, in English and Indonesian. Indonesian when the device is set to it.
+const ID = /^(id|in|ms|jv|su)\b/i.test((typeof navigator !== 'undefined' && (navigator.language || '')) || '');
+export const lang = ID ? 'id' : 'en';
+const T = {
+  logo: ['Keep Grandma', 'Jaga Nenek'], logo2: ['on the Roof!', 'di Atap!'],
+  hold: ['Hold and drag', 'Tahan dan geser'], under: ['Steer under her!', 'Setir ke bawahnya!'], straight: ['Drive straight!', 'Jalan lurus!'], pick: ['Pick a passenger!', 'Pilih penumpang!'], edge: ['Steer back!', 'Belok balik!'],
+  turbo: ['TURBO GRANDMA!', 'NENEK TURBO!'], saved: ['SAVED!', 'SELAMAT!'], near: ['Phew!', 'Fiuh!'], bonk: ['BONK!', 'GUBRAK!'], slip: ['GRANDMA!!', 'NENEK!!'], climbed: ['She’s back!', 'Naik lagi!'], air: ['WHEEE!', 'WIIII!'], caught: ['CAUGHT HER!', 'KETANGKAP!'], cow: ['A cow!?', 'Sapi!?'], roar: ['ROAR!', 'GRAAUR!'], toot: ['TOOT!', 'TOOT!'], tough: ['Didn’t feel it', 'Tak terasa'], armor: ['Bounced off!', 'Mental!'], record: ['NEW RECORD!', 'REKOR BARU!'],
+  over: ['You dropped Grandma!', 'Nenek jatuh!'], fine: ['She wants to go again', 'Dia minta lagi'], arrived: ['WE MADE IT!', 'SAMPAI!'], again: ['Again!', 'Lagi!'], next: ['Next', 'Lanjut'], best: ['Best', 'Rekor'], togo: ['{n} m to go', '{n} m lagi'], ride: ['Longest ride', 'Terjauh'],
+  s1: ['Arrived', 'Sampai'], s2: ['3 on board', '3 penumpang'], s3: ['Never fell', 'Tanpa jatuh'],
+  garage: ['Garage', 'Garasi'], list: ['Grandma’s wish list', 'Daftar keinginan Nenek'], board: ['Longest rides', 'Paling jauh'], settings: ['Settings', 'Setelan'], paused: ['Paused', 'Jeda'], go: ['Drive on', 'Lanjut'], ok: ['OK', 'Oke'], over2: ['Start this trip again', 'Ulang perjalanan'], none: ['Nobody yet', 'Belum ada'], rank: ['World rank', 'Peringkat'], today: ['Today', 'Hari ini'], done: ['Done today!', 'Beres hari ini!'], buy: ['Buy', 'Beli'], drive: ['Drive it', 'Pakai'], more: ['{n} more', 'Kurang {n}'], ready: ['New car!', 'Mobil baru!'],
+  greet: ['Greetings from', 'Salam dari'], fell: ['Grandma got off early', 'Nenek turun duluan'], share1: ['Grandma made it! {n} on the roof', 'Nenek sampai! {n} di atap'], share2: ['I dropped Grandma after {n} m', 'Nenek jatuh setelah {n} m'], shareText: ['Can you keep her on the roof?', 'Bisa jaga dia di atap?'],
+};
+export const say = (k, o = {}) => T[k][ID ? 1 : 0].replace(/\{(\w)\}/g, (_, x) => o[x]);
+// wish, short name
+const PLACES = {
+  hills: ['Picnic in the hills', 'Piknik di perbukitan', 'the hills', 'perbukitan'], pass: ['Climb a mountain', 'Naik gunung', 'the mountains', 'pegunungan'], jungle: ['See a waterfall', 'Lihat air terjun', 'the jungle', 'hutan rimba'], desert: ['Jump over a canyon', 'Lompati ngarai', 'the desert', 'gurun'], snow: ['Build a snowman', 'Bikin boneka salju', 'the snow', 'negeri salju'], volcano: ['Toast a marshmallow', 'Bakar marshmallow', 'the volcano', 'gunung api'],
+  city: ['Dance all night', 'Joget semalaman', 'the big city', 'kota besar'], park: ['Ride a roller coaster', 'Naik roller coaster', 'the fun park', 'taman hiburan'], dino: ['Pet a dinosaur', 'Elus dinosaurus', 'Dinosaur Valley', 'Lembah Dinosaurus'], sea: ['Wave at a whale', 'Sapa paus', 'the sea', 'laut'], sky: ['Touch a cloud', 'Pegang awan', 'the clouds', 'atas awan'], moon: ['Walk on the Moon', 'Jalan di Bulan', 'the Moon', 'Bulan'],
+};
+export const wish = (id) => PLACES[id][ID ? 1 : 0]; export const place = (id) => PLACES[id][ID ? 3 : 2];
+const RIDERS = {
+  grandpa: ['Grandpa', 'Kakek', 'Asleep. Pays well', 'Tidur. Bayar mahal'], hen: ['Hen', 'Ayam', 'Lays golden eggs', 'Bertelur emas'], goat: ['Goat', 'Kambing', 'Eats what you hit', 'Makan yang ditabrak'], strong: ['Strongwoman', 'Si Kuat', 'Holds the pile steady', 'Tumpukan lebih kokoh'], tuba: ['Tuba man', 'Peniup tuba', 'Toots traffic away', 'Mengusir kendaraan'], acrobat: ['Acrobat', 'Akrobat', 'Catches Grandma once', 'Sekali tangkap Nenek'], sumo: ['Sumo', 'Sumo', 'Takes an extra bump', 'Tahan satu benturan'], balloon: ['Balloon girl', 'Gadis balon', 'Floaty jumps', 'Lompat melayang'],
+  penguin: ['Penguin', 'Penguin', 'No slipping on ice', 'Anti licin di es'], octopus: ['Octopus', 'Gurita', 'Pulls Grandma up fast', 'Cepat tarik Nenek'], robot: ['Robot', 'Robot', 'Coin magnet', 'Magnet koin'], giraffe: ['Giraffe', 'Jerapah', 'Tall! Coins ×2', 'Tinggi! Koin ×2'], dino: ['Baby dino', 'Dino kecil', 'Roars rocks away', 'Mengaum, batu minggir'], astro: ['Astronaut', 'Astronaut', 'Longer turbo', 'Turbo lebih lama'], alien: ['Alien', 'Alien', 'Thrills Grandma', 'Bikin Nenek girang'], cow: ['Cow', 'Sapi', 'Just wanted a ride', 'Cuma mau nebeng'],
+};
+export const rider = (id) => RIDERS[id][ID ? 1 : 0]; export const perk = (id) => RIDERS[id][ID ? 3 : 2];
+const CARS = { car: ['Tiny car', 'Mobil mungil', 'Does its best', 'Berusaha keras'], tub: ['Bathtub', 'Bak mandi', 'Slides. Fills turbo faster', 'Licin. Turbo cepat penuh'], van: ['Ice cream van', 'Mobil es krim', 'Pulls in coins', 'Menarik koin'], tractor: ['Tractor', 'Traktor', 'Steady. Crushes crates', 'Kokoh. Lindas peti'], sofa: ['Sofa', 'Sofa', 'Bouncy. Big jumps', 'Empuk. Lompat tinggi'], monster: ['Big wheels', 'Roda raksasa', 'First bump is free', 'Benturan pertama gratis'], duck: ['Giant duck', 'Bebek raksasa', 'Floats over gaps', 'Mengapung di jurang'], bed: ['Rocket bed', 'Kasur roket', 'Longest turbo', 'Turbo terlama'] };
+export const carName = (id) => CARS[id][ID ? 1 : 0]; export const carPerk = (id) => CARS[id][ID ? 3 : 2];
+export const comma = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ID ? '.' : ',');
+export const page = () => { document.documentElement.lang = lang; document.title = say('logo') + ' ' + say('logo2'); };
