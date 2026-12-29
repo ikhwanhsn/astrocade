@@ -34,6 +34,8 @@ export class Stage {
     this.n = list.length; const spots = SEATS[this.n]; list.forEach((w, i) => { const a = new Animal(w.fool === 'toy' ? TOYS[w.uid % TOYS.length] : w.id, { fool: w.fool, gold: w.gold, over: looks[w.id] || null }); const s = spots[i]; a.full = s[3] * (w.boss ? 1.3 : 1) * (w.boss ? 1 + (big - 1) * 0.4 : big); a.size = a.full; a.seat = i; a.home = s; a.pos = [s[0], s[1] + 5.5, s[2]]; a.fall = 0; a.delay = i * 0.07; a.boss = w.boss; a.act(0.001, { mood: 'in', m: 0 }); this.scene.add(a.root); this.here.set(w.uid, a); this.seats[i].at = s; a.detail(Math.round(this.shells * (this.n === 1 ? 1 : this.n === 2 ? 0.68 : 0.5))); if (w.gold) a.own.uTintA.value = 0.72; });
     this.boss = list.some((w) => w.boss);
   }
+  // The title opens with somebody already there
+  settle() { this.slide = 0; for (const a of this.here.values()) { a.pos[1] = a.home[1] + 0.35; a.delay = 0; } }
   of(w) { return this.here.get(w.uid); }
   land(a, big) { const s = this.seats[a.seat]; s.v -= big ? 5 : 3; a.sq = -0.3; a.sqv = 0; if (big) this.shake = 1; }
   spring(w, dir) { const a = this.of(w); if (!a) return; const s = this.seats[a.seat]; s.v += 16; a.flung = true; a.vel = [dir * 3.4, 11, 1.5]; a.wspin = -dir * 11; }

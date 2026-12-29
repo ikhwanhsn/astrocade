@@ -36,7 +36,7 @@ export class App {
     this.daily = daily; this.stage.clear(); this.fresh = !daily && !d.runs; this.sim = new Sim({ seed: daily ? daily.seed : 1 + Math.floor(Math.random() * 1e9), place, perks, mod: daily ? daily.mod : 'normal', tuning: this.config.tuning, first: this.fresh, guests: daily || this.fresh ? [] : this.unmet(place), bosses: daily || this.fresh ? [] : PLACES.slice(0, d.far + 1).map((p) => p.boss), on: (type, x) => this.happen(type, x) }); this.shot = null; this.stage.hand.bandage(0); this.best0 = d.best; this.told = 0; this.goal = false;
   }
   unmet(place) { const near = PLACES.slice(0, place + 1).flatMap((p) => p.cast); return [...new Set(PLACES.flatMap((p) => p.cast))].filter((id) => !near.includes(id) && !this.data.seen.includes(id)); }
-  home() { this.state = 'home'; this.since = 0; this.still(); this.make(); this.ahead(this.sim.place); for (let i = 0; i < 6; i++) this.sim.step(0.02, null); this.ui.home(this.data, this.progress.today); this.sound.scene(false, true); }
+  home() { this.state = 'home'; this.since = 0; this.still(); this.make(); this.ahead(this.sim.place); for (let i = 0; i < 6; i++) this.sim.step(0.02, null); this.stage.settle(); this.ui.home(this.data, this.progress.today); this.sound.scene(false, true); }
   go() { this.state = 'play'; this.since = 0; this.ui.play(this.sim); this.sound.scene(true); }
   begin(daily = null) { this.make(daily); this.go(); }
 
