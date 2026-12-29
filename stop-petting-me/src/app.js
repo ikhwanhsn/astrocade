@@ -142,7 +142,7 @@ export class App {
     if (a === 'share') { const o = this.outcome; Promise.resolve().then(() => window.lib.share && window.lib.share({ image: this.share(), title: o.caption.slice(0, 48), description: say('shareText'), text: say('shareText') })).catch(() => {}); }
   }
   // Draws fewer dots and shorter fur when a phone cannot keep up
-  pace(dt) { if (!this.auto || document.hidden) return; this.times.push(dt); if (this.times.length < 50) return; const avg = this.times.reduce((x, y) => x + y, 0) / this.times.length; this.times = []; const k = this.stage.k; if (avg > 1 / 42 && k > 0.55) this.stage.quality(Math.max(0.55, k - 0.15)); }
+  pace(dt) { if (!this.auto || document.hidden) return; this.times.push(dt); if (this.times.length < 30) return; const avg = this.times.reduce((x, y) => x + y, 0) / this.times.length; this.times = []; const k = this.stage.k; if (avg > 1 / 42 && k > 0.55) this.stage.quality(Math.max(0.55, k - (avg > 1 / 26 ? 0.3 : 0.15))); }
   stop() { this.gone = true; cancelAnimationFrame(this.raf); this.still(); this.input.stop(); this.ui.stop(); this.sound.stop(); if (this.editor) this.editor.close(); document.removeEventListener('visibilitychange', this.hide); window.removeEventListener('pointerup', this.wake); window.removeEventListener('keydown', this.wake); window.removeEventListener('keydown', this.esc); if (this.stage) this.stage.stop(); }
 }
 export { KINDS, kindName };
