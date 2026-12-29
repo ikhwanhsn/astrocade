@@ -35,7 +35,7 @@ export class Stage {
     this.boss = list.some((w) => w.boss);
   }
   // The title opens with somebody already there
-  settle() { this.slide = 0; for (const a of this.here.values()) { a.pos[1] = a.home[1] + 0.35; a.delay = 0; } }
+  settle() { this.slide = 0; for (const a of this.here.values()) { a.fall = 0.42; a.delay = 0; } }
   of(w) { return this.here.get(w.uid); }
   land(a, big) { const s = this.seats[a.seat]; s.v -= big ? 5 : 3; a.sq = -0.3; a.sqv = 0; if (big) this.shake = 1; }
   spring(w, dir) { const a = this.of(w); if (!a) return; const s = this.seats[a.seat]; s.v += 16; a.flung = true; a.vel = [dir * 3.4, 11, 1.5]; a.wspin = -dir * 11; }
