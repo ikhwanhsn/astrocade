@@ -1,5 +1,6 @@
 // Ties the rules, the scene, the sound and the screens together.
 import { Editor } from './editor.js';
+import { KINDS, pickHat } from './hats.js';
 import { Input } from './input.js';
 import { DAILY, Progress } from './progress.js';
 import { CARS, RIDERS } from './riders.js';
@@ -8,7 +9,7 @@ import { Sound } from './sound.js';
 import { CONFETTI, Stage } from './stage.js';
 import { UI } from './ui.js';
 import { WORLDS, lapOf, worldOf } from './worlds.js';
-import { comma, page, place, say } from './words.js';
+import { comma, hatName, page, place, say } from './words.js';
 
 const AUTO = 7;
 export class App {
@@ -32,7 +33,7 @@ export class App {
   // A new trip. Everyone from the last one stays at the sight; Grandma always finds someone to sit on.
   make(daily = null) {
     const d = this.data; const trip = daily ? daily.trip : d.trip; this.daily = daily; const crew = daily ? [daily.only, daily.only, daily.only] : [d.runs ? ['grandpa', 'hen', 'goat', 'strong', 'sumo'][(trip + d.runs) % Math.min(5, 1 + trip)] : 'grandpa']; if (!daily && lapOf(trip)) crew.push('goat');
-    this.sim = new Sim({ trip, seed: daily ? daily.seed : 1 + ((trip * 3 + (d.stars[trip] ? d.runs : 0)) % 97), tuning: this.config.tuning, car: d.car, start: crew, extra: this.config.extra[worldOf(trip).id] || [], ride: daily ? 0 : d.ride, only: daily ? daily.only : null, streak: daily ? 1 : d.streak, on: (type, x) => this.happen(type, x) }); this.drops = 0; this.stage.enter(this.sim); this.beat = this.sim.ride >= this.data.best; this.mark_ = this.beat ? 0 : this.data.best;
+    this.sim = new Sim({ trip, seed: daily ? daily.seed : 1 + ((trip * 3 + (d.stars[trip] ? d.runs : 0)) % 97), tuning: this.config.tuning, car: d.car, start: crew, extra: this.config.extra[worldOf(trip).id] || [], ride: daily ? 0 : d.ride, only: daily ? daily.only : null, streak: daily ? 1 : d.streak, hats: daily ? [] : d.tower, on: (type, x) => this.happen(type, x) }); this.sim.base = d.wear; this.drops = 0; this.stage.enter(this.sim); this.beat = this.sim.ride >= this.data.best; this.mark_ = this.beat ? 0 : this.data.best;
   }
   home() { this.state = 'home'; this.input.on = false; this.make(); this.ui.home(this.data, this.progress.today); this.sound.scene(false, true); this.sound.rate = 1; this.slow = 1; this.sound.motor(0); }
   // From standing to driving without a cut: the first touch is already the drive.
@@ -61,24 +62,33 @@ export class App {
     if (type === 'calm') sound.rate = 1;
     if (type === 'board') { sound.board(); if (d.id === 'cow') sound.moo(); if (d.id === 'hen') sound.cluck(); ui.joined(d.id); this.slow = d.how === 'scoop' ? 0.35 : 0.6; if (d.how === 'scoop') this.popCar(say('cow')); this.buzz('success'); if (!met.includes(d.id)) met.push(d.id); if (!met.includes('gate') && d.how === 'gate') met.push('gate'); }
     if (type === 'streak') { this.popCar(say('neat') + ' ×' + sim.streak); sound.star(Math.min(2, sim.streak - 2)); this.buzz('success'); }
+    if (type === 'wish') { ui.wish(d); sound.hop(4); this.buzz('tick'); this.next = pickHat(sim.road.world.id, this.data.hats, sim.hats[sim.hats.length - 1], Math.random); stage.hat(this.next); }
+    if (type === 'nearly') ui.left(d.n); if (type === 'sulk') ui.wish(d, 'no');
+    if (type === 'granted') this.dress(d);
     if (type === 'egg') { sound.cluck(); this.popCar('+3', 'small'); } if (type === 'toot') { sound.tuba(); this.popCar(say('toot')); } if (type === 'thud') { const far = d.o.s - sim.s; if (far < 60) { sound.thud(Math.max(0.2, 1 - far / 60)); stage.boom(d.o, 8, { colors: [stage.look.land[1], [1, 1, 1]], shape: 1, size: 0.6 }); stage.shake = Math.max(stage.shake, 0.3); } }
     if (type === 'whale') sound.moo(); if (type === 'teeter') { sound.play('voice_whoa', 0.9, 2500); this.buzz('warning'); } if (type === 'back') { sound.saved(); this.popCar(say('saved')); }
     if (type === 'point') { this.progress.save(); } if (type === 'over') this.lost(d.why); if (type === 'arrive') this.arrived();
   }
 
+  // A wish came true: a hat falls out of the sky onto the pile on her head.
+  dress({ pay }) {
+    const { sim, stage, sound, ui, data } = this; const id = this.next; const fresh = !data.hats.includes(id); sim.hats.push(id); if (fresh) data.hats.push(id); data.most = Math.max(data.most, sim.hats.length); stage.drop = 0; ui.wish(null); sound.wish(sim.hats.length); sound.play('voice_whee', 0.8, 5000); this.buzz('success');
+    if (fresh) ui.hatOn(id, data.hats.length); this.popCar((fresh ? '' : hatName(id) + ' ') + '+' + pay); const h = stage.head; stage.burst(h.x, h.y + 1.2, h.z, 22, { speed: 6, colors: CONFETTI, size: 0.32, life: 0.9, shape: 4, ...stage.along(sim.v) });
+  }
+
   lost(why) {
-    const { sim, stage, sound } = this; this.state = 'falling'; this.since = 0; this.drops++; this.input.clear(); this.input.on = false; this.ui.hint(''); this.ui.thumb(null); sound.over(); sound.play('voice_help', 1, 900); sound.scene(false, true); sound.rate = 1; this.slow = 0.35; this.shot = null; this.buzz('error');
+    const { sim, stage, sound } = this; this.hatsLost = sim.hats.length; stage.scatter(sim); this.ui.wish(null); this.state = 'falling'; this.since = 0; this.drops++; this.input.clear(); this.input.on = false; this.ui.hint(''); this.ui.thumb(null); sound.over(); sound.play('voice_help', 1, 900); sound.scene(false, true); sound.rate = 1; this.slow = 0.35; this.shot = null; this.buzz('error');
     const p = sim.road.at(sim.s, sim.x); const f = stage.along(sim.v * 0.55); const out = why === 'edge' ? Math.sign(sim.x) * 3 : 0; const side = [Math.cos(p.a), Math.sin(p.a)]; let y = sim.y + stage.roof;
     if (why !== 'rope') { for (const q of sim.pile) { const w = out + (Math.random() - 0.5) * 7; stage.doll(q.id, p.x + side[0] * q.u, y, p.z + side[1] * q.u, f.vx + side[0] * w, 11 + Math.random() * 5, f.vz + side[1] * w); y += q.h; } }
     const w = sim.tow; const g = sim.mode === 'tow' ? sim.road.at(sim.s - w.back, w.x) : p; const doll = stage.doll('grandma', g.x, sim.mode === 'tow' ? g.y + w.y + 0.3 : y, g.z, f.vx * (sim.mode === 'tow' ? 0.6 : 1) + side[0] * out, 13, f.vz * (sim.mode === 'tow' ? 0.6 : 1) + side[1] * out); if (why === 'rope') doll.floor = g.y + 0.1; stage.over = doll;
   }
   // The end of a ride, whatever stopped it, counts for the longest one.
   record() { const m = Math.floor(this.sim.ride); if (this.daily || m <= this.data.best) return false; this.data.best = m; this.ranked = null; Promise.resolve().then(() => window.lib.addPlayerScoreToLeaderboard(m)).then((r) => { this.ranked = r && r.userRank; }).catch((e) => window.lib.log('score not sent: ' + e.message)); return true; }
-  fell() { const { sim, data } = this; const had = data.best; const record = this.record(); data.ride = 0; data.streak = 1; data.runs++; this.state = 'fell'; this.since = 0; this.outcome = { kind: 'fell', ride: Math.floor(sim.ride), best: had, record, left: Math.max(1, Math.ceil(sim.road.end - sim.s)) }; this.progress.save(); this.ui.fell(this.outcome); }
+  fell() { const { sim, data } = this; const had = data.best; const record = this.record(); if (!this.daily) data.tower = []; data.ride = 0; data.streak = 1; data.runs++; this.state = 'fell'; this.since = 0; this.outcome = { kind: 'fell', ride: Math.floor(sim.ride), best: had, record, hats: this.hatsLost, most: data.most, left: Math.max(1, Math.ceil(sim.road.end - sim.s)) }; this.progress.save(); this.ui.fell(this.outcome); }
 
   arrived() {
-    const { sim, data, stage } = this; this.state = 'arrive'; this.since = 0; this.input.clear(); this.input.on = false; this.sound.win(); this.sound.play('sfx_cheer', 0.9); this.sound.play('voice_made', 1, 0); this.sound.rate = 1; this.ui.hint(''); this.ui.say(say('arrived'), 1800, 'huge'); this.buzz('success'); if (sim.mode !== 'roof') { sim.mode = 'roof'; sim.top = sim.layer('grandma'); } sim.turbo = 0; stage.party = 1; for (let i = 0; i < 5; i++) { const [x, y, z] = stage.at(sim.s + 6 + i * 4, (i % 2 ? 1 : -1) * 4, 3); stage.burst(x, y, z, 24, { speed: 8, colors: CONFETTI, size: 0.36, life: 2.2, drop: 7, drag: 1.4 }); }
-    const trip = sim.trip; const stars = 1 | (sim.pile.length >= 3 ? 2 : 0) | (this.drops || sim.falls ? 0 : 4); const fare = sim.pile.reduce((n, p) => n + (p.id === 'grandpa' ? 25 : 10), 0) * sim.streak; const earned = sim.coins + fare + (this.daily ? DAILY : 0); this.record(); data.coins += earned; data.runs++; if (this.daily) data.day = this.daily.on; else { data.stars[trip] = (data.stars[trip] || 0) | stars; data.far = Math.max(data.far, trip + 1); data.trip = trip + 1; data.ride = Math.floor(sim.ride); data.streak = sim.streak; }
+    const { sim, data, stage } = this; this.state = 'arrive'; this.since = 0; this.input.clear(); this.input.on = false; this.sound.win(); this.sound.play('sfx_cheer', 0.9); this.sound.play('voice_made', 1, 0); this.sound.rate = 1; this.ui.hint(''); this.ui.wish(null); this.ui.say(say('arrived'), 1800, 'huge'); this.buzz('success'); if (sim.mode !== 'roof') { sim.mode = 'roof'; sim.top = sim.layer('grandma'); } sim.turbo = 0; stage.party = 1; for (let i = 0; i < 5; i++) { const [x, y, z] = stage.at(sim.s + 6 + i * 4, (i % 2 ? 1 : -1) * 4, 3); stage.burst(x, y, z, 24, { speed: 8, colors: CONFETTI, size: 0.36, life: 2.2, drop: 7, drag: 1.4 }); }
+    const trip = sim.trip; const stars = 1 | (sim.pile.length >= 3 ? 2 : 0) | (this.drops || sim.falls ? 0 : 4); const fare = sim.pile.reduce((n, p) => n + (p.id === 'grandpa' ? 25 : 10), 0) * sim.streak; const earned = sim.coins + fare + (this.daily ? DAILY : 0); this.record(); data.coins += earned; data.runs++; if (this.daily) data.day = this.daily.on; else { data.stars[trip] = (data.stars[trip] || 0) | stars; data.far = Math.max(data.far, trip + 1); data.trip = trip + 1; data.ride = Math.floor(sim.ride); data.streak = sim.streak; data.tower = sim.hats.slice(-99); }
     this.outcome = { kind: 'card', trip, stars, earned, coins: data.coins, car: this.progress.nextCar(), riders: sim.pile.length, daily: !!this.daily, ride: Math.floor(sim.ride) }; this.progress.save();
   }
   // Copies the scene out of the canvas in the same breath as it is drawn
@@ -88,9 +98,10 @@ export class App {
   act(a, of) {
     if (!a) return; this.sound.start(); this.sound.tap(); this.buzz('tick'); if (this.editor) { this.editor.act(a, of); return; } this.still = true;
     if (a === 'pause') this.pause();
-    if (a === 'resume') { this.ui.play(this.sim, this.mark_); this.state = 'play'; this.input.clear(); this.input.on = true; this.sound.scene(true); this.hold = 0.5; }
+    if (a === 'resume') { this.ui.play(this.sim, this.mark_); this.ui.wish(this.sim.whim); this.state = 'play'; this.input.clear(); this.input.on = true; this.sound.scene(true); this.hold = 0.5; }
     if (a === 'again') { this.sim.again(); this.beat = !this.data.best; this.mark_ = this.data.best; this.stage.fresh(); this.go('voice_again'); }
-    if (a === 'next') { if (this.outcome.daily) this.home(); else this.begin(); } if (a === 'retry') { const { trip } = this.sim; if (this.daily) this.begin(this.daily); else { if (this.state === 'pause') { this.data.ride = 0; this.data.streak = 1; } this.data.trip = trip; this.begin(); } }
+    if (a === 'next') { if (this.outcome.daily) this.home(); else this.begin(); } if (a === 'retry') { const { trip } = this.sim; if (this.daily) this.begin(this.daily); else { if (this.state === 'pause') { this.data.ride = 0; this.data.streak = 1; this.data.tower = []; } this.data.trip = trip; this.begin(); } }
+    if (a === 'hats') { this.leave(); this.state = 'menu'; this.sheet = this.stage.sheet(KINDS.filter((id) => this.data.hats.includes(id)), 4, 140); this.ui.hats(this.data, this.sheet); } if (a === 'wear') { this.data.wear = this.data.wear === of ? '' : of; this.sim.base = this.data.wear; this.progress.save(); this.ui.hats(this.data, this.sheet); this.ui.screen.querySelector('.panel').classList.add('still'); this.ui.screen.querySelector('.veil').classList.add('still'); }
     if (a === 'daily') this.begin(this.progress.today); if (a === 'trip') { this.data.trip = Number(of); this.begin(); }
     if (a === 'home') this.home(); if (a === 'settings') { this.from = 'home'; this.state = 'menu'; this.ui.pause(this.data.set, false); }
     if (a === 'flip') { this.data.set[of] = !this.data.set[of]; this.apply(); this.progress.save(); this.ui.pause(this.data.set, this.state === 'pause', true); if (of === 'buzz') this.buzz('thud'); }
@@ -120,7 +131,7 @@ export class App {
     const { stage, sim, ui } = this; if (this.state === 'edit') { this.editor.draw(dt); return; } this.since += dt; let speed = 1; let idle = false;
     if (this.state === 'play') {
       this.slow += (1 - this.slow) * Math.min(1, dt * (this.slow < 0.5 ? 2.2 : 3.4)); speed = this.slow; if (this.hold > 0) { this.hold -= dt; speed = 0; }
-      const want = this.input.want(sim.x, sim.r_ ? sim.r_.w : 4.6, dt * speed); if (this.since < 2.5 && this.input.id === null) want.on = true; if (speed) sim.step(dt * speed, want); if (this.state === 'play') { this.teach(); ui.tick(sim, this.mark_); this.sound.motor(sim.v); if (!this.beat && this.mark_ && sim.ride > this.mark_ && !this.daily) { this.beat = true; ui.say(say('record'), 1300, 'huge'); this.sound.win(); } }
+      const want = this.input.want(sim.x, sim.r_ ? sim.r_.w : 4.6, dt * speed); if (this.since < 2.5 && this.input.id === null) want.on = true; if (speed) sim.step(dt * speed, want); if (this.state === 'play') { this.teach(); ui.tick(sim, this.mark_); const { head } = stage; if (sim.whim) { const [hx, hy] = stage.spot(head.x, head.y, head.z); ui.wishAt(hx, hy); } this.sound.motor(sim.v); if (!this.beat && this.mark_ && sim.ride > this.mark_ && !this.daily) { this.beat = true; ui.say(say('record'), 1300, 'huge'); this.sound.win(); } }
     } else if (this.state === 'falling') { speed = this.since < 0.9 ? 0.4 : 0.8; sim.step(dt * speed, null); if (!this.shot && this.since > 1.6) this.shot = this.snap(592, 640, 0.5, 0.42, 0.95); if (this.since > 2) this.fell(); } else if (this.state === 'fell') { speed = 0.7; }
     else if (this.state === 'arrive') { sim.step(dt, null); this.sound.motor(sim.v > 1 ? sim.v : 0); if (this.since > 2.9) { this.photo = this.snap(570, 490, 0.5, 0.47, 1); this.state = 'card'; this.still = false; const d = document.createElement('div'); d.className = 'flash'; ui.pops.append(d); this.card(); ui.pops.append(d); setTimeout(() => d.remove(), 500); [0, 1, 2].forEach((i) => { if (this.outcome.stars & [1, 2, 4][i]) setTimeout(() => this.sound.star(i), 400 + i * 280); }); this.sound.scene(false, true); } }
     else if (this.state === 'card') { sim.step(dt, null); if (!this.still && !this.outcome.daily) { ui.auto(Math.min(1, this.since / AUTO)); if (this.since > AUTO) this.act('next'); } else ui.auto(0); }

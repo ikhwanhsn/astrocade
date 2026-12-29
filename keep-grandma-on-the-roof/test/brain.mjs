@@ -8,7 +8,7 @@ export const SKILLS = {
   good: { late: 0.26, far: 1.25, judge: 0.2, miss: 0.01, hand: 10, think: 0.12, slip: 0.12 },
 };
 function imagine(s) {
-  const c = Object.create(Object.getPrototypeOf(s)); Object.assign(c, s); c.on = () => {}; c.pile = s.pile.map((p) => ({ ...p })); c.top = { ...s.top }; c.tow = { ...s.tow }; c.r_ = { ...s.r_ }; c.r2_ = { ...s.r2_ }; c.flying = []; c.rand = () => 0.5; c.meet = () => {}; c.stops = () => {}; c.coin = () => {}; return c;
+  const c = Object.create(Object.getPrototypeOf(s)); Object.assign(c, s); c.on = () => {}; c.pile = s.pile.map((p) => ({ ...p })); c.top = { ...s.top }; c.tow = { ...s.tow }; c.r_ = { ...s.r_ }; c.r2_ = { ...s.r2_ }; c.flying = []; c.rand = () => 0.5; c.meet = () => {}; c.stops = () => {}; c.coin = () => {}; c.wishes = () => {}; c.whim = null; return c;
 }
 export function thumb(skill, rand) {
   const k = SKILLS[skill]; let aim = 0; let on = true; let think = 0; let clock = 0; let hand = 0; let off = 0; let queue = []; const wide = [0, -0.6, 0.6, -1.5, 1.5, -2.8, 2.8];
@@ -23,9 +23,10 @@ export function thumb(skill, rand) {
         for (let i = 1; i <= n; i++) {
           const t = clock + i * H; const [, qx, qo] = i * H < k.late ? now(queue, t) : [0, x, go]; h += Math.max(-k.hand * H, Math.min(k.hand * H, qx - h)); c.step(H, { on: qo, x: h });
           if (c.mode === 'roof') cost += c.lean ** 4 * 0.35; else if (sim.mode === 'roof') { cost += 14; break; } else cost += Math.max(0, Math.abs(c.tow.x - c.x) - 1.3) * 0.8; if (c.over_) { cost += 40; break; }
-          for (const o of items) { if (o.blind) continue; const kind = THINGS[o.type]; const T = i * H; const os = o.s + (o.go || 0) * T; const ox = o.x + (o.sweep ? o.dir * 4.6 * T : 0) + (o.walk || 0) * T; if (Math.abs(os - c.s) > kind.hl + 1.6) continue; const gap = Math.abs(ox - c.x) - kind.hw - 0.95; if (o.type === 'ramp' || o.type === 'bouncer' || o.type === 'cow') { if (gap < 0) cost -= 0.25; } else if (gap < 0.25 && c.y - c.r_.y < kind.tall) cost += kind.hard ? 2.5 : 0.5; }
+          for (const o of items) { if (o.blind) continue; const kind = THINGS[o.type]; const T = i * H; const want = sim.whim && sim.whim.at.includes(o); const os = o.s + (o.go || 0) * T; const ox = o.x + (o.sweep ? o.dir * 4.6 * T : 0) + (o.walk || 0) * T; if (Math.abs(os - c.s) > kind.hl + 1.6) continue; const gap = Math.abs(ox - c.x) - kind.hw - 0.95; if (o.type === 'ramp' || o.type === 'bouncer' || o.type === 'cow') { if (gap < 0) cost -= want ? 1 : 0.25; } else if (want && sim.whim.kind === 'crash') { if (gap < 0) cost -= 0.8; } else if (gap < 0.25 && c.y - c.r_.y < kind.tall) cost += kind.hard ? 2.5 : 0.5; }
         }
         for (let i = sim.cn; i < sim.road.coins.length && sim.road.coins[i].s < sim.s + 18; i++) if (Math.abs(sim.road.coins[i].x - x) < 1.2) cost -= 0.06;
+        if (sim.whim && sim.whim.kind !== 'near') for (const o of sim.whim.at.slice(0, 9)) if (!o.got && !o.hit && o.s > sim.s && o.s < sim.s + 40) { cost += Math.min(4, Math.abs(o.x - x)) * (sim.whim.kind === 'coins' ? 0.12 : 0.5); if (sim.whim.kind !== 'coins') break; }
         if (cost < best) { best = cost; aim = x; on = go; }
       }
     }

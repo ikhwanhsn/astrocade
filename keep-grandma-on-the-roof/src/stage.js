@@ -2,7 +2,8 @@
 import * as T from '../vendor/three.js';
 import { CAST } from './cast.js';
 import { buildLand, wavy } from './ground.js';
-import { Kit, ball, pill } from './kit.js';
+import { HATS, model } from './hats.js';
+import { Kit, ball, cone, pill, rod } from './kit.js';
 import { lookOf } from './look.js';
 import * as M from './models.js';
 import { randomizer } from './road.js';
@@ -14,7 +15,7 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)); const mix = (a, 
 const rgb = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
 const m1 = new T.Matrix4(); const m2 = new T.Matrix4(); const m3 = new T.Matrix4(); const m4 = new T.Matrix4(); const q1 = new T.Quaternion(); const e1 = new T.Euler(0, 0, 0, 'YXZ'); const v1 = new T.Vector3(); const v2 = new T.Vector3(); const v3 = new T.Vector3(); const v4 = new T.Vector3(); const v5 = new T.Vector3(); const v6 = new T.Vector3(); const v7 = new T.Vector3(); const UP = new T.Vector3(0, 1, 0);
 const pose = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx, out = m2) => out.compose(v1.set(x, y, z), q1.setFromEuler(e1.set(rx, ry, rz)), v2.set(sx, sy, sz));
-const NONE = {};
+const NONE = {}; const m5 = new T.Matrix4(); const HEAD = 0.62; const SHOWN = 9;
 export const CONFETTI = [[1, 0.35, 0.48], [1, 0.8, 0.25], [0.4, 0.8, 1], [0.6, 0.45, 1], [0.45, 0.88, 0.5]];
 
 // Many copies of a model in one draw call, refilled every frame.
@@ -57,8 +58,8 @@ export class Stage {
     this.white = part((k) => k.add(ball(12, 9), 0xffffff, { size: [1, 1, 0.6] }), 60, { line: false }); this.pupil = part((k) => k.add(ball(8, 6), 0x1e1626, { size: [1, 1, 0.5], glow: 1 }).add(ball(6, 5), 0xffffff, { at: [-0.3, 0.35, 0.42], size: 0.3, glow: 1 }), 60, { line: false }); this.lid = part((k) => k.add(ball(10, 7), 0xffffff, { size: [1.08, 0.5, 0.72], ...T1 }), 20, { line: false });
     this.smile = part((k) => { k.add(new T.SphereGeometry(1, 12, 8, 0, 6.3, Math.PI / 2, Math.PI / 2), 0x8a1c34, { size: [1, 0.9, 0.42], glow: 1 }).add(ball(8, 6), 0xff7a90, { at: [0, -0.55, 0.12], size: [0.55, 0.28, 0.34], glow: 1 }); }, 30, { line: false }); this.gasp = part((k) => k.add(ball(12, 9), 0x7a1428, { size: [0.8, 1.15, 0.4], glow: 1 }).add(ball(8, 6), 0xff7a90, { at: [0, -0.6, 0.16], size: [0.5, 0.35, 0.3], glow: 1 }), 30, { line: false });
     const flat = new T.PlaneGeometry(2, 2); flat.rotateX(-Math.PI / 2); this.marks = new Flock(s, flat, 120, { material: S.mark(), line: false, order: 2 });
-    this.cloth = part((k) => { k.add(new T.BoxGeometry(0.34, 0.46, 0.03), 0xffffff, T1); }, 8, { line: true }); this.shine = part((k) => k.add(ball(20, 16), 0xffffff), 1, { line: false });
-    this.people = {}; this.kinds = {}; this.cars = {}; this.views = new Map(); this.glow = new Dots(s, 200, true); this.specks = new Dots(s, 900, false); this.bits = []; this.dolls = []; this.scrap = []; this.rand = randomizer(5); this.t = 0; this.shake = 0; this.zoom = 1; this.cp = new T.Vector3(); this.cl = new T.Vector3(); this.snap = true; this.jolt = 0; this.jv = 0; this.wheel = new Flock(s, M.wheel().done(), 8, { shade: true }); this.orbit = 0; this.over = null; this.fov = FOV; this.lift = 0;
+    this.cloth = part((k) => { k.add(new T.BoxGeometry(0.34, 0.46, 0.03), 0xffffff, T1); }, 8, { line: true }); this.finger = part((k) => k.add(cone(0.55, 0.7, 14), 0xffc92e, { at: [0, 0.35, 0], turn: [Math.PI, 0, 0], glow: 1 }).add(rod(0.22, 0.22, 0.7, 12), 0xffc92e, { at: [0, 1, 0], glow: 1 }), 12); this.hats = {}; this.shine = part((k) => k.add(ball(20, 16), 0xffffff), 1, { line: false });
+    this.people = {}; this.kinds = {}; this.cars = {}; this.views = new Map(); this.glow = new Dots(s, 200, true); this.specks = new Dots(s, 900, false); this.bits = []; this.dolls = []; this.scrap = []; this.loose = []; this.drop = 1; this.rand = randomizer(5); this.t = 0; this.shake = 0; this.zoom = 1; this.cp = new T.Vector3(); this.cl = new T.Vector3(); this.snap = true; this.jolt = 0; this.jv = 0; this.wheel = new Flock(s, M.wheel().done(), 8, { shade: true }); this.orbit = 0; this.over = null; this.fov = FOV; this.lift = 0;
   }
   quality(k) { if (k === this.scale) return; this.scale = k; this.gl.setPixelRatio(1); this.gl.setSize(Math.round(720 * k), Math.round(1280 * k), false); }
   person(id) { if (!this.people[id]) { const p = CAST[id](); this.people[id] = { ...p, bodyF: new Flock(this.scene, p.body.done(), 8, { shade: true }), headF: new Flock(this.scene, p.head.done(), 8, { shade: true }), sleeve: rgb(p.sleeve), hand: rgb(p.hand), trouser: rgb(p.trouser), shoe: rgb(p.shoe) }; } return this.people[id]; }
@@ -71,7 +72,7 @@ export class Stage {
     for (const id of Object.keys(this.kinds)) { this.kinds[id].drop(this.scene); delete this.kinds[id]; } for (const f of Object.values(this.side || {})) f.drop(this.scene); this.side = {}; const defs = M.SIDE[road.world.id]; for (const k in defs) if (defs[k]) this.side[k] = new Flock(this.scene, M.make(defs[k]), k === 'far' ? 14 : k === 'post' ? 90 : 60, { line: k !== 'far' }); if (this.sight) this.sight.drop(this.scene); this.sight = new Flock(this.scene, M.make(M.SIGHT[road.world.id]), 1, { line: true });
     this.scenery(road); for (const g of road.gates) { this.person(g.left); this.person(g.right); } for (const o of road.items) if (M.THING[o.type]) this.kind(o.type); this.fresh();
   }
-  fresh() { this.bits = []; this.dolls = []; this.scrap = []; this.views.clear(); this.snap = true; this.over = null; this.orbit = 0; this.shake = 0; this.party = 0; this.lift = 0; }
+  fresh() { this.bits = []; this.dolls = []; this.scrap = []; this.loose = []; this.drop = 1; this.views.clear(); this.snap = true; this.over = null; this.orbit = 0; this.shake = 0; this.party = 0; this.lift = 0; }
   scenery(road) {
     const list = (this.props = []); const r = randomizer(road.trip + 99); const p = {}; const [left, right] = road.world.sides; const defs = this.side;
     for (let s = -70; s < road.end + 200; s += 3) for (const d of [-1, 1]) {
@@ -104,10 +105,10 @@ export class Stage {
   draw(sim, dt, { hurry = 1, idle = false, edit = null } = NONE) {
     this.sim = sim; this.t += dt; shared.uTime.value = this.t; const { road } = sim; const r = road.at(sim.s, sim.x, (this.r = this.r || {})); this.roof = M.CAR[sim.carId].roof;
     this.sky.position.copy(this.cam.position); this.under.position.set(this.cam.position.x, r.y - 37, this.cam.position.z); const gap = road.inGap(sim.s); shared.uAt.value.set(r.x, r.y, r.z); shared.uUp.value.set(-Math.sin(r.a) * r.slope, 1, Math.cos(r.a) * r.slope).normalize(); shared.uShade.value = gap ? 0 : 0.3;
-    this.vehicle(sim, r, dt); this.tower(sim, r, dt, idle); this.items(sim, dt); if (!edit) this.gates(sim, dt); this.flyers(dt); this.beside(sim); this.zones(sim, dt);
+    this.vehicle(sim, r, dt); this.tower(sim, r, dt, idle); this.items(sim, dt); if (!edit) { this.gates(sim, dt); this.wished(sim); } this.flyers(dt); this.beside(sim); this.zones(sim, dt);
     if (edit) { const p = road.at(edit.s, edit.x); this.marks.paint(pose(p.x, p.y + 0.1, p.z, 0, 0, 0, 1.8), [1, 1, 1], 0.9, 1, 0.84); }
     this.air(dt); this.camera(sim, r, dt, hurry, idle, edit);
-    for (const g of [this.people, this.cars]) for (const p of Object.values(g)) { if (p.f) p.f.flush(); else { p.bodyF.flush(); p.headF.flush(); } } for (const f of Object.values(this.kinds)) f.flush(); for (const f of Object.values(this.side)) f.flush(); for (const f of [this.seg, this.knob, this.white, this.pupil, this.lid, this.smile, this.gasp, this.marks, this.cloth, this.wheel, this.sight, this.shine]) f.flush(); this.glow.flush(); this.specks.flush(); if (!this.quiet) this.gl.render(this.scene, this.cam);
+    for (const g of [this.people, this.cars]) for (const p of Object.values(g)) { if (p.f) p.f.flush(); else { p.bodyF.flush(); p.headF.flush(); } } for (const f of Object.values(this.kinds)) f.flush(); for (const f of Object.values(this.side)) f.flush(); for (const f of [this.seg, this.knob, this.white, this.pupil, this.lid, this.smile, this.gasp, this.marks, this.cloth, this.wheel, this.sight, this.shine, this.finger]) f.flush(); for (const f of Object.values(this.hats)) f.flush(); this.glow.flush(); this.specks.flush(); if (!this.quiet) this.gl.render(this.scene, this.cam);
   }
 
   vehicle(sim, r, dt) {
@@ -147,15 +148,31 @@ export class Stage {
       const up = st[i + 1]; const u = (prev ? prev.u : 0); const w = prev ? prev.w : 0; const nu = p.u; const h = p.h + p.g; const hop = party ? Math.abs(Math.sin(this.t * 7 + i * 0.8)) * 0.16 : 0; y += Math.max(-0.2, p.g) * 0.6 + hop; const tilt = clamp((nu - u) / h, -0.8, 0.8); const back = clamp((p.w - w) / h, -0.5, 0.5); const px = u * 0.55 + nu * 0.45 + lift * (y - this.roof) * 0.25; const pz = -(w * 0.55 + p.w * 0.45); const sq = clamp(1 + p.g * 0.35, 0.75, 1.25);
       let X = r.x + cos * px - sin * pz; let Y = sim.y + y + this.jolt * 0.3; let Z = r.z + sin * px + cos * pz; let spin = 0; let face = yaw;
       if (p.sit < 1) { const t = p.sit; const from = p.from; const f = sim.road.at(sim.s - (from.back || 0) * (1 - t) + (from.back ? 0 : 1.5 * (1 - t)), 0, (this.pf ||= {})); const fx = f.x + Math.cos(f.a) * from.x; const fz = f.z + Math.sin(f.a) * from.x; X = mix(fx, X, ease(t)); Z = mix(fz, Z, ease(t)); Y = mix(f.y + from.y, Y, t) + Math.sin(t * Math.PI) * 3.2; spin = -(1 - t) * 6.283; }
-      pose(X, Y, Z, -back + spin, face, -tilt, 1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq), m1); const last = i === st.length - 1; const id = p.id; const mood = party || turbo ? 2 : danger && (last || i >= st.length - 2) ? 1 : 0; const head = this.rider(id, m1, p, dt, { mood: sim.over_ ? 1 : mood, above: !!up, push: push * (0.6 + i * 0.1), gold, wave: idle && last }); if (id === 'grandma') { this.head.setFromMatrixPosition(head); }
+      pose(X, Y, Z, -back + spin, face, -tilt, 1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq), m1); const last = i === st.length - 1; const id = p.id; const mood = party || turbo ? 2 : danger && (last || i >= st.length - 2) ? 1 : 0; const head = this.rider(id, m1, p, dt, { mood: sim.over_ ? 1 : mood, above: !!up, push: push * (0.6 + i * 0.1), gold, wave: idle && last }); if (id === 'grandma') { this.head.setFromMatrixPosition(head); this.worn(sim, head, p, dt, idle ? 2 : SHOWN); }
       y += p.h - (hop > 0 ? 0 : 0); prev = p;
     });
     this.top = y;
     if (sim.mode === 'tow' && !sim.over_) this.towed(sim, dt);
   }
+  hat(id) { return (this.hats[id] ||= new Flock(this.scene, model(id), 12)); }
+  // The hats on her head: a tower of its own that whips about on every bend. Only the newest are drawn, the oldest at the bottom.
+  worn(sim, head, key, dt, most = SHOWN) {
+    const list = [...(sim.base ? [sim.base] : []), ...sim.hats].slice(-most); this.brim = 0; if (!list.length) return; this.drop = Math.min(1, this.drop + dt / 0.38); const v = this.view(key); v.hatv = (v.hatv || 0) + (-55 * (v.hat || 0) - 4.5 * (v.hatv || 0) - clamp(sim.ax, -22, 22) * 0.16) * dt; v.hat = clamp((v.hat || 0) + v.hatv * dt, -0.16, 0.16);
+    m5.copy(head).multiply(pose(0, HEAD, -0.02)); list.forEach((id, i) => { const last = i === list.length - 1; const t = last ? this.drop : 1; const squash = last || i === list.length - 2 ? Math.sin(Math.min(1, this.drop) * Math.PI) * 0.12 : 0; m1.copy(m5).multiply(pose(0, (1 - t * t) * 5, 0, 0, Math.sin(i * 2.3) * 0.5 + (1 - t) * 9, 0, 1.12 + squash, 1.12 - squash, 1.12 + squash)); this.hat(id).put(m1); m5.multiply(pose(0, HATS[id].h * 1.12, 0, 0, 0, v.hat + Math.sin(this.t * 3 + i) * 0.012)); this.brim += HATS[id].h * 1.12; });
+  }
+  // She has let go: every hat goes its own way
+  scatter(sim) { [...(sim.base ? [sim.base] : []), ...sim.hats].slice(-SHOWN).forEach((id, i) => { const a = this.rand() * 6.283; const f = this.along(sim.v * 0.5); this.loose.push({ id, x: this.head.x, y: this.head.y + 0.6 + i * 0.35, z: this.head.z, vx: f.vx + Math.cos(a) * (2 + this.rand() * 4), vz: f.vz + Math.sin(a) * (2 + this.rand() * 4), vy: 7 + i * 1.1 + this.rand() * 3, sx: this.rand() * 8 - 4, sz: this.rand() * 8 - 4, t: 0 }); }); }
+  // Points at what she wants
+  wished(sim) { const w = sim.whim; if (!w || sim.over_) return; let n = 0; const p = (this.pw ||= {}); for (const o of w.at) { if (o.hit || o.got || o.s < sim.s - 1 || n >= (w.kind === 'coins' ? 9 : 4)) continue; if (w.kind === 'coins' && n % 3) { n++; continue; } n++; sim.road.at(o.s, o.x, p); const up = o.up || { cow: 2.4, jump: 1.9, near: 2.8, edge: 0.6, coins: 1.6 }[w.kind] || 1.8; const near = clamp((o.s - sim.s) / 14, 0.35, 1); this.finger.put(pose(p.x, p.y + up + (o.y || 0) + Math.abs(Math.sin(this.t * 7)) * 0.5, p.z, 0, -p.a + this.t * 3, 0, 1.15 * near)); if (w.kind !== 'coins') this.marks.paint(pose(p.x, p.y + 0.09, p.z, Math.atan(p.slope), -p.a, 0, 1.7 + Math.sin(this.t * 7) * 0.2), [1, 0.8, 0.2], 0.9, 2, 0.85); } }
+  // A sheet with one small picture of each hat, for the page that shows them all
+  sheet(ids, cols, size) {
+    const rows = Math.ceil(ids.length / cols); const scene = new T.Scene(); const cam = new T.PerspectiveCamera(16, 1, 0.5, 60); const out = document.createElement('canvas'); out.width = cols * size; out.height = rows * size; const x = out.getContext('2d'); const c = this.gl.domElement; const k = Math.min(c.width, c.height); shared.uAt.value.set(0, -99, 0); const shade = shared.uShade.value; shared.uShade.value = 0; this.gl.setClearColor(0xfff6dc, 1);
+    ids.forEach((id, i) => { const f = new Flock(scene, model(id), 1); f.put(pose(0, 0, 0, 0, 0.45, 0)); f.flush(); cam.aspect = c.width / c.height; cam.position.set(0, 1.35, 5.6); cam.lookAt(0, HATS[id].h * 0.62, 0); cam.fov = 16 * (c.height / k); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); this.gl.render(scene, cam); x.drawImage(c, (c.width - k) / 2, (c.height - k) / 2, k, k, (i % cols) * size, Math.floor(i / cols) * size, size, size); f.drop(scene); });
+    shared.uShade.value = shade; this.gl.setClearColor(0x88aacc, 1); return out;
+  }
   towed(sim, dt) {
     const w = sim.tow; const p = sim.road.at(sim.s - w.back, w.x, (this.p7 ||= {})); const gap = sim.road.inGap(sim.s - w.back); const y = Math.max(p.y, gap ? sim.y - 0.4 : -1e9) + w.y; const out = clamp((w.x - sim.x) * 0.3, -0.7, 0.7); pose(p.x, y + 0.12 + Math.abs(Math.sin(this.t * 21)) * 0.05, p.z, 0.16, -p.a + out * 0.6 + Math.sin(this.t * 2.4) * 0.25, out * 0.7, 1, 1, 1, m1); this.kind('tray').put(m1); m1.multiply(pose(0, 0.06, 0));
-    v3.set(0, 1.0, 1.75).applyMatrix4(this.carM); const g = v3.clone(); const mid = new T.Vector3(p.x - Math.sin(-p.a) * 0.2, y + 1.25, p.z); mid.lerp(g, 0.09); const head = this.rider('grandma', m1, sim.top, dt, { mood: w.hold < 0.5 || Math.abs(w.x - sim.x) > 2.6 ? 1 : 2, hold: mid, push: w.vx }); this.head.setFromMatrixPosition(head);
+    v3.set(0, 1.0, 1.75).applyMatrix4(this.carM); const g = v3.clone(); const mid = new T.Vector3(p.x - Math.sin(-p.a) * 0.2, y + 1.25, p.z); mid.lerp(g, 0.09); const head = this.rider('grandma', m1, sim.top, dt, { mood: w.hold < 0.5 || Math.abs(w.x - sim.x) > 2.6 ? 1 : 2, hold: mid, push: w.vx }); this.head.setFromMatrixPosition(head); this.worn(sim, head, sim.top, dt);
     const n = 7; const a = new T.Vector3().copy(g); const b = new T.Vector3(); for (let i = 1; i <= n; i++) { const t = i / n; b.lerpVectors(g, mid, t); b.y += -Math.sin(t * Math.PI) * 0.35 + Math.sin(this.t * 24 + i) * 0.03; this.bone(a, b, 0.045, [1, 0.96, 0.85], 0, 0); if (i > 1 && i < n) { m3.compose(v1.set(b.x, b.y - 0.24, b.z), q1.setFromEuler(e1.set(Math.sin(this.t * 13 + i) * 0.7 + 0.5, -p.a + 1.57, 0)), v2.set(1, i % 2 ? 1 : 0.7, 1)); this.cloth.put(m3, CONFETTI[i % 5]); } a.copy(b); }
     if (!this.quiet && w.y < 0.1 && this.rand() < 0.8) this.bit({ x: p.x + (this.rand() - 0.5), y: y + 0.1, z: p.z, vx: (this.rand() - 0.5) * 4, vz: (this.rand() - 0.5) * 4, vy: 1 + this.rand() * 2, c: this.rand() < 0.4 ? [1, 0.8, 0.3] : [1, 1, 1], size: 0.35, soft: 0.8, life: 0.4, drop: 4, grow: 1 });
   }
@@ -188,6 +205,7 @@ export class Stage {
       d.t += dt; const open = d.t > 0.75 && d.vy < 1; d.vy -= (open ? 3 : 20) * dt; if (open) { d.vy = Math.max(-2.4, d.vy + 26 * dt * (d.vy < -2.4 ? 1 : 0)); d.vx *= 1 - dt * 1.3; d.vz *= 1 - dt * 1.3; d.rx += (0 - d.rx) * clamp(dt * 6); d.rz += (Math.sin(d.t * 2.4) * 0.25 - d.rz) * clamp(dt * 6); } else { d.rx += d.sx * dt; d.rz += d.sz * dt; } d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; if (d.floor !== undefined && d.y < d.floor) { d.y = d.floor; d.vy = 0; d.vx = d.vz = 0; d.sat = true; }
       const face = Math.atan2(this.cam.position.x - d.x, this.cam.position.z - d.z); d.ry += (face - d.ry) * (open ? clamp(dt * 5) : 1); const g = d.id === 'grandma'; pose(d.x, d.y, d.z, d.rx % 6.283, d.ry, d.rz, 1, 1, 1, m1); const head = this.rider(d.id, m1, d.key, dt, { mood: open ? 2 : 1 }); if (g) this.head.setFromMatrixPosition(head); if (open && !d.sat) { const pop = clamp((d.t - 0.75) * 5); m1.multiply(pose(0, g ? 1.1 : 0.7, 0, 0, 0, 0, pop * (g ? 1.35 : 1))); this.kind('chute').put(m1); }
     } this.dolls = this.dolls.filter((d) => d.t < 7);
+    for (const o of this.loose) { o.t += dt; o.vy -= (o.vy < 0 ? 7 : 16) * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; this.hat(o.id).put(pose(o.x, o.y, o.z, o.sx * o.t, o.t * 3, o.sz * o.t, 1.12)); } this.loose = this.loose.filter((o) => o.t < 5);
     for (const o of this.scrap) { o.t += dt; o.vy -= 20 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.f.put(pose(o.x, o.y, o.z, o.sx * o.t, o.a, o.sz * o.t)); } this.scrap = this.scrap.filter((o) => o.t < 1.7);
   }
 
@@ -210,7 +228,7 @@ export class Stage {
   }
 
   camera(sim, r, dt, hurry, idle, edit) {
-    const { cam, cp, cl } = this; const tall = sim.tall; const k = this.snap ? 1 : 1 - Math.exp(-dt * 7); const tow = sim.mode === 'tow' ? 1 : 0; this.tw = this.snap ? tow : mix(this.tw || 0, tow, 1 - Math.exp(-dt * 2.6)); this.th = this.snap ? tall : mix(this.th || 0, tall, 1 - Math.exp(-dt * 2.2)); this.shake = Math.max(0, this.shake - dt * 2.2); const q = this.shake * this.shake * 0.55; const jx = Math.sin(this.t * 71) * q; const jy = Math.cos(this.t * 83) * q; const road = sim.road;
+    const { cam, cp, cl } = this; const tall = sim.tall + Math.min(3, this.brim || 0) * (idle ? 0 : 0.55); const k = this.snap ? 1 : 1 - Math.exp(-dt * 7); const tow = sim.mode === 'tow' ? 1 : 0; this.tw = this.snap ? tow : mix(this.tw || 0, tow, 1 - Math.exp(-dt * 2.6)); this.th = this.snap ? tall : mix(this.th || 0, tall, 1 - Math.exp(-dt * 2.2)); this.shake = Math.max(0, this.shake - dt * 2.2); const q = this.shake * this.shake * 0.55; const jx = Math.sin(this.t * 71) * q; const jy = Math.cos(this.t * 83) * q; const road = sim.road;
     let D = 10.6 + this.th * 0.72 + this.tw * 7.6 + this.lift * 9; let H = 6.6 + this.th * 0.95 + this.tw * 1.2 + this.lift * 8; const turbo = sim.turbo > 0 ? 1 : 0; this.tb = mix(this.tb || 0, turbo, 1 - Math.exp(-dt * 3)); D -= this.tb * 1.2;
     const g = this.over; const p = (this.pc ||= {}); if (idle) { D = 9.2; H = 3.6; } if (sim.done) { D = 9.5 + this.th * 2.1; H = 3.2 + this.th * 0.62; }
     road.at(sim.s - D, sim.x * 0.62, p); const face = r.a; v3.set(r.x - Math.sin(face) * D * 0.6 + (p.x - r.x) * 0.4, 0, r.z + Math.cos(face) * D * 0.6 + (p.z - r.z) * 0.4); v3.y = (edit ? r.y : mix(r.y, sim.y, 0.65)) + H; v4.set(r.x + Math.sin(face) * (idle ? 1 : 5.5), mix(r.y, sim.y, 0.75) + 0.9 + this.th * (sim.done ? 0.5 : 0.42) + (idle ? 1 : 0) + (sim.done ? 0.8 : 0) - this.tw * 0.6, r.z - Math.cos(face) * (idle ? 1 : 5.5)); v4.x = mix(v4.x, v4.x - Math.cos(face) * sim.x * 0.35, 1); v4.z -= Math.sin(face) * sim.x * 0.35;

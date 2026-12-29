@@ -34,6 +34,7 @@ export class Sound {
   crunch() { this.hiss(0.16, 2600, 700, 0.3); this.beep(260, 0.1, { type: 'square', gain: 0.06, to: 90 }); }
   near() { this.hiss(0.16, 900, 2600, 0.14); }
   saved() { [659, 880].forEach((h, i) => this.bell(h, 0.13, i * 0.07)); }
+  wish(n) { [0, 4, 7, 12].forEach((h, i) => this.bell(587 * 2 ** ((h + Math.min(10, n)) / 12), 0.12, i * 0.06)); }
   whistle() { this.beep(1900, 0.8, { type: 'sine', gain: 0.05, to: 700 }); }
   horn() { this.beep(311, 0.18, { type: 'sawtooth', gain: 0.06 }); this.beep(392, 0.18, { type: 'sawtooth', gain: 0.06 }); this.beep(311, 0.3, { type: 'sawtooth', gain: 0.06, at: 0.24 }); this.beep(392, 0.3, { type: 'sawtooth', gain: 0.06, at: 0.24 }); }
   tuba() { this.beep(98, 0.28, { type: 'sawtooth', gain: 0.16 }); this.beep(131, 0.4, { type: 'sawtooth', gain: 0.16, at: 0.3 }); }
