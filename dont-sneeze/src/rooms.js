@@ -87,6 +87,27 @@ const ROOMS = [
     p.put('lander', 0, -4); for (const s of [-1, 1]) { p.put('flag', s * 2.4, -1.6).put('rover', s * 4, 2.4).put('dish', s * 4.8, -6.6).put('dish', s * 2.8, -7.4); for (let i = 0; i < 5; i++) p.put('moonrock', s * (1.6 + (i % 3) * 1.5), 4.8 - i * 1.7 + (s > 0 ? 0.5 : 0)); for (let l = 0; l < 3; l++) for (let i = 0; i < 3 - l; i++) p.put('crate', s * 4.6 + (i - (2 - l) / 2) * 1, -2.4, { y: l * 0.76 }); }
     p.put('pepper', 0, 3.2).put('gum', 2.4, 7.4).put('ice', -2.6, 0.2); p.who('astro', -1.8, -1.2, { job: 'chase', wait: 0.5 }).who('astro', 1.8, -1.2, { job: 'chase', wait: 3 }).who('astro', -5.6, 8, { job: 'chase', wait: 8 }).who('astro', 5.6, 8, { job: 'chase', wait: 12 }); } },
 ];
+// What falls in during an encore, laid out around the middle of each lot. The first round brings more of the same; later ones also bring things from other places.
+const MORE = {
+  cards: [(p) => p.tower(0, 0, 4, 2), (p) => p.put('table', 0, 0).on('tv', 0, 0, 'table').put('lamp', 1.6, 0.2)],
+  china: [(p) => p.shelf('rack', 0, 0, ['plate', 'vase', 'cups'], { top: 'vase' }), (p) => { p.put('round', 0, 0); for (let i = 0; i < 5; i++) p.on(i % 2 ? 'plate' : 'vase', Math.cos(i * 1.256) * 0.62, Math.sin(i * 1.256) * 0.62, 'round'); }, (p) => p.put('urn', -0.8, 0).put('urn', 0.8, 0)],
+  domino: [(p) => p.curve('domino', (t) => [Math.cos(t) * 1.7, Math.sin(t) * 1.3], 0, TAU), (p) => { for (const z of [-0.8, 0, 0.8]) p.row('domino', [[-1.6, z], [1.7, z]]); }],
+  wedding: [(p) => p.put('table', 0, 0).on('cake', 0, 0, 'table').put('tier', 0, 0, { y: 1.72 }).put('tier', 0, 0, { y: 2.34 }), (p) => { p.put('round', 0, 0); for (let l = 0; l < 3; l++) for (let i = 0; i < 3 - l; i++) for (let j = 0; j < 3 - l; j++) p.put('glass', (i - (2 - l) / 2) * 0.36, (j - (2 - l) / 2) * 0.36, { y: 1 + l * 0.44 }); }, (p) => p.put('flowers', -0.9, 0).put('flowers', 0.9, 0).put('chair', 0, 0.7).put('chair', 0, -0.7)],
+  library: [(p) => p.shelf('bookcase', 0, 0, 'books', { step: 0.66 }), (p) => p.put('desk', 0, 0).on('globe', 0.5, 0, 'desk').on('books', -0.5, 0, 'desk').put('lamp', -1.4, 0)],
+  market: [(p) => { for (let l = 0; l < 3; l++) for (let i = 0; i < 3 - l; i++) for (let j = 0; j < 3 - l; j++) p.put('melon', (i - (2 - l) / 2) * 0.72, (j - (2 - l) / 2) * 0.72, { y: l * 0.6 }); }, (p) => { p.put('cart', 0, 0); for (const x of [-0.7, 0, 0.7]) p.put('kerupuk', x, 1.1); }, (p) => { for (let i = 0; i < 6; i++) p.put('hen', Math.cos(i * 1.05) * 0.9, Math.sin(i * 1.05) * 0.9); }],
+  museum: [(p) => { for (const x of [-1.1, 0, 1.1]) p.put('plinth', x, 0).on('bust', x, 0, 'plinth'); }, (p) => p.put('mummy', -0.8, 0).put('mummy', 0.8, 0), (p) => p.put('statue', 0, 0).put('plinth', 1.2, 0.2).on('urn', 1.2, 0.2, 'plinth')],
+  concert: [(p) => p.put('piano', 0, 0), (p) => p.put('drum', -0.8, 0).put('drum', 0.8, 0).put('drum', 0, 0, { y: 0.9 }), (p) => p.put('cello', -1, 0).put('horn', 0, 0.4).put('cello', 1, 0).put('stand', 0, -0.6)],
+  office: [(p) => { p.put('desk', 0, 0).on('screen', 0.4, 0, 'desk').put('chair', 0, -1); for (let j = 0; j < 7; j++) p.put('paper', -0.5, 0, { y: 0.95 + j * 0.08, look: j }); }, (p) => p.put('copier', -0.6, 0).put('cooler', 0.7, 0)],
+  factory: [(p) => { for (let l = 0; l < 4; l++) for (let i = 0; i < 4 - l; i++) for (let j = 0; j < 2; j++) p.put('roll', (i - (3 - l) / 2) * 0.66, (j - 0.5) * 0.7, { y: l * 0.47 }); }, (p) => { p.put('belt', 0, 0); for (let j = 0; j < 4; j++) p.on('tissues', -1.1 + j * 0.74, 0, 'belt'); }],
+  rocket: [(p) => p.put('console', 0, 0).on('screen', -0.5, 0, 'console').on('screen', 0.5, 0, 'console'), (p) => p.put('tank', -0.8, 0).put('tank', 0.8, 0).put('cone', 0, 0.8)],
+  moon: [(p) => p.put('rover', 0, 0), (p) => { for (let l = 0; l < 3; l++) for (let i = 0; i < 3 - l; i++) p.put('crate', (i - (2 - l) / 2) * 1, 0, { y: l * 0.76 }); }, (p) => p.put('dish', 0, 0).put('flag', 1.1, 0).put('moonrock', -1.1, 0.2)],
+};
+const TREATS = ['pepper', 'chili', 'gum', 'ice'];
+const any = (list, rand) => list[Math.floor(rand() * list.length)];
+export function delivery(n, round, rand) {
+  const lots = []; const add = (make, pick = false) => { const p = new Plan(); make(p); lots.push({ things: p.things, pick, r: Math.max(...p.things.map((o) => Math.hypot(o.x, o.z) + KINDS[o.type].r)) }); }; const own = MORE[roomId(n)]; const others = Object.keys(MORE).filter((id) => id !== roomId(n));
+  for (let i = 0; i < Math.min(4, 2 + Math.floor(round / 2)); i++) add(round > 1 && i % 2 === 0 ? any(MORE[any(others, rand)], rand) : own[(i + round) % own.length]); add((p) => p.put(any(TREATS, rand), 0, 0), true); return lots;
+}
 export const COUNT = ROOMS.length;
 export const roomId = (n) => ROOMS[n % COUNT].id;
 

@@ -1,5 +1,6 @@
 // The rules, without any drawing. x grows to the right, z towards the player, y up. An aim is an angle: 0 is right, a quarter turn is down.
 import { KINDS, LOADS } from './kinds.js';
+import { delivery } from './rooms.js';
 
 const TAU = Math.PI * 2;
 const SLOW = 0.3; // how fast the world goes while he breathes in
@@ -24,6 +25,7 @@ export class Sim {
     this.things = room.things.map((o) => this.make(o)); this.folk = room.folk.map((o) => this.person(o)); this.wave = 0; this.waves = [...(room.waves || [])];
     this.grid = new Map(); for (const o of this.things) this.file(o);
     this.total = this.things.reduce((a, o) => a + o.worth, 0) || 1; this.goal = room.goal; this.brew();
+    this.clear = false; this.round = 0; this.falling = []; this.need = 1; this.got = 0; this.safe = 0; this.dropped = 0;
   }
 
   make({ type, x, z, y = 0, face = 0, yaw = 0, look = 0, lean = 0 }) {
@@ -42,9 +44,42 @@ export class Sim {
   gap(o, x, z) { if (!o.w) return Math.hypot(x - o.x, z - o.z) - o.r; return Math.hypot(Math.max(0, Math.abs(x - o.x) - o.w / 2), Math.max(0, Math.abs(z - o.z) - o.d / 2)); }
   floorAt(x, z, y) { let top = 0; this.near(x, z, 0.1, (o) => { if (o.state === 'idle' && !o.tip && o.m >= 1 && o.y + o.h <= y + 0.12 && o.y + o.h > top && this.gap(o, x, z) <= 0) top = o.y + o.h; }); return top; }
 
+  // ---- the encore: once a place is cleared, more keeps falling in, worth more each round (what was left of the place keeps its price). He can leave whenever he likes;
+  // losing the last heart loses what the encore made, never the place.
+  get rate() { return (this.room.rate || 1) * (this.round + 1); }
+  get pot() { return this.clear ? this.money - this.safe : 0; }
+  // how full the bar is
+  get part() { return Math.min(1, this.clear ? this.got / (this.need * 0.75) : this.wrecked / (this.goal * this.total)); }
+  open() { this.clear = true; this.safe = this.money; this.on('clear'); this.next(); }
+  leave() { if (!this.clear || this.won || this.lost) return; this.won = true; this.on('won'); }
+  next() {
+    this.round++; this.got = 0; this.need = 0; this.rest = 0; const lots = delivery(this.room.n || 0, this.round, this.rand); const types = new Set(lots.flatMap((l) => l.things.map((o) => o.type)));
+    // old wreckage makes room
+    for (const o of this.things) if (o.state === 'rest' && (types.has(o.type) || this.things.length > 260)) o.state = 'gone'; this.things = this.things.filter((o) => o.state !== 'gone'); const spots = [];
+    lots.forEach((lot, i) => {
+      const { r } = lot; const [x, z] = this.spot(r, spots); spots.push({ x, z, r }); const sum = lot.things.reduce((a, o) => a + KINDS[o.type].v, 0); const price = lot.pick ? 1 : (this.safe * 0.02) / (this.room.rate || 1) / sum;
+      const things = lot.things.map((t) => { const o = this.make({ ...t, x: x + t.x, z: z + t.z }); o.state = 'drop'; o.base = o.y; o.v = Math.max(1, Math.round(o.v * price)); if (!lot.pick) { o.round = this.round; this.need += o.worth; } return o; }); this.things.push(...things); this.falling.push({ things, x, z, r, h: 13 + i * 5, v: 9 });
+    });
+    const foes = this.folk.filter((p) => p.job === 'chase').length; const who = (this.room.folk.find((p) => p.job === 'chase') || { who: 'nurse' }).who; const more = Math.min(10 - foes, 1 + Math.floor(this.round / 2)); for (let i = 0; i < more; i++) { const side = this.rand() < 0.5 ? -1 : 1; this.folk.push(this.person({ who: i % 2 ? who : 'nurse', job: 'chase', late: true, x: side * (this.W - 0.7), z: (this.rand() < 0.5 ? -1 : 1) * (this.D - 0.8), wait: 1 + i * 1.5 })); }
+    this.on('round', this.round);
+  }
+  // Somewhere free, near enough to sneeze at and not on his head
+  spot(r, taken) {
+    const h = this.hero; let best = [0, 0]; let top = -1e9; for (let i = 0; i < 40; i++) { const x = (this.rand() * 2 - 1) * (this.W - r - 0.4); const z = (this.rand() * 2 - 1) * (this.D - r - 0.6); const d = Math.hypot(x - h.x, z - h.z) - r; let s = d < 2 ? (d - 2) * 6 : -Math.max(0, d - 4.5); for (const q of taken) s -= Math.max(0, r + q.r + 0.3 - Math.hypot(x - q.x, z - q.z)) * 8; for (const o of this.things) if (o.state === 'idle' && o.m >= 1) s -= Math.max(0, r - this.gap(o, x, z)) * 3; if (s > top) { top = s; best = [x, z]; } } return best;
+  }
+  drops(dt) {
+    for (const f of this.falling) {
+      f.v += 26 * dt; f.h = Math.max(0, f.h - f.v * dt); for (const o of f.things) o.y = o.base + f.h; if (f.h > 0) continue; const h = this.hero;
+      this.near(f.x, f.z, f.r + 0.4, (o) => { if (o.state === 'idle' && !o.tip && this.gap(o, f.x, f.z) < f.r) { const a = Math.atan2(o.z - f.z, o.x - f.x); this.wake(o, Math.cos(a) * 4, 4, Math.sin(a) * 4, null); } }); for (const o of this.things) if (o.state === 'rest' && Math.hypot(o.x - f.x, o.z - f.z) < f.r + 0.3) o.state = 'gone';
+      for (const o of f.things) { o.state = 'idle'; this.file(o); } for (const p of this.folk) if (p.state === 'up' && !p.wait && Math.hypot(p.x - f.x, p.z - f.z) < f.r + 0.4) { this.knock(p, (p.x - f.x) * 4, 5, (p.z - f.z) * 4, null); this.on('bonk', p); }
+      const d = Math.hypot(h.x - f.x, h.z - f.z); if (d < f.r + 0.5 && !h.holding && h.y < 1) { const k = 7 / (d || 1); h.vx = (h.x - f.x) * k; h.vz = (h.z - f.z) * k; h.vy = 4; h.y = 0.05; h.air = true; h.safe = Math.max(h.safe, 0.6); } this.on('drop', f);
+    }
+    this.falling = this.falling.filter((f) => f.h > 0); if (!this.falling.length && this.part >= 1 && (this.rest += dt) > 0.45) this.next();
+  }
+
   // ---- breaking things
   count(o, by) {
-    if (o.done) return; o.done = true; this.chain++; this.chainT = 0.8; const twice = by && by.perfect ? 2 : 1; const price = o.v * twice * (this.room.rate || 1);
+    if (o.done) return; o.done = true; this.chain++; this.chainT = 0.8; const twice = by && by.perfect ? 2 : 1; const price = o.v * twice * (o.round ? this.rate : this.room.rate || 1); if (o.round && o.round === this.round) this.got += o.worth;
     this.wrecked += o.worth; this.money += price; this.bill[o.type] = (this.bill[o.type] || 0) + 1; if (by) by.n = (by.n || 0) + 1; if (this.chain > this.best) this.best = this.chain; this.on('wreck', { o, price, n: this.chain, twice });
   }
   wake(o, vx, vy, vz, by, wait = 0) {
@@ -122,7 +157,7 @@ export class Sim {
   }
   light(o, by) { if (o.lit || o.state === 'gone') return; o.lit = 1.2 + this.rand() * 0.8; o.litBy = by; }
   freeze(p, vx, vz) { p.ice = 4; p.state = 'up'; p.vx = vx * 1.1; p.vz = vz * 1.1; p.tilt = 0; this.praise(p, null); this.on('ice', p); }
-  praise(p, by) { if (p.job === 'chase' && !p.late && !this.won) this.wrecked += this.total * 0.014; if (p.done) return; p.done = true; this.bill.people = (this.bill.people || 0) + 1; this.money += 100 * (this.room.rate || 1); if (by) by.n = (by.n || 0) + 1; }
+  praise(p, by) { if (p.job === 'chase' && !p.late && !this.won) this.wrecked += this.total * 0.014; if (p.done) return; p.done = true; this.bill.people = (this.bill.people || 0) + 1; this.money += 100 * this.rate; if (by) by.n = (by.n || 0) + 1; }
 
   knock(p, vx, vy, vz, by) {
     if (p.ice > 0) { p.vx += vx; p.vz += vz; return; } const was = p.state; p.state = 'fly'; p.sits = false; p.vx = vx; p.vz = vz; p.vy = Math.max(3, vy); p.y = Math.max(p.y, 0.05); p.wt = (this.rand() < 0.5 ? -1 : 1) * (4 + Math.hypot(vx, vz) * 0.7); p.down = (p.job === 'chase' ? 2.1 : 1.6) * this.tune.daze; p.by = by; p.itch = 0; p.ill = by && (by.own ? this.room.catching || this.kit.germs : by.germs && this.rand() < 0.5); this.praise(p, by); if (was === 'up') this.on('knock', { p, v: Math.hypot(vx, vz) });
@@ -140,7 +175,7 @@ export class Sim {
     for (const p of this.folk) this.live(p, dt);
     if (this.chainT > 0 && (this.chainT -= dt) <= 0) { this.on('chain', this.chain); this.chain = 0; }
     // the room is over once enough is broken and the last chain has run out
-    if (!this.won && !this.lost && this.wrecked >= this.goal * this.total) { this.settle = (this.settle || 0) + dt; if ((this.chain === 0 && h.y === 0) || this.settle > 2.5) { this.won = true; this.on('won'); } }
+    if (this.clear) { if (!this.won && !this.lost) this.drops(dt); } else if (!this.won && !this.lost && this.wrecked >= this.goal * this.total) { this.settle = (this.settle || 0) + dt; if ((this.chain === 0 && h.y === 0) || this.settle > 2.5) { if (this.room.encore) this.open(); else { this.won = true; this.on('won'); } } }
   }
 
   // The direction with most still standing in it
@@ -201,7 +236,7 @@ export class Sim {
     if (p.itch > 0) { p.itch -= dt; if (p.itch <= 0) { const a = this.rand() * TAU; p.face = a; const g = this.blow(p, a, 0.85 + (this.kit.germs || 0) * 0.12, null, false); g.germs = this.kit.germs > 1; this.on('atchoo', { p, g }); this.knock(p, -Math.cos(a) * 8, 5, -Math.sin(a) * 8, g); } return; }
     if (!this.woken && p.job !== 'pace') return; if (this.lost || this.won) { p.step += dt * 9; return; }
     const dx = h.x - p.x; const dz = h.z - p.z; const d = Math.hypot(dx, dz) || 1; let go; let speed;
-    if (p.job === 'chase') { if (p.mad < 0.5) { p.mad += dt; p.face = Math.atan2(dz, dx); return; } go = Math.atan2(dz, dx); speed = this.tune.chase * (this.room.speed || 1) * (0.92 + p.seed * 0.16); if (d < 0.95 && h.y < 0.6 && !h.safe && Math.hypot(h.vx, h.vz) < 4) { this.caught(p); return; } }
+    if (p.job === 'chase') { if (p.mad < 0.5) { p.mad += dt; p.face = Math.atan2(dz, dx); return; } go = Math.atan2(dz, dx); speed = this.tune.chase * (this.room.speed || 1) * (1 + this.round * 0.07 + Math.max(0, this.round - 4) ** 2 * 0.025) * (0.92 + p.seed * 0.16); if (d < 0.95 && h.y < 0.6 && !h.safe && Math.hypot(h.vx, h.vz) < 4) { this.caught(p); return; } }
     else { if (p.sits && d > 5) return; p.sits = false; p.think = (p.think || 0) - dt; if (p.think <= 0) { p.think = 0.5 + p.seed; p.roam = d < 4 ? Math.atan2(-dz, -dx) + (this.rand() - 0.5) * 1.6 : this.rand() * TAU; } go = p.roam; speed = 2.7; }
     let ax = Math.cos(go); let az = Math.sin(go); this.near(p.x, p.z, 1, (o) => { if (o.state !== 'idle' || o.tip || o.y > 1.2 || o.m < 0.25) return; const gap = this.gap(o, p.x, p.z); if (gap < 0.75) { const ox = p.x - o.x; const oz = p.z - o.z; const l = Math.hypot(ox, oz) || 1; const k = (0.75 - gap) * 1.6; ax += (ox / l) * k - (oz / l) * k * 0.8; az += (oz / l) * k + (ox / l) * k * 0.8; } });
     for (const q of this.folk) if (q !== p && !q.wait && q.state === 'up') { const ox = p.x - q.x; const oz = p.z - q.z; const l = Math.hypot(ox, oz); if (l < 0.95 && l > 0.01) { ax += (ox / l) * 0.9; az += (oz / l) * 0.9; } }
@@ -210,7 +245,7 @@ export class Sim {
 
   // A tissue over the nose: he sneezes in panic, which at least clears the space around him.
   caught(p) {
-    const h = this.hero; this.hearts--; h.holding = false; h.breath = 0; this.on('caught', p); if (this.hearts <= 0) { this.lost = true; this.on('lost', p); return; } h.safe = 2; const a = Math.atan2(p.z - h.z, p.x - h.x); const g = this.blow(h, a, 0.55, null, false); g.wide = Math.PI; h.vx = -Math.cos(a) * 5; h.vz = -Math.sin(a) * 5; h.vy = 4; h.y = 0.05; h.air = true; h.by = g; h.aim = a;
+    const h = this.hero; this.hearts--; h.holding = false; h.breath = 0; this.on('caught', p); if (this.hearts <= 0) { this.lost = true; if (this.clear) { this.dropped = this.pot; this.money = this.safe; } this.on('lost', p); return; } h.safe = 2; const a = Math.atan2(p.z - h.z, p.x - h.x); const g = this.blow(h, a, 0.55, null, false); g.wide = Math.PI; h.vx = -Math.cos(a) * 5; h.vz = -Math.sin(a) * 5; h.vy = 4; h.y = 0.05; h.air = true; h.by = g; h.aim = a;
   }
 
   // The last sneeze of a room takes everything that is left.

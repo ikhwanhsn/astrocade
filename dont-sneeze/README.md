@@ -10,6 +10,7 @@ A man with a monster cold keeps ending up next to exactly the wrong things. Hold
 - On a keyboard: space to breathe in, arrow keys or WASD to aim.
 - **Fill the bar** by wrecking the place. Things that fall knock over other things, and long chains are what the bill is made of.
 - **People with tissues** come after him. A sneeze bowls them over; being wiped costs a heart. With no hearts left he is wrapped up like a mummy, and one tap starts again.
+- **Encore**: from the second place on, a full bar does not end the place. The place is cleared and saved, and more things keep falling in from above, soon from other places too. Every round pays more (×2, ×3, ×4…) and brings more and quicker chasers. The button under the bar takes the extra money and leaves; losing the last heart loses the extra, never the place.
 - **Pickups**: pepper makes one huge sneeze, chili breathes fire, ice freezes, bubblegum blows bubbles that carry things away.
 
 - **Symptoms**: after every place, won or lost, he catches one of three. A double sneeze, a toot that blasts behind him, rubber bones, giant lungs, super germs, hot soup, hiccups, a runny nose chasers slip on, fever, snot bubbles or shivers. He carries three: a fourth pushes out the oldest, and catching one again makes it worse, up to three times. From the sixth place on, the sicker he is, the more nurses come after him.
@@ -23,7 +24,7 @@ The game speaks English, or Indonesian when the device is set to it.
 ## Code
 
 - `game.js` starts `src/app.js`, which runs the loop and connects everything.
-- `src/sim.js` is the rules and draws nothing; `src/rooms.js` lays out the places and `src/kinds.js` lists what stands in them: size, weight, price.
+- `src/sim.js` is the rules and draws nothing; `src/rooms.js` lays out the places and what falls in during an encore, and `src/kinds.js` lists what stands in them: size, weight, price.
 - `src/symptoms.js` says which symptoms there are, when each can turn up and which three are offered; what they do is in `src/sim.js`.
 - `src/stage.js` is the scene, `src/decor.js` the walls and floors, `src/shade.js` the shaders; `src/kit.js` and `src/models.js` build every model.
 - `src/ui.js`, `src/words.js` (both languages), `src/icons.js`, `src/input.js`, `src/sound.js`, `src/progress.js` (the save) and `src/editor.js` (edit mode) do what their names say.

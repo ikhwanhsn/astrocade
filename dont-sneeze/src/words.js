@@ -9,6 +9,7 @@ const T = {
   paper: ['THE DAILY SNIFFLE', 'HARIAN PILEK'], damage: ['Damage', 'Kerugian'], record: ['New record!', 'Rekor baru!'], best: ['Best', 'Rekor'], longest: ['Longest chain', 'Beruntun'], next: ['Next', 'Lanjut'], again: ['Again!', 'Lagi!'], nose: ['New nose', 'Hidung baru'], today: ['Double today', 'Hari ini dobel'],
   lost: ['SNEEZER WIPED OUT', 'TUKANG BERSIN DIBUNGKUS TISU'], paused: ['Paused', 'Jeda'], settings: ['Settings', 'Setelan'], go: ['Go on', 'Lanjut'], ok: ['Done', 'Selesai'], over: ['Start this place again', 'Ulangi tempat ini'], board: ['Most damage', 'Paling merusak'], none: ['Nobody yet', 'Belum ada'], rank: ['World rank', 'Peringkat'], noses: ['Noses', 'Hidung'], places: ['Places', 'Tempat'], total: ['All damage', 'Total kerugian'],
   catch: ['Catch one', 'Tertular apa?'], fresh: ['NEW', 'BARU'], worse: ['Even worse!', 'Makin parah!'], hic: ['HIC!', 'HIK!'], toot: ['TOOT!', 'BRUUT!'], slip: ['SLIP!', 'PELESET!'],
+  encore: ['ENCORE!', 'TAMBAH LAGI!'], take: ['TAKE', 'AMBIL'], leave: ['LEAVE', 'PULANG'], greed: ['Take it before they get you!', 'Ambil sebelum tertangkap!'], greedy: ['GOT GREEDY, GOT WIPED OUT', 'SERAKAH, AKHIRNYA DIBUNGKUS'], dropped: ['Lost', 'Hilang'],
   share: ['I sneezed. {m} gone.', 'Aku bersin. {m} lenyap.'], shareText: ['Hold it in. Then don’t.', 'Tahan. Lalu jangan.'], beds: ['Now everyone is watching you', 'Sekarang semua mengawasimu'],
 };
 export const say = (k, o = {}) => T[k][ID ? 1 : 0].replace(/\{(\w)\}/g, (_, x) => o[x]);

@@ -40,6 +40,7 @@ export class Sound {
   toot() { [0, 0.07, 0.14, 0.22].forEach((at, i) => this.beep(118 - i * 9, 0.09, { type: 'sawtooth', gain: 0.16, at, to: 70 })); this.hiss(0.3, 300, 160, 0.25); }
   hic() { this.beep(480, 0.09, { type: 'triangle', gain: 0.2, to: 980 }); this.hiss(0.1, 1600, 700, 0.12, 0.05); }
   slip() { this.beep(1100, 0.28, { type: 'sine', gain: 0.16, to: 260 }); }
+  whistle() { this.beep(1500, 0.75, { type: 'sine', gain: 0.09, to: 320 }); }
   ready() { this.bell(1047, 0.07); }
   slam(big) { this.beep(big ? 80 : 130, big ? 0.35 : 0.12, { type: 'sine', gain: big ? 0.6 : 0.2, to: 40 }); this.hiss(big ? 0.25 : 0.08, 700, 200, big ? 0.35 : 0.12); }
   thud(v) { const g = Math.min(0.5, v * 0.04); this.beep(120, 0.16, { type: 'sine', gain: g, to: 45 }); }
