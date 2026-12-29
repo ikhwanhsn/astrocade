@@ -54,7 +54,7 @@ export class Sim {
     if (h.k.shut) { const c = (this.t * 0.42 + h.ph) % 1; h.open = this.stuck === h ? 1 : c < 0.7 ? 1 : 0; h.warn = c > 0.56 && c < 0.7; }
   }
   rise(dt) { const f = this.foam; this.butterT = Math.max(0, this.butterT - dt); this.floatT = Math.max(0, this.floatT - dt); this.drainT = Math.max(0, this.drainT - dt); for (const q of this.foods) if (q.fall) q.y -= q.fall * dt; if (this.drainT > 0) return; if (this.pops === 0 && this.o.first) return; const slow = this.cram ? 0.55 : this.burp ? 0 : 1; if (this.o.first && this.pops > 3) f.v = f.base; f.y += f.v * slow * dt; f.y = Math.max(f.y, this.high - 1150); }
-  drown() { const b = this.body; if (this.ducks > 0) { this.ducks--; this.stuck = null; this.pull = null; this.cram = null; b.vy = 1500 * Math.sqrt(this.p.grav || 1); b.vx = clamp((this.last.x - b.x) * 0.8, -300, 300); this.free = null; this.foam.y -= 330; this.toots = this.maxToots; this.on('duck'); return; } this.state = 'washed'; this.winT = 0; this.pull = null; this.on('washed'); }
+  drown() { const b = this.body; const early = !this.graced && this.t < 14; if (this.ducks > 0 || early) { if (early) this.graced = true; else this.ducks--; this.stuck = null; this.pull = null; this.cram = null; b.vy = 1500 * Math.sqrt(this.p.grav || 1); b.vx = clamp((this.last.x - b.x) * 0.8, -300, 300); this.free = null; this.foam.y -= 330; this.toots = this.maxToots; this.on('duck'); return; } this.state = 'washed'; this.winT = 0; this.pull = null; this.on('washed'); }
 
   stepStuck(dt) {
     const h = this.stuck; const b = this.body; this.stuckT += dt; const k = Math.exp(-dt * 16); b.fx = (b.fx || 0) * k; b.fy = (b.fy || 0) * k; b.x = h.x + b.fx; b.y = h.y + b.fy; b.a = h.a;

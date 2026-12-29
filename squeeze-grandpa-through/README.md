@@ -8,7 +8,7 @@ Round Grandpa is wedged in a toilet. Pull him down like elastic, let go, POP: he
 - **Hit a hole dead in the middle** with some speed and he slips straight through: clean. Clean holes in a row are worth more and more.
 - **Tap in the air** for a toot that pushes him up and towards the finger. He gets it back whenever he is stuck.
 - **The last hole** of a place takes a proper squeeze: hold, and let go while the ring is in the gold.
-- Bath foam rises from below. A rubber duck throws him back up; without one it is bath time, and one tap starts the place again, a little easier. Every bath brings a new rubber duck, twelve in all.
+- Bath foam rises from below. A rubber duck throws him back up, and one always helps in the first seconds of a place; without one it is bath time, and one tap starts the place again, a little easier. Every bath brings a new rubber duck, twelve in all.
 - Food makes him rounder. When he is full he burps and shoots through everything above him.
 - Presents hold a surprise: food rain, buttered holes, a balloon belly, the foam draining away, or a duck.
 - On a keyboard: hold space to pull, left and right to aim, let go of space to pop.
