@@ -1,0 +1,5 @@
+{
+  "tuning": { "warning": 1, "patience": 1, "music": 0.35, "quality": "auto" },
+  "looks": {},
+  "persistent_storage_config": { "leaderboard": { "sort_ascending": false } }
+}

@@ -1,0 +1,32 @@
+// Icons drawn for these games on a 64 grid.
+const svg = (s) => '<svg viewBox="0 0 64 64" aria-hidden="true">' + s + '</svg>';
+export const ICONS = {
+  plaster: svg('<g transform="rotate(-38 32 32)"><rect x="4" y="20" width="56" height="24" rx="12" fill="#ffb48a" stroke="#2a1a30" stroke-width="4"/><rect x="21" y="20" width="22" height="24" fill="#fff0dc"/><g fill="#d98a62"><circle cx="13" cy="28" r="2"/><circle cx="13" cy="36" r="2"/><circle cx="51" cy="28" r="2"/><circle cx="51" cy="36" r="2"/></g></g>'),
+  book: svg('<rect x="9" y="9" width="46" height="46" rx="9" fill="#fff" stroke="#2a1a30" stroke-width="4"/><path d="M32 47C20 38 18 32 19 27c2-7 10-8 13-2 3-6 11-5 13 2 1 5-1 11-13 20z" fill="#ff5a7a"/>'),
+  paw: svg('<g fill="#fff" stroke="#2a1a30" stroke-width="3"><ellipse cx="32" cy="43" rx="16" ry="13"/><ellipse cx="13" cy="29" rx="6.5" ry="8.5"/><ellipse cx="25" cy="17" rx="6.5" ry="9"/><ellipse cx="39" cy="17" rx="6.5" ry="9"/><ellipse cx="51" cy="29" rx="6.5" ry="8.5"/></g>'),
+  spring: svg('<path d="M14 58h36" stroke="#2a1a30" stroke-width="7" stroke-linecap="round"/><path d="M20 52l24-6-24-7 24-7-24-6" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 3l13 14H19z" fill="#ffd23a" stroke="#2a1a30" stroke-width="3"/>'),
+  feather: svg('<path d="M12 54C10 28 26 8 54 8c0 26-14 42-34 40" fill="#7fd4ff" stroke="#2a1a30" stroke-width="4" stroke-linejoin="round"/><path d="M10 58C18 42 28 30 44 18M22 42l14 0M29 33h13" stroke="#2a1a30" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+  calm: svg('<circle cx="32" cy="34" r="23" fill="#b9a2ff" stroke="#2a1a30" stroke-width="4"/><path d="M32 20v15l10 7" stroke="#2a1a30" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 4h13L43 17h13" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'),
+  mitt: svg('<path d="M16 46V22c0-20 28-20 28 0v6c4-6 14-4 11 5L46 46z" fill="#ff7a5a" stroke="#2a1a30" stroke-width="4" stroke-linejoin="round"/><rect x="13" y="45" width="36" height="14" rx="5" fill="#fff" stroke="#2a1a30" stroke-width="4"/>'),
+  treat: svg('<path d="M20 25c-14-14-22 4-10 7-12 5-2 22 10 9l24 0c12 13 22-4 10-9 12-3 4-21-10-7z" fill="#ffd9a0" stroke="#2a1a30" stroke-width="4" stroke-linejoin="round"/>'),
+  robot: svg('<rect x="12" y="20" width="40" height="34" rx="9" fill="#9fd0e8" stroke="#2a1a30" stroke-width="4"/><circle cx="24" cy="35" r="6" fill="#2a1a30"/><circle cx="40" cy="35" r="6" fill="#2a1a30"/><path d="M24 47h16M32 20V9" stroke="#2a1a30" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="8" r="5" fill="#ff5a6e"/>'),
+  glasses: svg('<circle cx="18" cy="36" r="13" fill="#c8f4ff" stroke="#2a1a30" stroke-width="5"/><circle cx="46" cy="36" r="13" fill="#c8f4ff" stroke="#2a1a30" stroke-width="5"/><path d="M29 33c2-3 4-3 6 0" stroke="#2a1a30" stroke-width="5" fill="none"/><path d="M18 27l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z" fill="#ffd23a"/>'),
+  bell: svg('<path d="M10 46c8-6 6-14 7-22 2-20 28-20 30 0 1 8-1 16 7 22z" fill="#ffd23a" stroke="#2a1a30" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="52" r="6" fill="#2a1a30"/>'),
+  tune: svg('<path d="M22 46V14l28-6v30" stroke="#ff6fb0" stroke-width="7" fill="none" stroke-linejoin="round"/><circle cx="16" cy="47" r="9" fill="#ff6fb0"/><circle cx="44" cy="40" r="9" fill="#ff6fb0"/>'),
+  gold: svg('<path d="M24 34V12c0-7 9-7 9 0v16l14 4c6 2 7 6 6 11l-3 15H27L12 42c-4-5 2-10 7-6z" fill="#ffc832" stroke="#2a1a30" stroke-width="4" stroke-linejoin="round"/>'),
+  gear: svg('<path d="M28 5h8l2 8 6 3 8-3 5 7-5 6v7l5 6-5 7-8-3-6 3-2 8h-8l-2-8-6-3-8 3-5-7 5-6v-7l-5-6 5-7 8 3 6-3z" fill="#fff"/><circle cx="32" cy="30" r="8" fill="#38407e"/>'),
+  pause: svg('<rect x="15" y="12" width="12" height="40" rx="5" fill="#fff"/><rect x="37" y="12" width="12" height="40" rx="5" fill="#fff"/>'),
+  cup: svg('<path d="M18 8h28v14c0 12-6 20-14 20s-14-8-14-20z" fill="#ffd257"/><path d="M18 13H8c0 11 4 16 12 17M46 13h10c0 11-4 16-12 17" stroke="#ffd257" stroke-width="5" fill="none"/><path d="M28 40h8v9h9v7H19v-7h9z" fill="#ffd257"/>'),
+  back: svg('<path d="M40 10 18 32l22 22" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  share: svg('<path d="M32 6v32M20 17 32 6l12 11" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 30v24h36V30" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  sound: svg('<path d="M8 24h11l15-13v42L19 40H8z" fill="#fff"/><path d="M43 22c5 6 5 14 0 20M50 14c10 11 10 25 0 36" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>'),
+  music: svg('<path d="M22 12 52 6v36" stroke="#fff" stroke-width="6" fill="none"/><path d="M22 12v38" stroke="#fff" stroke-width="6"/><circle cx="15" cy="50" r="9" fill="#fff"/><circle cx="45" cy="43" r="9" fill="#fff"/>'),
+  buzz: svg('<rect x="20" y="8" width="24" height="48" rx="5" fill="#fff"/><path d="M11 22v20M53 22v20M4 27v10M60 27v10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'),
+  bin: svg('<path d="M14 18h36l-4 40H18zM10 10h44v7H10zM25 5h14v6H25z" fill="#fff"/>'),
+  hand: svg('<path d="M24 34V12c0-7 9-7 9 0v16l14 4c6 2 7 6 6 11l-3 15H27L12 42c-4-5 2-10 7-6z" fill="#fff" stroke="#29306b" stroke-width="3" stroke-linejoin="round"/>'),
+  lock: svg('<rect x="14" y="28" width="36" height="28" rx="7" fill="#fff"/><path d="M21 28v-8a11 11 0 0 1 22 0v8" stroke="#fff" stroke-width="6" fill="none"/>'),
+  star: svg('<path d="M32 5l8 17 19 3-14 13 4 19-17-9-17 9 4-19L5 25l19-3z" fill="#ffc92e" stroke="#2a1a30" stroke-width="3"/>'),
+  heart: svg('<path d="M32 56C10 40 6 28 8 19c3-13 18-14 24-3 6-11 21-10 24 3 2 9-2 21-24 37z" fill="#ff3f5f" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'),
+  sun: svg('<circle cx="32" cy="32" r="13" fill="#ffc52e" stroke="#2a1a30" stroke-width="3"/><path d="M32 4v9M32 51v9M4 32h9M51 32h9M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6" stroke="#ffc52e" stroke-width="6" stroke-linecap="round"/>'),
+  // places
+};
