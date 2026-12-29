@@ -124,7 +124,7 @@ export class Stage {
   wear(coat) { if (coat === this.coat) return; this.coat = coat; this.cast.wear(coat); this.cast2.wear(coat); }
   kind(type) { return (this.kinds[type] ||= new Flock(this.scene, M.model(type), KINDS[type].r < 0.7 ? 230 : KINDS[type].r < 1.3 ? 90 : 50)); }
 
-  enter(sim) { this.fx = sim.x; this.fz = sim.z; this.bits = []; this.gulps = []; this.rings = []; this.rainbow = []; this.zaps = []; this.clang = 0; shared.uWas.value = -1; shared.uKind.value = sim.place; shared.uHue.value = sim.loop; this.tone = null; this.pull = 1; this.ready(sim.place); this.open = 0; this.sq = this.sqv = 0; }
+  enter(sim) { this.fx = sim.x; this.fz = sim.z; this.bits = []; this.gulps = []; this.rings = []; this.tub = null; this.rainbow = []; this.zaps = []; this.clang = 0; shared.uWas.value = -1; shared.uKind.value = sim.place; shared.uHue.value = sim.loop; this.tone = null; this.pull = 1; this.ready(sim.place); this.open = 0; this.sq = this.sqv = 0; }
   // Models for the next place are built a few at a time, so a move up never stalls.
   ready(place) { this.queue = []; for (const p of [place, place + 1]) if (PLACES[p]) { const P = PLACES[p]; for (const k of new Set([...P.s, ...P.m, ...P.l, ...P.xl, ...(p === 5 ? ['moon'] : [])])) if (!this.kinds[k]) { if (p === place) this.kind(k); else this.queue.push(k); } } }
 
@@ -151,8 +151,8 @@ export class Stage {
     if (this.queue?.length && !edit) this.kind(this.queue.shift());
     this.t += dt; shared.uTime.value = this.t; const { t } = this; this.light(sim.place, dt); const R = sim.R;
     // The camera never turns, so the thumb always means the same thing.
-    this.pull += (1 - this.pull) * Math.min(1, dt * 2.6); const want = edit ? 1.05 : near || mix(0.8, 1.16, sim.p); this.zoom += (want - this.zoom) * Math.min(1, dt * 3); const zz = this.zoom * this.pull * (sim.super ? 1.08 : 1); this.far = (this.far || 1) + ((sim.super && sim.flying ? 1.2 : 1) - (this.far || 1)) * Math.min(1, dt * 4); const Z = zz * this.far; shared.uFar.value = Math.max(0.5, Z);
-    if (!edit) { const k = 1 - Math.exp(-dt * 6); this.fx += (sim.x + Math.cos(sim.h) * 1.7 - this.fx) * k; this.fz += (sim.z + Math.sin(sim.h) * 1.7 - this.fz) * k; }
+    this.pull += (1 - this.pull) * Math.min(1, dt * 2.6); const want = edit ? 1.05 : sim.grab ? 0.58 : near || mix(0.8, 1.16, sim.p); this.zoom += (want - this.zoom) * Math.min(1, dt * 3); const zz = this.zoom * this.pull * (sim.super ? 1.08 : 1); this.far = (this.far || 1) + ((sim.super && sim.flying ? 1.2 : 1) - (this.far || 1)) * Math.min(1, dt * 4); const Z = zz * this.far; shared.uFar.value = Math.max(0.5, Z);
+    if (!edit) { const k = 1 - Math.exp(-dt * 6); if (sim.grab) { this.fx += (sim.x - this.fx) * k; this.fz += (sim.z - 1 - this.fz) * k; } else { this.fx += (sim.x + Math.cos(sim.h) * 1.7 - this.fx) * k; this.fz += (sim.z + Math.sin(sim.h) * 1.7 - this.fz) * k; } }
     this.shake = Math.max(0, this.shake - dt * 2.6); const sh = this.shake * this.shake * 0.7; const jx = Math.sin(t * 61) * sh; const jz = Math.cos(t * 53) * sh; const off = this.shift || 0;
     shared.uF.value.set(this.fx, this.fz); this.cam.position.set(this.fx + jx, 27.5 * Z, this.fz + 28 * Z + jz + off); this.cam.lookAt(this.fx + jx, 0, this.fz - 2.2 * Z + off); this.cam.updateMatrixWorld();
     const wide = 9.5 * Math.max(0.6, Z); const seen = (x, z, m) => { const d = this.fz - z; return Math.abs(x - this.fx) < wide + m + Math.max(0, d) * 0.3 && d > -14 * Z - m && d < 42 * Z; };
@@ -176,20 +176,34 @@ export class Stage {
   }
 
   hero(sim, dt, R) {
+    if (this.tub) this.bath(sim, dt); if (sim.grab) return;
     const { t } = this; const s = R / 0.8; this.sqv += (-this.sq * 190 - this.sqv * 13) * dt; this.sq = clamp(this.sq + this.sqv * dt, -0.3, 0.45); this.open = Math.max(0, this.open - dt * (this.burp ? 1.4 : 5)); if (this.open <= 0) this.burp = 0;
     const face = Math.PI / 2 - sim.h; // looks back over a shoulder, so the face is nearly always in view
     let back = -face; while (back > Math.PI) back -= 6.28319; while (back < -Math.PI) back += 6.28319; const look = clamp(back, -1.8, 1.8) * (this.open > 0.9 ? 0.6 : 1); this.look += (look - this.look) * Math.min(1, dt * 7);
     const blink = sim.safe > 0 && sim.by && Math.sin(t * 30) > 0.2 ? 0.55 : 0; const air = sim.flying; const k = air ? 1 - sim.air / sim.airs : 0; const zoomy = sim.zoom > 0;
     if (zoomy || sim.super) { this.rainbow.push([sim.x, sim.y + R * 0.7, sim.z]); if (this.rainbow.length > 16) this.rainbow.shift(); } else if (this.rainbow.length) this.rainbow.shift();
     this.rainbow.forEach(([x, y, z], i) => { const h = i * 0.35 + t * 5; this.cast.bead.add(x, y, z, 0, R * 0.95 * ((i + 1) / this.rainbow.length) * 0.75, { flash: 0.25, tint: [0.6 + 0.4 * Math.sin(h), 0.6 + 0.4 * Math.sin(h + 2.1), 0.6 + 0.4 * Math.sin(h + 4.2)] }); });
-    this.cast.cat({ x: sim.x, y: sim.y, z: sim.z, face, look: this.look, s, fat: sim.p, t: t * (zoomy ? 1.5 : 1), run: sim.speedNow > 0.5 || sim.speedNow === undefined ? 1 : 0, open: Math.min(1.3, this.open), squash: this.sq, flash: zoomy ? 0.12 + 0.12 * Math.sin(t * 24) : blink, pitch: air ? mix(-0.45, 0.4, k) : 0, box: sim.box > 0 && (sim.box > 1 || Math.sin(t * 26) > -0.2), air, power: sim.power, clang: this.clang > 0 });
+    this.cast.cat({ x: sim.x, y: sim.y + (this.tub && air ? 3.4 * (1 - k) ** 3 : 0), z: sim.z, face, look: this.look, s, fat: sim.p, t: t * (zoomy ? 1.5 : 1), run: sim.speedNow > 0.5 || sim.speedNow === undefined ? 1 : 0, open: Math.min(1.3, this.open), squash: this.sq, flash: zoomy ? 0.12 + 0.12 * Math.sin(t * 24) : blink, pitch: air ? mix(-0.45, 0.4, k) : 0, box: sim.box > 0 && (sim.box > 1 || Math.sin(t * 26) > -0.2), air, power: sim.power, clang: this.clang > 0 });
     const f = sim.zoom > 0 ? sim.zoom / sim.zoomFor : sim.fizz; if (f > 0.02) this.marks.add(sim.x, 0.06, sim.z, 0, R * 1.5, { a: zoomy ? 0.8 : 0.25 + f * 0.6, b: 3, tint: zoomy ? [1, 0.4, 0.9] : [1, 0.85, 0.25] });
     if (sim.milk > 0) this.marks.add(sim.x, 0.07, sim.z, 0, (R + 5) * (1 - ((t * 1.3) % 1) * 0.8), { a: 0.7 * ((t * 1.3) % 1), b: 3, tint: [1, 1, 1] });
     if (!air && sim.speedNow > 2 && this.rand() < dt * (zoomy ? 30 : 9)) this.puff(sim.x - Math.cos(sim.h) * R, sim.z - Math.sin(sim.h) * R, 1, 0.32 * s);
   }
 
+  // Caught: Grandma holds the cat over a bath. How high it hangs is how close it is to getting away.
+  catch_(sim) { this.tub = { x: sim.x, z: sim.z, t: 0, y: 3 }; this.shake = 1; this.puff(sim.x, sim.z, 26, 1); this.puff(sim.gran.x, sim.gran.z, 14, 1); this.rainbow = []; }
+  drip(sim, n) { this.burst(sim.x, 1.4, sim.z, n, { colors: [[0.5, 0.85, 1], [1, 1, 1], [0.8, 0.95, 1]], spin: false, size: 0.3, speed: n > 9 ? 6 : 3.5, up: 1.6 }); }
+  escape(sim) { this.tub.out = 0.001; this.shake = 1; this.drip(sim, 60); this.ring(sim.x, sim.z, 8, [0.5, 0.85, 1], 0.6); }
+  bath(sim, dt) {
+    const { t, cast, tub } = this; const g = sim.grab; tub.t += dt; const s = pop(tub.t * 3.5 + 0.2); const { x, z } = tub; const out = !g; if (out) tub.out += dt; const gone = out ? clamp((tub.out - 1.9) / 0.3) : 0; if (gone >= 1) { this.tub = null; return; }
+    const k = s * (1 - gone); cast.get('tub', () => M.treat('tub'), 1).add(x, 0, z, 0, [k * 1.08, k * (1 + (g ? g.kick * 0.05 : 0)), k * 1.08]); this.marks.add(x, 0.07, z, 0, 3.4, { a: 0.7 * k, b: 0, tint: [0.45, 0.8, 1] });
+    if (out) { cast.gran({ type: 'foot', x, y: -0.35 + Math.abs(Math.sin(t * 7)) * 0.2, z, face: Math.sin(t * 9) * 0.5, t, v: 1, s: 1.35 * k, armed: false }); for (let i = 0; i < 4; i++) { const a = t * 5 + i * 1.57; this.glow.add(x + Math.cos(a), 3.4, z + Math.sin(a) * 0.6, 1, 1, [1, 0.8, 0.2]); } if (this.rand() < dt * 30) this.drip(tub, 1); return; }
+    tub.y += (0.55 + g.lift * 2.9 - tub.y) * Math.min(1, dt * 10); const wild = 0.35 + g.kick * 0.65; const R = sim.R / 0.8; const c = Math.min(1.25, R);
+    cast.gran({ type: 'foot', x, y: 0.75, z: z - 1.9, face: 0, t: t * 0.4, v: 0.3, s: 1.75, wave: 0.62, armed: false });
+    cast.cat({ x: x + Math.sin(t * 23) * 0.12 * wild, y: tub.y, z: z + 0.15, face: Math.sin(t * 11) * 0.45 * wild, s: c, fat: sim.p * 0.6, t: t * (1.3 + g.kick), run: 1, open: 0.45 + 0.6 * g.kick, squash: g.kick * 0.12, pitch: -0.55, roll: Math.sin(t * 19) * 0.32 * wild, power: sim.power });
+  }
+
   hunters(sim, dt) {
-    const { t } = this; const g = sim.gran; const cast = this.cast; const wait = g.type !== 'foot' && g.wait > 0;
+    if (this.tub) return; const { t } = this; const g = sim.gran; const cast = this.cast; const wait = g.type !== 'foot' && g.wait > 0;
     if (!wait) {
       const y0 = g.type === 'heli' ? 3 + Math.sin(t * 2) * 0.25 : g.type === 'ufo' ? 4 + Math.sin(t * 2) * 0.25 : g.type === 'robot' ? g.lift || 0 : 0; const fl = g.fling > 0 ? Math.sin(g.fling * Math.PI) * 5 : 0; const dizzy = g.daze > 0;
       const s = { foot: 1.3, bike: 1.25, scooter: 1.35, engine: 1.2, heli: 1.25, robot: 1.05, ufo: 1.15 }[g.type]; const near = sim.shots.find((q) => q.t < 0.25 && q.type === 'sandal');

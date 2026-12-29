@@ -8,6 +8,7 @@ You are Oyen, the fat orange cat who stole dinner. Run from Grandma, eat everyth
 - **Leap**: let go. A leap clears sandals, water and charging helpers, and the landing swallows things a little too big to eat on foot. Space on a keyboard.
 - **Eat** what is smaller than you. Bigger things block the way until you have grown; they hop when they become food.
 - **Grandma** throws sandals at the red circles and catches whatever she touches. Vehicles that hit something big at speed crash. Three hearts; a hit costs one, and each new place gives one back.
+- **Bath time**: the first time the hearts run out in a run, Grandma holds the cat over a bath. Tap fast (or shake a held thumb, or hit the keys) to wriggle free: Grandma falls in, and the cat shoots off with the zoomies and one heart. Too slow, and the run is over. It happens once a run and never in space, where the heaviest weights are made.
 - **Zoomies**: eating and close escapes fill the ring under the cat. When it is full, for five seconds you are fast, can eat anything and can knock Grandma flying.
 - **Things cats cannot resist**: a cardboard box hides you, a cucumber sends you sky-high, catnip starts the zoomies, milk pulls food in, a heart gives a life back.
 

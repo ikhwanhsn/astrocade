@@ -39,6 +39,8 @@ export class UI {
     this.put('gear', Object.entries(sim.power).join(), () => { e.gear.innerHTML = Object.entries(sim.power).map(([k, n]) => '<s data-k="' + k + '">' + ICONS[k] + (n > 1 ? '<b>' + n + '</b>' : '') + '</s>').join(''); this.old.pan = null; }); this.put('pan', sim.panIn > 0, (v) => { const s = e.gear.querySelector('[data-k=pan]'); if (s) s.className = v ? 'off' : ''; });
     this.put('lives', sim.hearts, (v) => e.lives.forEach((s, i) => { s.className = i < v ? '' : 'off'; }));
   }
+  // How close the cat is to wriggling free.
+  struggle(g) { if (!g) { if (this.tug) { this.tug.remove(); this.tug = null; } return; } if (!this.tug) { this.tug = document.createElement('div'); this.tug.className = 'tug'; this.tug.innerHTML = '<div><u></u></div><i>' + ICONS.hand + '</i><i>' + ICONS.hand + '</i>'; this.pops.append(this.tug); } this.tug.querySelector('u').style.transform = 'scaleX(' + Math.max(0, Math.min(1, g.lift)).toFixed(3) + ')'; this.tug.classList.toggle('low', g.lift < 0.3); }
   thump() { const k = this.e?.kg; if (!k) return; k.classList.remove('up'); void k.offsetWidth; k.classList.add('up'); }
 
   point(l) { this.chips.forEach((c, i) => { const o = l[i]; if (!o) { if (c.style.display !== 'none') c.style.display = 'none'; return; } c.style.display = ''; const chip = c.firstChild; if (chip.dataset.k !== o.icon) { chip.dataset.k = o.icon; chip.innerHTML = ICONS[o.icon]; } c.style.transform = 'translate(' + o.x.toFixed(0) + 'px,' + o.y.toFixed(0) + 'px)'; chip.style.setProperty('--a', o.a.toFixed(2) + 'rad'); }); }

@@ -7,13 +7,13 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const FIT = 0.92; const AIR = 0.6; const T_SLIDE = 0.75; const HEARTS = 3;
 
 export class Sim {
-  constructor({ tuning, firstRoom = null, seed = 1, start = 0, taught = true, gift = false, powers = true, ease = 1, on = () => {} }) {
+  constructor({ tuning, firstRoom = null, seed = 1, start = 0, taught = true, gift = false, powers = true, wriggles = 1, ease = 1, on = () => {} }) {
     Object.assign(this, { tuning, firstRoom, on, taught, ease, seed }); this.rand = randomizer(seed);
     this.x = 0; this.z = 0; this.h = -Math.PI / 2; this.y = 0; this.air = 0; this.airs = AIR; this.rest = 0; this.super = false;
     this.place = start; this.start = start; this.loop = 0; this.p = 0; this.hearts = HEARTS; this.safe = 1.5; this.t = 0; this.stay = 0;
     this.combo = 0; this.comboT = 0; this.fizz = 0; this.zoom = 0; this.box = 0; this.milk = 0; this.over = false; this.won = false; this.grown = 0; this.peak = 0; this.stolen = 0; this.dodged = 0; this.bonks = 0; this.eaten = {}; this.total = 0;
     this.things = []; this.chunks = new Map(); this.shots = []; this.pals = []; this.treats = []; this.moon = null; this.treatIn = 9; this.palIn = 12; this.speedNow = 0;
-    this.power = {}; this.picks = []; this.owed = !powers ? -99 : start ? 2 : gift ? 1 : 0; this.pickIn = start ? 3 : 1.4; this.half = false; this.kits = []; this.clouds = []; this.panIn = 0; this.zapIn = 2; this.zoomFor = 5;
+    this.power = {}; this.picks = []; this.owed = !powers ? -99 : start ? 2 : gift ? 1 : 0; this.pickIn = start ? 3 : 1.4; this.half = false; this.kits = []; this.clouds = []; this.panIn = 0; this.zapIn = 2; this.zoomFor = 5; this.wriggles = wriggles; this.grab = null; this.wet = 0;
     this.hold = 0; this.fill(); this.gran = this.enter(start === 0 ? { x: 0, z: 5.2, wait: 0.9 } : { wait: 1.4 }); this.peak = this.kg;
   }
 
@@ -64,9 +64,10 @@ export class Sim {
 
   put(type, x, z, face, c) { const k = KINDS[type]; const o = { type, r: k.r, hard: k.hard || 0.8, run: k.run || 0, x, z, face, c, hue: Math.abs(Math.sin(x * 12.9 + z * 78.2)) % 1, big: k.r > 2.2 ? 3 : k.r > 1.3 ? 2 : k.r > 0.7 ? 1 : 0, born: this.t, k: 1 }; this.things.push(o); return o; }
 
-  // ---- one moment of play. dir is where the thumb points or null; leap is true when it has just let go
-  step(dt, dir, leap) {
+  // ---- one moment of play. dir is where the thumb points or null; leap is true when it has just let go; taps counts the kicks while caught
+  step(dt, dir, leap, taps = 0) {
     if (this.over) return;
+    if (this.grab) { this.wriggle(dt, taps); return; }
     if (this.hold > 0) { this.hold -= dt; return; }
     this.t += dt; this.stay += dt; this.safe = Math.max(0, this.safe - dt); this.rest = Math.max(0, this.rest - dt); this.box = Math.max(0, this.box - dt); this.milk = Math.max(0, this.milk - dt);
     if (this.zoom > 0) { this.zoom -= dt; if (this.zoom <= 0) { this.zoom = 0; this.safe = Math.max(this.safe, 1); this.on('calm'); } } else this.fizz = Math.max(0, this.fizz - dt * 0.03);
@@ -86,7 +87,7 @@ export class Sim {
   land() {
     const far = this.super; this.air = 0; this.y = 0; this.super = false; this.rest = 0.18; const reach = this.R * (far ? 2.7 : 1.45 + 0.3 * this.has('wings')); this.on('land', { far, reach });
     for (const o of this.things) if (Math.hypot(o.x - this.x, o.z - this.z) < reach + o.r * 0.6 && this.fits(o.r, far ? 1.35 : 1.18)) this.gulp(o);
-    if (far) { this.safe = Math.max(this.safe, 0.5); if (Math.hypot(this.gran.x - this.x, this.gran.z - this.z) < reach + 1.4) this.bonk(this.gran); for (const f of this.pals) if (Math.hypot(f.x - this.x, f.z - this.z) < reach + 1) this.bonk(f); }
+    if (far) { this.safe = Math.max(this.safe, 0.5); if (Math.hypot(this.gran.x - this.x, this.gran.z - this.z) < reach + 1.4 && !(this.wet > 0)) this.bonk(this.gran); for (const f of this.pals) if (Math.hypot(f.x - this.x, f.z - this.z) < reach + 1) this.bonk(f); }
     this.sweep();
   }
 
@@ -132,9 +133,20 @@ export class Sim {
   }
 
   hurt(by) {
-    if (this.safe > 0 || this.zoom > 0 || this.over) return false;
+    if (this.safe > 0 || this.zoom > 0 || this.over || this.grab) return false;
     if (this.has('pan') && this.panIn <= 0) { this.panIn = (28 - 6 * this.has('pan')) * (this.place === LAST ? 2 : 1); this.safe = 1.4; this.on('clang', { by }); return true; }
-    this.hearts--; this.safe = 2.6; this.p = Math.max(this.moon ? 0.9 : 0, this.p - 0.05); this.combo = 0; this.fizz *= 0.5; this.by = by; this.on('hurt', { by }); if (this.hearts <= 0) { this.over = true; this.on('over'); } return true;
+    this.hearts--; this.safe = 2.6; this.p = Math.max(this.moon ? 0.9 : 0, this.p - 0.05); this.combo = 0; this.fizz *= 0.5; this.by = by; const last = this.hearts <= 0; if (last && this.wriggles > 0 && this.place < LAST) this.catch_(); this.on('hurt', { by }); if (this.grab) this.on('grab', this.grab); else if (last) { this.over = true; this.on('over'); } return true;
+  }
+
+  // Out of hearts, once a run and never in space, where the records are made: Grandma holds the cat over a bath, and every kick lifts it.
+  catch_() {
+    this.wriggles--; this.grab = { t: 0, lift: 0.5, kick: 0 }; this.air = this.y = 0; this.super = false; this.box = this.milk = 0; this.shots = []; this.pals = []; this.clouds = [];
+    for (const o of this.things) if (o.type !== 'moon') { const dx = Math.abs(o.x - this.x); const dz = o.z - this.z; if (dx < o.r + 3 && dz > -o.r - 3.4 && dz < o.r + 5) { o.gone = true; this.on('poof', o); } }
+  }
+  wriggle(dt, taps) {
+    const g = this.grab; g.t += dt; g.kick = Math.max(0, g.kick - dt * 5); if (taps) { g.kick = 1; g.lift += 0.12 * taps; this.on('kick', g); }
+    if (g.t > 0.9) g.lift -= dt * (0.15 + 0.03 * this.place) * this.ease * (1 + (g.t - 0.9) * 0.1);
+    if (g.lift >= 1) { this.grab = null; this.hearts = 1; this.wet = 2.2; this.leap(true); this.zoomies(); this.on('free'); } else if (g.lift <= 0) { g.lift = 0; this.over = true; this.on('over'); }
   }
 
   bonk(f) { if (f.daze > 0) return; f.daze = 3.2; f.fling = 1; f.fa = Math.atan2(f.z - this.z, f.x - this.x); this.bonks++; f.mood = 'chase'; f.jet = 0; this.p = Math.min(0.999, this.p + 0.02); this.on('bonk', f); }
@@ -144,6 +156,7 @@ export class Sim {
 
   // ---- Grandma
   chase(dt) {
+    if (this.wet > 0) { this.wet -= dt; if (this.wet <= 0) this.gran = this.enter({ wait: 0 }); return; }
     const g = this.gran; const T = this.tuning; g.t += dt; if (g.wait > 0) { g.wait -= dt; if (g.wait <= 0) this.on('gran', g); if (g.type !== 'foot') return; }
     let dx = this.x - g.x; let dz = this.z - g.z; let d = Math.hypot(dx, dz) || 1;
     if (g.fling > 0) { g.fling -= dt; g.x += Math.cos(g.fa) * 16 * dt; g.z += Math.sin(g.fa) * 16 * dt; }

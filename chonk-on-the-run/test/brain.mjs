@@ -39,3 +39,7 @@ export function brain(skill, rand) {
     return [dir, leap];
   };
 }
+
+// How each one taps while Grandma holds the cat: taps a second, seconds before the first, and the chance of not catching on at all. Guesses, not measured from people.
+const TAPS = { clumsy: [3.2, 1.2, 0.2], newcomer: [4.2, 1, 0.12], casual: [5.2, 0.8, 0.05], good: [6.5, 0.6, 0], dodger: [6.5, 0.6, 0], idle: [0, 99, 1] };
+export function kicker(skill, rand) { const [rate, first, lost] = TAPS[skill]; const blank = rand() < lost; return (g) => (!blank && g.t > first && rand() < rate / 30 ? 1 : 0); }

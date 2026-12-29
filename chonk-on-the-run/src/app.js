@@ -49,6 +49,7 @@ export class App {
   }
 
   begin(start = 0) {
+    this.quiet = 0;
     const p = this.data; this.first = !p.runs && !p.bites; this.sim = this.sim_({ start, taught: p.runs > 1, gift: !this.first, ease: p.ease, on: (type, d) => this.happen(type, d) }); this.lesson = this.first ? 1 : 0; this.strips = []; this.now = null; this.ending = false; this.calls = 0; this.eye = 0;
     this.state = 'play'; this.hold = 0; this.shown = this.sim.kg; this.slow = 1; this.stage.enter(this.sim); this.stage.zoom = 0.62; this.input.clear(); this.input.on = true; this.ui.play(this.sim); this.sound.scene(true); this.sound.rate = 1;
     if (start === 0) { this.sound.play('voice_oyen', 0.95); if (this.first) this.ui.say(say('eat'), 2600); }
@@ -60,7 +61,7 @@ export class App {
   happen(type, d) {
     const { stage, sound, ui, sim } = this;
     if (type === 'eat') { stage.gulp(d.o, d.crumb, d.kit); if (!d.crumb && d.kit) sound.bite(0, 0); else if (!d.crumb) { sound.bite(d.combo, d.o.big); if (d.o.big) { this.buzz(d.o.big > 1 ? 'thud' : 'tap'); ui.thump(); } if (d.combo % 10 === 0) { const [x, y] = this.at(sim, 3); ui.pop('×' + d.combo, x, y, 'gold'); } } }
-    if (type === 'leap') { sound.leap(d); stage.sqv -= 6; stage.puff(sim.x, sim.z, 6); if (this.lesson === 2) { this.lesson = 0; ui.say(''); this.slow = 0.6; this.data.met.push('leap'); } if (d) { this.sound.play('sfx_yowl', 0.9); ui.say(say('cuke'), 1100, 'huge'); this.buzz('success'); } }
+    if (type === 'leap') { sound.leap(d); stage.sqv -= 6; stage.puff(sim.x, sim.z, 6); if (this.lesson === 2) { this.lesson = 0; ui.say(''); this.slow = 0.6; this.data.met.push('leap'); } if (d && !(sim.wet > 0)) { this.sound.play('sfx_yowl', 0.9); ui.say(say('cuke'), 1100, 'huge'); this.buzz('success'); } }
     if (type === 'land') { sound.land(d.far); stage.sqv += d.far ? 12 : 7; stage.puff(sim.x, sim.z, d.far ? 22 : 8, d.far ? 0.8 : 0.4); stage.ring(sim.x, sim.z, d.reach * 1.2, [1, 1, 1], 0.35); if (d.far) { stage.shake = 1; this.buzz('thud'); } }
     if (type === 'bump') { sound.bump(); stage.sqv += 4; }
     if (type === 'throw') { sound.toss(); if (this.lesson === 1 && d.type === 'sandal') { this.lesson = 2; ui.say(say('leap'), 0); } }
@@ -81,11 +82,14 @@ export class App {
     if (type === 'got') { sound.treat(); stage.ring(d.x, d.z, 4, [1, 0.9, 0.4]); stage.burst(d.x, 1, d.z, 12); if (d.type !== 'nip' && d.type !== 'cuke') { const [x, y] = this.at(d, 2.5); ui.pop(say(d.type), x, y, 'gold'); } }
     if (type === 'pal' && !this.now && !this.seen?.includes(d)) { (this.seen ||= []).push(d); this.strips.push({ type: d, pal: true }); }
     if (type === 'gran') { if (d.type === 'foot') { this.sound.play('voice_fish', 0.9, 4000); return; } this.strips.push({ type: d.type }); }
-    if (type === 'hurt') { sound.hurt(); sound.play('sfx_yowl', 0.8, 500); this.buzz('error'); stage.shake = 1; stage.sqv += 9; stage.burst(sim.x, 1.4, sim.z, 22, { speed: 6 }); this.slow = 0.3; if (sim.hearts === 0) sound.play('voice_got', 1); }
+    if (type === 'hurt') { sound.hurt(); sound.play('sfx_yowl', 0.8, 500); this.buzz('error'); stage.shake = 1; stage.sqv += 9; stage.burst(sim.x, 1.4, sim.z, 22, { speed: 6 }); this.slow = 0.3; if (sim.hearts === 0 && !sim.grab) sound.play('voice_got', 1); }
+    if (type === 'grab') { this.lesson = 0; this.strips = []; this.now = null; this.bath = 0; this.eye = 0; ui.strip(null); ui.point([]); ui.label([]); this.input.kicks = 0; ui.say(say('wriggle'), 0, 'wriggle'); sound.play('voice_bath', 1); sound.rate = 1.12; stage.catch_(sim); }
+    if (type === 'kick') { sound.kick(d.lift); this.buzz('tick'); stage.drip(sim, 5); if (d.lift > 0.8) sound.play('sfx_yowl', 0.6, 1500); }
+    if (type === 'free') { this.input.let = false; ui.say(say('free'), 1500, 'huge'); sound.splash(); sound.play('voice_ouch', 1, 0); this.buzz('success'); stage.escape(sim); }
     if (type === 'up') { this.rise(d); }
     if (type === 'moonfall') { ui.say(say('moon'), 3000, 'huge'); sound.win(); }
     if (type === 'moon') { this.data.moons++; this.ending = true; }
-    if (type === 'over') this.done();
+    if (type === 'over') { if (sim.grab) { sound.splash(); sound.play('voice_got', 1); stage.drip(sim, 40); this.quiet = 0.5; } this.done(); }
   }
 
   rise({ place }) {
@@ -109,9 +113,9 @@ export class App {
   pause() { if (this.state !== 'play') return; this.state = 'pause'; this.input.clear(); this.ui.say(''); this.ui.strip(null); this.now = null; this.ui.pause(this.data.set, true); this.sound.scene(false, true); }
 
   act(a, of) {
-    this.sound.start(); this.sound.tap(); this.buzz('tick'); if (this.editor) return this.editor.act(a, of);
+    if (this.quiet > 0 && this.state === 'result') return; this.sound.start(); this.sound.tap(); this.buzz('tick'); if (this.editor) return this.editor.act(a, of);
     if (a === 'pause') this.pause();
-    if (a === 'resume') { this.ui.play(this.sim); this.state = 'play'; this.hold = 0.6; this.input.on = true; this.sound.scene(true, false, this.sim.gran.type === 'heli'); }
+    if (a === 'resume') { this.ui.play(this.sim); if (this.sim.grab) this.ui.say(say('wriggle'), 0, 'wriggle'); this.state = 'play'; this.hold = 0.6; this.input.on = true; this.sound.scene(true, false, this.sim.gran.type === 'heli'); }
     if (a === 'again') this.begin(); if (a === 'from') this.begin(Number(of));
     if (a === 'settings') { this.state = 'menu'; this.ui.pause(this.data.set, false); }
     if (a === 'flip') { this.data.set[of] = !this.data.set[of]; this.apply(); this.progress.save(); this.ui.pause(this.data.set, this.state === 'pause'); if (of === 'buzz') this.buzz('thud'); }
@@ -144,20 +148,22 @@ export class App {
       if (this.bath > 0) { this.bath -= dt; if (this.bath <= 0) this.strips.push({ type: 'bath' }); }
       if (!this.now && this.strips.length) { this.now = { ...this.strips.shift(), t: 0 }; if (this.now.power) { const [name, does] = power(this.now.type); ui.strip(this.now.type, name.toUpperCase() + '!<small>' + does + '</small>'); this.sound.horn(); } else if (this.now.pal) this.sound.horn(); else { ui.strip(this.now.type); if (this.now.type === 'bath') this.sound.play('voice_bath', 1); else { this.sound.horn(); this.sound.play(this.calls++ % 2 ? 'voice_oyen' : 'voice_back', 1); } } this.sound.scene(true, false, sim.gran.type === 'heli'); }
       if (this.now) { const n = this.now; n.t += dt; const len = n.power ? 1.7 : n.pal ? 0.9 : n.type === 'bath' ? 2.6 : sim.taught ? 1.1 : STRIP; strip = { type: n.type, pal: n.pal, power: n.power, k: Math.min(1, n.t / len) }; if (n.t >= len) { this.now = null; ui.strip(null); this.slow = 0.4; } }
-      this.slow += (1 - this.slow) * Math.min(1, dt * 2.6); this.eye = Math.max(0, (this.eye || 0) - dt); speed = this.now ? 0.06 : this.lesson === 2 ? 0.22 : this.eye > 0 ? Math.min(0.3, this.slow) : this.slow;
+      this.slow += (1 - this.slow) * Math.min(1, dt * 2.6); this.eye = Math.max(0, (this.eye || 0) - dt); speed = sim.grab ? 1 : this.now ? 0.06 : this.lesson === 2 ? (sim.shots.some((s) => !s.done && s.wait - s.t < 0.45) ? 0.22 : 0.7) : this.eye > 0 ? Math.min(0.3, this.slow) : this.slow;
       if (this.lesson === 2 && !sim.shots.some((s) => !s.done)) { this.lesson = this.taught2 ? 0 : 1; this.taught2 = true; ui.say(''); }
-      if (this.hold > 0) { this.hold -= dt; speed = 0; } else { const dir = this.input.heading; const leap = this.input.leap; const n = Math.max(1, Math.ceil((dt * speed) / 0.017)); for (let i = 0; i < n && this.state === 'play'; i++) sim.step((dt * speed) / n, dir, leap && i === 0); }
-      if (this.first && sim.p > 0.42 && sim.place === 0) this.meet('grow', say('edible'));
+      if (this.hold > 0) { this.hold -= dt; speed = 0; } else { const dir = this.input.heading; const leap = this.input.leap; const kicks = this.input.kick; const n = Math.max(1, Math.ceil((dt * speed) / 0.017)); for (let i = 0; i < n && this.state === 'play'; i++) sim.step((dt * speed) / n, dir, leap && i === 0, i ? 0 : kicks); }
+      if (this.first && sim.p > 0.42 && sim.place === 0 && !sim.grab) this.meet('grow', say('edible'));
     }
+    if (this.state === 'result' && this.quiet > 0) this.quiet -= dt;
     if (this.state === 'fade') { speed = 0.25; this.wait -= dt; if (this.wait <= 0) this.show(); }
     if (this.state === 'result' || this.state === 'cats' || this.state === 'board') mug = { fat: this.state === 'cats' ? 0.5 : this.outcome.fat, power: this.state === 'cats' ? undefined : this.outcome.power };
     if (['play', 'fade'].includes(this.state)) { this.shown += (sim.kg - this.shown) * Math.min(1, dt * 9); ui.tick(sim, this.shown); }
+    ui.struggle(this.state === 'play' && sim.grab);
     stage.draw(sim, this.state === 'pause' ? 0 : mug ? dt : dt * speed, { strip, mug, near }); if (this.state === 'play') this.compass(); this.sound.tick_(dt);
   }
 
   // Arrows to Grandma and the moon when they are out of the picture.
   compass() {
-    const { sim, stage } = this; const out = []; if (this.now) { this.ui.label([]); return this.ui.point([]); }
+    const { sim, stage } = this; const out = []; if (this.now || sim.grab || sim.wet > 0) { this.ui.label([]); return this.ui.point([]); }
     this.ui.label(sim.picks.map((o) => { const [x, y] = stage.spot(o.x, 3.4, o.z); return { type: o.type, x: Math.max(110, Math.min(610, x)), y: Math.max(250, Math.min(1180, y)) }; }));
     for (const q of [sim.moon && { ...{ x: sim.moon.x, z: sim.moon.z }, icon: 'moon' }, !(sim.gran.wait > 0) && { x: sim.gran.x, z: sim.gran.z, icon: 'gran' }]) {
       if (!q) continue; const [x, y] = stage.spot(q.x, 1, q.z); if (x > -10 && x < 730 && y > 190 && y < 1290) continue; const [cx, cy] = stage.spot(sim.x, 0.5, sim.z); const a = Math.atan2(y - cy, x - cx); const c = Math.cos(a); const s = Math.sin(a);
