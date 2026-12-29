@@ -223,10 +223,14 @@ export class App {
     } else if (what === 'turned') {
       if (progress.data.lessons >= 1) this.learned(2);
     } else if (what === 'height') {
-      screens.height(data.cm, round.mode === 'daily' ? this.goals : null);
+      // The day's medals count the best height reached, a free run shows the tower as it stands.
+      if (round.mode === 'daily') screens.height(data.cm, this.goals);
+      else screens.height(Math.round(data.now));
       if (data.centred && data.streak > 1) screens.float(`×${data.streak}`, stage.screen(data.at.x + 1, data.at.y));
     } else if (what === 'slip') {
       screens.slip(data.left);
+    } else if (what === 'held') {
+      screens.note(`${THINGS[data.stone.thing].name} held!`, false, true);
     } else if (what === 'kept') {
       const { type, thing } = data.stone;
       const first = progress.keep(type, thing ? 'things' : 'stones');

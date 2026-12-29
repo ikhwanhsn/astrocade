@@ -25,6 +25,10 @@ export class Tower {
     this.fallen = false;
     this.slips = this.t.slips;
     this.streak = 0;
+    this.keeper = null;
+    this.paid = false;
+    this.broke = false;
+    this.lostAt = 0;
     const ground = this.world.createBody();
     const { points } = plinthLedge();
     const line = [[points[0][0] - 0.25, -3], ...points, [points[points.length - 1][0] + 0.25, -3]];
@@ -74,6 +78,8 @@ export class Tower {
     stone.body.setLinearVelocity(new Vec2(v.x * 0.12, v.y * 0.12));
     stone.body.setAngularVelocity(stone.body.getAngularVelocity() * 0.2);
     this.held = null;
+    this.paid = false;
+    this.broke = false;
     this.waiting = { stone, quiet: 0, time: 0 };
   }
 
@@ -159,12 +165,23 @@ export class Tower {
       if (s === this.held?.stone || s.lost) continue;
       if (s.body.getPosition().y < -0.95) {
         s.lost = true;
-        // A stone that never settled is only a slip. Losing one the tower stood on ends it.
-        if (!s.settled && this.slips > 0 && !this.fallen) {
-          this.slips--;
-          this.streak = 0;
-          this.events.push({ type: 'slip', stone: s, left: this.slips });
-        } else if (!this.fallen) {
+        if (this.fallen) continue;
+        // A stone that never settled is only a slip. Losing one the tower stood on ends the run, unless a thing
+        // still holds the part below. However many stones go down together, it costs one chance.
+        const saved = !s.settled || !!this.keeper;
+        if (saved && (this.paid || this.slips > 0)) {
+          this.lostAt = this.time;
+          if (!this.paid) {
+            this.paid = true;
+            this.slips--;
+            this.streak = 0;
+            this.events.push({ type: 'slip', stone: s, left: this.slips });
+          }
+          if (s.settled && !this.broke) {
+            this.broke = true;
+            this.events.push({ type: 'held', stone: this.keeper });
+          }
+        } else {
           this.fallen = true;
           this.waiting = null;
           for (const each of this.stones) each.body.setType('dynamic');
@@ -172,8 +189,16 @@ export class Tower {
         }
       }
     }
+    if (this.fallen) return;
     const w = this.waiting;
-    if (!w || this.fallen) return;
+    // A collapse between two drops has nothing waiting to settle, so it ends on time alone.
+    if (this.paid && !w && this.time - this.lostAt > 2) {
+      this.paid = false;
+      this.broke = false;
+      this.height = this.measure();
+      this.events.push({ type: 'rest' });
+    }
+    if (!w) return;
     w.time += STEP;
     const calm = this.stones.every((s) => {
       if (s === this.held?.stone || s.lost) return true;
@@ -202,10 +227,12 @@ export class Tower {
   }
 
   // A thing set down safely anchors the tower: it and everything below it no longer moves, until the run ends.
+  // A later collapse stops there.
   // It also gives back one lost chance.
   anchor(thing) {
     this.slips = Math.min(this.t.slips, this.slips + 1);
     const { y } = thing.body.getPosition();
+    this.keeper = thing;
     for (const s of this.stones) if (s.settled && !s.lost && s.body.getPosition().y <= y) s.body.setType('static');
   }
 }

@@ -195,7 +195,7 @@ export class Round {
         this.notify('kept', { stone: e.stone });
         sound.play('sfx_chime', 0.7, 1.5, 0);
       }
-      this.notify('height', { cm: this.cm, centred: e.centred, streak: e.streak, at: e.stone.body.getPosition() });
+      this.notify('height', { cm: this.cm, now: tower.height * 10, centred: e.centred, streak: e.streak, at: e.stone.body.getPosition() });
       stage.focus = Math.max(0.9, tower.height + 0.6);
       this.refill();
       this.notify('photo');
@@ -204,8 +204,14 @@ export class Round {
       haptic('warning');
       this.notify('slip', { left: e.left });
     } else if (e.type === 'recovered') {
-      stage.focus = Math.max(0.9, tower.height + 0.6);
+      this.lower();
       this.refill();
+    } else if (e.type === 'rest') this.lower();
+    else if (e.type === 'held') {
+      this.slow = 0.4;
+      stage.shake = 0.9;
+      sound.play('sfx_collapse', 0.6, 1.1);
+      this.notify('held', { stone: e.stone });
     } else if (e.type === 'fall') {
       if (this.finger?.inPlane) {
         tower.held.stone.body.setGravityScale(1);
@@ -224,12 +230,18 @@ export class Round {
     }
   }
 
+  // A collapse that stopped at a thing leaves a lower tower: the camera and the number come down to it.
+  lower() {
+    this.stage.focus = Math.max(0.9, this.tower.height + 0.6);
+    this.notify('height', { cm: this.cm, now: this.tower.height * 10 });
+  }
+
   update(dt) {
     const { stage, tower } = this;
     this.idle += dt;
     this.slow += (1 - this.slow) * (1 - Math.exp(-dt * 1.6));
     this.carry(dt);
-    tower.update(dt * (tower.fallen ? this.slow : 1));
+    tower.update(dt * this.slow);
     for (const e of tower.events.splice(0)) this.handle(e);
     stage.follow(tower, dt * this.slow);
     for (const s of tower.stones) {

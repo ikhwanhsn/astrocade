@@ -33,7 +33,8 @@ export class Screens {
   }
 
   show(node) {
-    this.root.replaceChildren(node);
+    this.root.textContent = '';
+    this.root.append(node);
     this.node = node;
     this.tick();
     return node;

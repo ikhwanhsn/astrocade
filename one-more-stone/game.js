@@ -13,7 +13,7 @@ function run(mode) {
   const old = document.getElementById('view');
   const view = old.cloneNode();
   old.replaceWith(view);
-  document.getElementById('ui').replaceChildren();
+  document.getElementById('ui').textContent = '';
   document.getElementById('wait').className = 'on';
   window.lib.showGameParameters({
     name: 'One More Stone',

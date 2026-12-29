@@ -1,6 +1,6 @@
 # One More Stone
 
-A photoreal stone-balancing game. River stones wait on a plank; lift one, feel for the balance point, let go, and hope. A stone that slips off costs one of three chances. If the tower itself gives way, the run is over.
+A photoreal stone-balancing game. River stones wait on a plank; lift one, feel for the balance point, let go, and hope. A stone that slips off costs one of three chances. If the tower itself gives way, the run is over, unless an odd thing is holding the part below.
 
 ## How to play
 
@@ -12,7 +12,7 @@ A photoreal stone-balancing game. River stones wait on a plank; lift one, feel f
 
 ## Odd things
 
-Among the stones, one deal in three is something that washed up: an old TV, a rubber duck, a garden gnome, 14 in all. Set one down safely to collect it. It also anchors the tower, so it and everything below stop moving, and gives back one lost chance. Uncollected ones come first and in a fixed order, so the "Next find" on the result screen is the first thing to wash up in the next run.
+Among the stones, one deal in three is something that washed up: an old TV, a rubber duck, a garden gnome, 14 in all. Set one down safely to collect it. It also anchors the tower, so it and everything below stop moving, and gives back one lost chance. When the tower above it collapses, the fall stops there: it costs one chance and the run goes on from what still stands. The result keeps the tallest height reached. Uncollected ones come first and in a fixed order, so the "Next find" on the result screen is the first thing to wash up in the next run.
 
 ## Coming back
 
