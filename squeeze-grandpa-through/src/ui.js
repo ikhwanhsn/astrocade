@@ -1,0 +1,56 @@
+// Everything drawn as page elements: the title, the counters, comic words and the cards.
+import { HATS, SUITS } from './grandpa.js';
+import { ICONS } from './icons.js';
+import { DUCKS, picture } from './pics.js';
+import { COUNT, HOLES, PLACES } from './places.js';
+import { CARDS } from './sim.js';
+import { card, comma, place, say } from './words.js';
+
+const safe = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const round = (act, icon, label, cls = '', of = '') => '<button class="round ' + cls + '" data-act="' + act + '" data-of="' + of + '" aria-label="' + label + '">' + ICONS[icon] + '</button>';
+const pic = (id) => '<i class="pic" data-pic="' + id + '"></i>';
+const star = (on) => '<i class="st' + (on ? '' : ' no') + '">' + ICONS.star + '</i>';
+const inl = (x) => '<span class="inl">' + x + '</span>';
+
+export class UI {
+  constructor(root, act) {
+    this.root = root; root.innerHTML = '<div class="hud"></div><div class="pops"></div><div class="screen"></div>';
+    // Answer on release: a click never comes when a tap follows quickly on a drag. Clicks still serve the keyboard.
+    this.on = (e) => { const b = e.target.closest('[data-act]'); if (e.type === 'pointerdown') { this.pressed = b; return; } if (!b || (e.type === 'click' ? e.detail !== 0 : b !== this.pressed)) return; this.pressed = null; act(b.dataset.act, b.dataset.of); };
+    for (const type of ['pointerdown', 'pointerup', 'click']) root.addEventListener(type, this.on); [this.hud, this.pops, this.screen] = root.children;
+  }
+  fill(root) { for (const e of root.querySelectorAll('[data-pic]')) if (!e.firstChild) e.append(picture(e.dataset.pic)); }
+  show(html) { this.screen.innerHTML = html; this.fill(this.screen); }
+  offer(head, ids, have) { return '<div class="choose out">' + head + '</div><div class="picks">' + ids.map((id) => '<button class="pick" data-act="card" data-of="' + id + '"><i>' + pic('card:' + id) + '</i><span>' + card(id) + '</span><em>' + Array.from({ length: CARDS[id] }, (_, i) => '<b class="' + (i < (have[id] || 0) ? 'on' : i === (have[id] || 0) ? 'new' : '') + '"></b>').join('') + '</em></button>').join('') + '</div>'; }
+  title(p, daily) { this.clear(); const old = p.far || p.runs > 1; this.show('<div class="logo">' + say('logo1') + '<b>' + say('logo2') + '</b></div><div class="finger">' + ICONS.hand + '</div>' + (old ? '<div class="dock">' + round('places', 'map', say('places')) + round('album', 'book', say('album')) + round('outfit', 'hat', say('outfit')) + round('daily', 'day', say('daily'), daily ? 'hot' : '') + round('board', 'cup', say('board')) + round('settings', 'gear', say('settings')) + '</div>' : round('settings', 'gear', say('settings'), 'tr')) + '<div class="start out">' + say(old ? 'goon' : 'pull') + '</div>'); }
+
+  play(sim) { this.show(''); this.old = {}; this.hud.innerHTML = '<div class="cash out"><i>0</i></div><div class="kitty"></div><div class="climb"><em></em><s></s><i>' + pic('hole:' + sim.p.end) + '</i></div><div class="combo out"></div>' + round('pause', 'pause', say('paused'), 'tr'); this.fill(this.hud); const q = (s) => this.hud.querySelector(s); this.e = { text: q('.cash i'), cash: q('.cash'), man: q('.climb s'), foam: q('.climb em'), ducks: q('.kitty'), combo: q('.combo') }; }
+  put(key, value, write) { if (this.old[key] !== value) { this.old[key] = value; write(value); } }
+  tick(sim, score) {
+    const { e } = this; if (!e) return; this.put('cash', comma(score), (v) => { e.text.textContent = v; }); const at = (y) => Math.round(Math.max(0, Math.min(1, y / sim.top)) * 200) / 200; this.put('man', at(sim.body.y), (v) => { e.man.style.bottom = v * 100 + '%'; }); this.put('foam', at(sim.foam.y), (v) => { e.foam.style.transform = 'scaleY(' + v + ')'; });
+    this.put('ducks', sim.ducks, (v) => { e.ducks.innerHTML = Array.from({ length: Math.min(4, v) }, () => pic(this.duck ? 'duck:' + this.duck : 'card:duck')).join(''); this.fill(e.ducks); }); this.put('combo', sim.combo > 1 ? sim.combo : 0, (v) => { e.combo.textContent = v ? '×' + v : ''; e.combo.classList.remove('on'); if (v) { void e.combo.offsetWidth; e.combo.classList.add('on'); } });
+  }
+  thump() { const k = this.e?.cash; if (!k) return; k.classList.remove('up'); void k.offsetWidth; k.classList.add('up'); }
+  pop(html, x, y, cls = '') { if (this.pops.children.length > 6) this.pops.firstChild.remove(); const d = document.createElement('div'); d.className = 'pop out ' + cls; const w = cls.includes('big') ? 260 : 150; d.style.transform = 'translate(' + Math.max(w, Math.min(720 - w, x)).toFixed(0) + 'px,' + Math.max(250, Math.min(1180, y)).toFixed(0) + 'px)'; d.innerHTML = '<div>' + html + '</div>'; this.pops.append(d); setTimeout(() => d.remove(), 950); }
+  // A new kind of hole for the album.
+  fresh(text) { this.newer?.remove(); const d = (this.newer = document.createElement('div')); d.className = 'sticker'; d.innerHTML = '<b>' + say('isnew') + '</b>' + text; this.pops.append(d); setTimeout(() => d.remove(), 1700); }
+  say(html, ms = 1800, cls = '') { this.said?.remove(); clearTimeout(this.st); if (!html) return; const d = (this.said = document.createElement('div')); d.className = 'say out ' + cls; d.innerHTML = '<div>' + html + '</div>'; this.pops.append(d); if (ms) this.st = setTimeout(() => d.remove(), ms); }
+  tip(html) { if (this.tipped === html) return; this.tipped = html; this.tipper?.remove(); this.tipper = null; if (!html) return; const d = (this.tipper = document.createElement('div')); d.className = 'tip out'; d.innerHTML = html; this.hud.append(d); }
+  flash() { const d = document.createElement('div'); d.className = 'flash'; this.pops.append(d); setTimeout(() => d.remove(), 500); }
+  clear() { this.hud.innerHTML = ''; this.e = null; this.tipped = ''; this.tipper = null; this.say(''); this.pops.innerHTML = ''; }
+
+  // Through a place. o: { n, stars, par, offer, outfit, daily, end }
+  through(o, have) { this.clear(); const head = o.end ? say('round') : say('popped'); this.show('<div class="band"><h1 class="out"' + (o.end ? ' style="font-size:52px"' : '') + '>' + head + '</h1><div class="stars out">' + [say('star1'), say('star2', { n: o.par }), say('star3')].map((t, i) => '<div>' + star(o.stars[i]) + t + '</div>').join('') + '</div></div>' + (o.outfit ? '<div class="gift">' + pic(o.outfit) + say('unlocked') + '</div>' : '') + (o.offer.length ? this.offer(say(o.daily ? 'prize' : 'choose'), o.offer, have) : '<div class="go"><button class="btn green" data-act="next">' + say(o.daily ? 'done' : 'next') + '</button></div>') + '<div class="foot">' + round('share', 'share', 'Share') + '</div>'); }
+  // Washed. o: { points, best, record, share, stuck, photo, next }
+  washed(o) {
+    this.clear(); const head = say('washed'); const goal = o.next ? '<div class="goalline">' + (o.next.need - o.have) + inl(ICONS.star) + say('more') + pic(o.next.id) + '</div>' : ''; this.show('<div class="card nap"><h1>' + head + '</h1><div class="photo"></div>' + (o.duck ? '<div class="newduck">' + pic('duck:' + o.duck) + '<b>' + say('newDuck') + '</b></div>' : '') + '<div class="sum">' + comma(o.points) + '<small>' + (o.record ? say('record') : say('best') + ' ' + comma(o.best)) + '</small></div><div class="prog"><u style="width:' + o.share + '%"></u><span class="out">' + say('almost', { n: o.share }) + '</span></div>' + goal + '</div><div class="go"><button class="btn green" data-act="again">' + say('again') + '</button></div><div class="foot">' + round('share', 'share', 'Share') + round('places', 'map', say('places')) + round('album', 'book', say('album')) + round('outfit', 'hat', say('outfit')) + round('board', 'cup', say('board')) + '</div>'); if (o.photo) this.screen.querySelector('.photo').append(o.photo);
+  }
+  toggles(s) { return '<div class="row">' + round('flip', 'sound', 'Sound', s.sound ? '' : 'off', 'sound') + round('flip', 'music', 'Music', s.music ? '' : 'off', 'music') + round('flip', 'buzz', 'Vibration', s.buzz ? '' : 'off', 'buzz') + '</div>'; }
+  sheet(top, inner) { this.show('<div class="veil"></div><div class="panel" style="top:' + top + 'px">' + inner + '</div>'); }
+  pause(s, playing) { this.sheet(370, '<h3>' + say(playing ? 'paused' : 'settings') + '</h3>' + this.toggles(s) + '<button class="btn green" style="margin-top:40px" data-act="' + (playing ? 'resume' : 'back') + '">' + say(playing ? 'go' : 'done') + '</button>' + (playing ? '<div class="row" style="margin-top:40px">' + round('again', 'again', say('over')) + round('places', 'map', say('places')) + round('album', 'book', say('album')) + round('outfit', 'hat', say('outfit')) + '</div>' : '')); }
+  places(p, stars) { const from = Math.max(0, Math.floor((p.far - 6) / 3) * 3); this.sheet(96, '<h3>' + inl(ICONS.star) + ' ' + stars + '</h3><div class="shelf">' + Array.from({ length: 12 }, (_, i) => from + i).map((n) => { const open = n <= p.far; const P = PLACES[n % COUNT]; const s = p.stars[n] || 0; return '<button class="item ' + (n === p.room ? 'on' : '') + (open ? '' : ' shut') + '" ' + (open ? 'data-act="enter" data-of="' + n + '"' : '') + '>' + (open ? pic('hole:' + P.cast[1][0]) : ICONS.lock) + '<span>' + (open ? place(P.id) : '?') + '</span><small>' + (open ? [0, 1, 2].map((i) => star(i < s)).join('') : '') + '</small></button>'; }).join('') + '</div><button class="btn green low" data-act="back">' + say('done') + '</button>'); }
+  outfit(p, stars) { const shelf = (list, type, act, on) => '<div class="shelf four">' + Object.keys(list).map((id) => { const open = stars >= list[id]; return '<button class="item ' + (on === id ? 'on' : '') + (open ? '' : ' shut') + '" ' + (open ? 'data-act="' + act + '" data-of="' + id + '"' : '') + '>' + (open ? pic(type + ':' + id) : ICONS.lock) + '<span>' + (open ? '' : inl(ICONS.star) + ' ' + list[id]) + '</span></button>'; }).join('') + '</div>'; this.sheet(70, '<h3>' + say('hats') + ' · ' + inl(ICONS.star) + ' ' + stars + '</h3>' + shelf(HATS, 'hat', 'wear', p.hat) + '<h3>' + say('suits') + '</h3>' + shelf(SUITS, 'suit', 'dress', p.suit) + '<button class="btn green low" data-act="back">' + say('done') + '</button>'); }
+  album(p) { this.sheet(110, '<h3>' + say('album') + ' ' + (p.album.length + p.ducks.length) + '/' + (HOLES.length + Object.keys(DUCKS).length) + '</h3><div class="album">' + HOLES.map((h) => '<i class="' + (p.album.includes(h) ? '' : 'no') + '">' + pic('hole:' + h) + '</i>').join('') + Object.keys(DUCKS).map((d) => '<i class="' + (p.ducks.includes(d) ? '' : 'no') + '">' + pic('duck:' + d) + '</i>').join('') + '</div><button class="btn green low" data-act="back">' + say('done') + '</button>'); }
+  board(rows, rank, mine) { this.sheet(150, '<h3>' + say('board') + '</h3><div class="list">' + (rows ? rows.slice(0, 10).map((r, i) => '<p class="' + (rank === i + 1 ? 'me' : '') + '"><b>' + (i + 1) + '</b><i>' + safe(r.username) + '</i>' + comma(r.score) + '</p>').join('') || '<p>' + say('none') + '</p>' : '<p>…</p>') + '</div><h3 class="mini">' + say('best') + ' ' + comma(mine) + (rank ? ' · ' + say('rank') + ' ' + comma(rank) : '') + '</h3><button class="btn green" data-act="back">' + say('done') + '</button>'); }
+  stop() { for (const type of ['pointerdown', 'pointerup', 'click']) this.root.removeEventListener(type, this.on); clearTimeout(this.st); this.root.innerHTML = ''; }
+}

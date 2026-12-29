@@ -1,0 +1,8 @@
+// Records a simulated first visit. node test/record.mjs <folder> [seconds] [skill] [place]
+import fs from 'node:fs';
+import { open } from './drive.mjs';
+const [, , out = '/tmp/frames', secs = '60', skill = 'newcomer', from = '0'] = process.argv; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+const g = await open({ out, save: Number(from) ? { v: 1, far: Number(from), room: Number(from), album: [], stars: { 0: 3, 1: 3 }, runs: 5, met: ['pull', 'toot'], hat: 'party' } : null });
+await g.page.evaluate(async ([skill]) => { const { player } = await import('/test/brain.mjs'); const { randomizer } = await import('/src/places.js'); window.bot = player(skill, randomizer(21), 0.3); window.wait = 1; window.play = () => { const a = window.grandpa; for (let i = 0; i < 2; i++) { if (a.state === 'home') { window.wait -= 1 / 60; if (window.wait < 0) { a.sound.started = true; a.begin(); } } if (a.state === 'play') { window.bot(a.sim, 1 / 60); window.wait = 2; } if (a.state === 'result') { window.wait -= 1 / 60; if (window.wait < 0) { const o = a.data.owed[0]; if (a.outcome.won && o) a.act('card', o); else a.act(a.outcome.won ? 'next' : 'again'); } } a.tick(1 / 60); } return a.state; }; }, [skill]);
+const n = Number(secs) * 30; const t0 = Date.now(); for (let i = 0; i < n; i++) { await g.page.evaluate(() => window.play()); const s = await g.cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 80, optimizeForSpeed: true }); fs.writeFileSync(out + '/' + String(i).padStart(5, '0') + '.jpg', Buffer.from(s.data, 'base64')); }
+console.log('frames', n, 'took', ((Date.now() - t0) / 1000).toFixed(0), 's; errors', g.errors); await g.browser.close();
