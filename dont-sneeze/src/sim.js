@@ -4,7 +4,7 @@ import { delivery } from './rooms.js';
 
 const TAU = Math.PI * 2;
 const SLOW = 0.3; // how fast the world goes while he breathes in
-export const PERFECT = [0.8, 1.06]; // the breath that makes a perfect sneeze
+export const PERFECT = [0.8, 1.25]; // the breath that makes a perfect sneeze, wide enough for a thumb that lifts late
 export const BURST = 1.5; // it comes out by itself
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const turnTo = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
