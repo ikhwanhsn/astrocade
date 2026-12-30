@@ -1,0 +1,15 @@
+{
+  "music_main": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Original bouncy store-chase loop for Runaway Trolley!",
+    "duration_secs": 43.97859410430839,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB2C2SXK60NV0Z6HPQB7AJ9A_e66fa11e-0c92-44db-b56a-a3004d9c13ed_8ebd4556-b945-434b-8fd8-5076aa2a5774.ogg",
+    "prompt": "Original playful comedy theme for a runaway googly-eyed supermarket shopping trolley game: bouncy pizzicato bass, cheerful xylophone and marimba melody, plucky ukulele off-beats, a wobbly squeaky-wheel slide whistle on the accents, light chugging drum groove, 124 BPM, bright, funny, energetic, endlessly loopable, no vocals, entirely original composition not resembling any existing song.",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB2C2SXK60NV0Z6HPQB7AJ9A_e66fa11e-0c92-44db-b56a-a3004d9c13ed_8ebd4556-b945-434b-8fd8-5076aa2a5774.mp3"
+  }
+}
