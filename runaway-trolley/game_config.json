@@ -1,0 +1,5 @@
+{
+  "tuning": { "speed": 1, "turn": 1, "grip": 1, "wobble": 1, "music": 0.35 },
+  "extra": {},
+  "persistent_storage_config": { "leaderboard": { "sort_ascending": false } }
+}
