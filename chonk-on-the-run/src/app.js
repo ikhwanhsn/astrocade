@@ -7,7 +7,7 @@ import { Sim } from './sim.js';
 import { Sound } from './sound.js';
 import { Stage } from './stage.js';
 import { UI, brag, list } from './ui.js';
-import { document_, power, say, weight } from './words.js';
+import { count, document_, power, say, weight } from './words.js';
 
 const STRIP = 1.45;
 
@@ -50,7 +50,7 @@ export class App {
 
   begin(start = 0) {
     this.quiet = 0;
-    const p = this.data; this.first = !p.runs && !p.bites; this.sim = this.sim_({ start, taught: p.runs > 1, gift: !this.first, ease: p.ease, on: (type, d) => this.happen(type, d) }); this.lesson = this.first ? 1 : 0; this.strips = []; this.now = null; this.ending = false; this.calls = 0; this.eye = 0;
+    const p = this.data; this.first = !p.runs && !p.bites; this.sim = this.sim_({ start, taught: p.runs > 1, gift: !this.first, ease: p.ease, on: (type, d) => this.happen(type, d) }); this.lesson = this.first ? 1 : 0; this.strips = []; this.now = null; this.ending = false; this.calls = 0; this.eye = 0; this.orderDone = false;
     this.state = 'play'; this.hold = 0; this.shown = this.sim.kg; this.slow = 1; this.stage.enter(this.sim); this.stage.zoom = 0.62; this.input.clear(); this.input.on = true; this.ui.play(this.sim); this.sound.scene(true); this.sound.rate = 1;
     if (start === 0) { this.sound.play('voice_oyen', 0.95); if (this.first) this.ui.say(say('eat'), 2600); }
   }
@@ -152,6 +152,9 @@ export class App {
       if (this.lesson === 2 && !sim.shots.some((s) => !s.done)) { this.lesson = this.taught2 ? 0 : 1; this.taught2 = true; ui.say(''); }
       if (this.hold > 0) { this.hold -= dt; speed = 0; } else { const dir = this.input.heading; const leap = this.input.leap; const kicks = this.input.kick; const n = Math.max(1, Math.ceil((dt * speed) / 0.017)); for (let i = 0; i < n && this.state === 'play'; i++) sim.step((dt * speed) / n, dir, leap && i === 0, i ? 0 : kicks); }
       if (this.first && sim.p > 0.42 && sim.place === 0 && !sim.grab) this.meet('grow', say('edible'));
+      const o = this.progress.order; const n = Math.min(o.need, o.n + (sim.eaten[o.type] || 0)); const done = o.done || n >= o.need;
+      ui.today(say('today') + ': ' + (done ? say('done') : n + '/' + count(o.type, o.need)), done);
+      if (done && !o.done && !this.orderDone) { this.orderDone = true; ui.say(say('orderdone') + '<br>+' + PRIZE + ' ' + say('bites'), 2200, 'huge'); this.sound.power(); this.buzz('success'); }
     }
     if (this.state === 'result' && this.quiet > 0) this.quiet -= dt;
     if (this.state === 'fade') { speed = 0.25; this.wait -= dt; if (this.wait <= 0) this.show(); }

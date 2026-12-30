@@ -2,6 +2,7 @@
 import { ICONS } from './icons.js';
 import { COATS } from './models.js';
 import { KINDS, LAST, PLACES } from './places.js';
+import { PRIZE } from './progress.js';
 import { comma, count, place, power, say, strip, weight } from './words.js';
 
 const safe = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -25,13 +26,15 @@ export class UI {
   }
 
   title(p, order) { this.hud.innerHTML = ''; this.say(''); this.screen.innerHTML = '<div class="logo"><b>CHONK</b>on the Run</div>' + round('settings', 'gear', say('settings'), 'tr') + (p.runs ? round('cats', portrait(p.coat), say('cats'), 'corner left pic') + round('board', 'cup', say('board'), 'corner right') : '') + '<div class="finger">' + ICONS.hand + '</div><div class="start out">' + say('hold') + '</div>' + (p.runs ? this.order(order) : ''); }
-  order(o) { return '<div class="order">' + say('today') + ': ' + (o.done ? say('done') : count(o.type, o.need)) + '</div>'; }
+  order(o) { return '<div class="order">' + say('today') + ': ' + (o.done ? say('done') + ' +' + PRIZE + ' 🐾' : (o.n || 0) + '/' + count(o.type, o.need)) + '</div>'; }
 
   play(sim) {
     this.screen.innerHTML = ''; this.old = {};
-    this.hud.innerHTML = '<div class="kg out"><i></i></div><div class="bar"><u></u></div><div class="ico a"></div><div class="ico b"></div><div class="lives">' + '<s></s>'.repeat(3).replace(/<s>/g, '<s>' + ICONS.heart) + '</div>' + round('pause', 'pause', say('paused'), 'tr') + '<div class="gear"></div>';
-    const q = (s) => this.hud.querySelector(s); this.e = { kg: q('.kg'), text: q('.kg i'), bar: q('.bar u'), gear: q('.gear'), a: q('.ico.a'), b: q('.ico.b'), lives: [...this.hud.querySelectorAll('.lives s')] }; this.tick(sim, sim.kg);
+    this.hud.innerHTML = '<div class="kg out"><i></i></div><div class="bar"><u></u></div><div class="ico a"></div><div class="ico b"></div><div class="lives">' + '<s></s>'.repeat(3).replace(/<s>/g, '<s>' + ICONS.heart) + '</div>' + round('pause', 'pause', say('paused'), 'tr') + '<div class="gear"></div><div class="today"></div>';
+    const q = (s) => this.hud.querySelector(s); this.e = { kg: q('.kg'), text: q('.kg i'), bar: q('.bar u'), gear: q('.gear'), a: q('.ico.a'), b: q('.ico.b'), today: q('.today'), lives: [...this.hud.querySelectorAll('.lives s')] }; this.tick(sim, sim.kg);
   }
+  // The day's order while it is still a goal.
+  today(text, done) { if (!this.e?.today) return; const n = text + (done ? '!' : ''); if (this.old.today === n) return; this.old.today = n; this.e.today.textContent = text; this.e.today.classList.toggle('done', done); }
   put(key, value, write) { if (this.old[key] !== value) { this.old[key] = value; write(value); } }
   tick(sim, kg) {
     const { e } = this; if (!e) return; this.put('kg', weight(kg), (v) => { e.text.textContent = v; e.kg.classList.toggle('long', v.length > 9); }); this.put('bar', Math.round(Math.min(1, sim.p) * 200) / 200, (v) => { e.bar.style.transform = 'scaleX(' + v + ')'; });
