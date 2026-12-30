@@ -17,7 +17,7 @@ A 3D motorbike game set in Indonesian traffic jams. The throttle looks after its
 
 - **Antaran**: 24 errands over four days, each day passing through all six areas. Each has three stars: arrive, arrive in time, and a goal of its own. Arriving rolls on to the next after a few seconds, and so does falling; any tap goes at once, and the ride waits if nobody touches the screen. The end of a day stops to look back.
 - **Surprises**: a convoy of buses that answer the horn, a flock of chickens, a sudden shower, the level crossing.
-- **Bebas**: endless, one area flowing into the next every 700 m, faster and denser as it goes. The best score goes to the leaderboard.
+- **Bebas**: endless, one area flowing into the next every 700 m, faster and denser as it goes. The best score goes to the leaderboard. A chip under the score shows the record you are chasing and turns green the moment you pass it; the card afterwards says how far short you fell.
 - **Garasi**: four bikes that ride differently, seven paints, six helmets and five batik shirts, bought with money earned riding.
 - One errand a day pays extra, more on a streak.
 

@@ -95,6 +95,7 @@ export class App {
     this.m = i === null ? null : this.config.missions[i];
     const route = this.m ? missionRide(this.m) : endlessRide();
     this.tally = {}; this.found = 0;
+    this.oldBest = this.progress.data.best; this.crossed = false;
     this.sim = new Sim(route, { bike: this.progress.data.wear.bike, tuning: this.config.tuning, easy: this.set.easy, coins: true, first: i === 0 && !this.progress.data.taught, seed: (Math.random() * 1e9) | 0, on: (n, d) => this.happen(n, d) });
     this.sim.v = 9;
     // After two falls on the same errand, a spare helmet or two.
@@ -353,6 +354,7 @@ export class App {
     if (m && won) { d.taught = true; const fresh = mask & ~p.starsOf(this.index); cash += [1, 2, 4].filter((b) => fresh & b).length * 3000; d.stars[this.index] = p.starsOf(this.index) | mask; for (let i = 0; i < this.index; i++) d.stars[i] = d.stars[i] || 0; }
     const points = Math.round(sim.points);
     const record = !m && points > d.best;
+    const gap = !m ? Math.max(0, d.best - points) : 0;
     if (!m) { if (record) { d.best = points; Promise.resolve().then(() => window.lib.addPlayerScoreToLeaderboard(points)).catch(() => {}); } d.far = Math.max(d.far, Math.round(sim.s)); }
     // Coins were banked as they were picked up.
     d.cash += cash; cash += this.found; d.rides++;
@@ -361,7 +363,7 @@ export class App {
     const place = m ? p.place(this.index) : 0;
     const next = m ? this.after(this.index) : undefined;
     if (m) this.fails = won ? 0 : (this.fails || 0) + 1;
-    this.last_ = { m, won, mask, points, best: d.best, record, why: sim.why, part: m ? sim.s / m.len : 0, selips: sim.selips, combo: sim.best, t: sim.t, far: sim.s, cash, errand, nextOpen: next !== undefined, shot: this.print(), wish: p.wish, purse: d.cash, day: first && place % 6 === 5 ? (place + 1) / 6 : 0, up: next === undefined ? '' : p.place(next) + 1 + ' · ' + t(this.config.missions[next].name) };
+    this.last_ = { m, won, mask, points, best: d.best, record, gap, why: sim.why, part: m ? sim.s / m.len : 0, selips: sim.selips, combo: sim.best, t: sim.t, far: sim.s, cash, errand, nextOpen: next !== undefined, shot: this.print(), wish: p.wish, purse: d.cash, day: first && place % 6 === 5 ? (place + 1) / 6 : 0, up: next === undefined ? '' : p.place(next) + 1 + ' · ' + t(this.config.missions[next].name) };
     // Errands roll on by themselves; the end of a day, the last errand and an endless ride stop to look back.
     if (m && (!won || (next !== undefined && !this.last_.day))) { this.state = 'flow'; this.input.between = true; this.span = this.auto_ = won ? FLOW.won : FLOW.lost; this.ui.flow(this.last_); } else { this.state = 'result'; this.ui.result(this.last_); }
     if (won) [1, 2, 4].forEach((b, i) => { if (mask & b) this.sound.coin(0.3 + i * 0.22); });
@@ -451,6 +453,10 @@ export class App {
         const n = Math.max(1, Math.ceil(dt / 0.0167));
         const got = this.input.take(real);
         for (let i = 0; i < n; i++) sim.step(dt / n, { dx: got.dx / n, brake: got.brake, horn: got.horn && i === 0 });
+        if (!this.m && !this.crossed && this.oldBest > 0 && sim.points > this.oldBest) {
+          this.crossed = true; this.slow = Math.min(this.slow, 0.55);
+          ui.pop('Rekor baru!', 0, 360, 440, 'jepit'); this.sound.win(); haptic(this.set.buzz, 'success'); this.confetti(3);
+        }
         this.signs();
         if (sim.look().music !== this.song || sim.rain > 0.3 !== this.pouring) this.air();
         if (sim.t > 3) this.fetch();

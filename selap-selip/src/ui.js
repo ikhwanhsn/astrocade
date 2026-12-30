@@ -79,12 +79,12 @@ export class UI {
 
   ride(sim, set, m) {
     const goal = m && GOALS[m.goal.type](m.goal.n);
-    this.show('ride ' + (set.left ? 'left' : ''), '<div class="bar"><div class="side">' + btn('pause', 'pause', 'Jeda') + '<div class="lives"></div><div class="chip purse">' + ICONS.coin + '<b></b><u><s></s></u></div></div><div class="mid"><div class="score">0</div><div class="combo"><b></b><u><s></s></u></div></div><div class="side r">' + btn('view', 'camera', 'Ganti kamera') + (m ? '<div class="chip t">' + ICONS.clock + '<b></b></div><div class="chip g">' + ICONS[goal[0]] + '<b></b></div>' : '<div class="chip d">' + ICONS.finish + '<b></b></div>') + '</div></div>' +
+    this.show('ride ' + (set.left ? 'left' : ''), '<div class="bar"><div class="side">' + btn('pause', 'pause', 'Jeda') + '<div class="lives"></div><div class="chip purse">' + ICONS.coin + '<b></b><u><s></s></u></div></div><div class="mid"><div class="score">0</div><div class="combo"><b></b><u><s></s></u></div>' + (m ? '' : '<div class="record"><b></b></div>') + '</div><div class="side r">' + btn('view', 'camera', 'Ganti kamera') + (m ? '<div class="chip t">' + ICONS.clock + '<b></b></div><div class="chip g">' + ICONS[goal[0]] + '<b></b></div>' : '<div class="chip d">' + ICONS.finish + '<b></b></div>') + '</div></div>' +
       (m ? '<div class="route"><s></s><i>' + ICONS.helmet + '</i><em>' + ICONS.finish + '</em></div>' : '') +
       '<div class="signs"></div><div class="pops"></div><div class="talk"></div><div class="coach"></div><div class="speed"><b>0</b><small>' + t('km/j') + '</small></div>' +
       '<div class="pads"><div class="pad horn" data-hold="horn" role="button" aria-label="' + t('Klakson') + '" data-say="' + t('Klakson!') + '"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle class="fill" cx="50" cy="50" r="45" pathLength="100"/></svg>' + ICONS.horn + '</div><div class="pad brake" data-hold="brake" role="button" aria-label="' + t('Rem') + '" data-say="' + t('Tahan rem') + '">' + ICONS.brake + '<span>' + t('REM') + '</span></div></div><div class="edge"></div>');
     const q = (s) => this.q(s);
-    this.refs = { score: q('.score'), combo: q('.combo'), comboN: q('.combo b'), comboT: q('.combo s'), lives: q('.lives'), purse: q('.purse'), purseN: q('.purse b'), purseS: q('.purse s'), t: q('.chip.t b'), tc: q('.chip.t'), g: q('.chip.g b'), gc: q('.chip.g'), d: q('.chip.d b'), route: q('.route s'), dot: q('.route i'), speed: q('.speed b'), horn: q('.pad.horn'), ring: q('.ring .fill'), pops: q('.pops'), signs: q('.signs'), talk: q('.talk'), coach: q('.coach'), edge: q('.edge') };
+    this.refs = { score: q('.score'), combo: q('.combo'), comboN: q('.combo b'), comboT: q('.combo s'), rec: q('.record'), recN: q('.record b'), lives: q('.lives'), purse: q('.purse'), purseN: q('.purse b'), purseS: q('.purse s'), t: q('.chip.t b'), tc: q('.chip.t'), g: q('.chip.g b'), gc: q('.chip.g'), d: q('.chip.d b'), route: q('.route s'), dot: q('.route i'), speed: q('.speed b'), horn: q('.pad.horn'), ring: q('.ring .fill'), pops: q('.pops'), signs: q('.signs'), talk: q('.talk'), coach: q('.coach'), edge: q('.edge') };
     this.was = {};
   }
 
@@ -109,7 +109,16 @@ export class UI {
       this.set('g', now, (v) => { const cap = g.type === 'selip' || g.type === 'kombo'; const good = cap ? v >= g.n : v <= g.n; r.g.innerHTML = g.n ? Math.min(v, cap ? g.n : 99) + '/' + g.n : good ? ICONS.check : ICONS.close; r.gc.classList.toggle('late', !cap && !good); r.gc.classList.toggle('good', cap && good); });
       const k = Math.min(1, sim.s / m.len);
       r.route.style.transform = 'scaleX(' + k.toFixed(3) + ')'; r.dot.style.transform = 'translateX(' + (k * 520).toFixed(1) + 'px)';
-    } else this.set('d', Math.floor(sim.s / 10), (v) => { r.d.textContent = v < 100 ? v * 10 + ' m' : km(v * 10); });
+    } else {
+      this.set('d', Math.floor(sim.s / 10), (v) => { r.d.textContent = v < 100 ? v * 10 + ' m' : km(v * 10); });
+      // The record to chase, right under the score: the target on the way up, the breakthrough once past it.
+      const best = p.data.best;
+      this.set('record', best ? (sim.points > best ? 'beat' : String(best)) : '', (v) => {
+        r.rec.classList.toggle('on', !!v);
+        r.rec.classList.toggle('beat', v === 'beat');
+        r.recN.textContent = v === 'beat' ? t('Rekor baru!') : v ? t('Terbaik') + ' ' + number(best) : '';
+      });
+    }
   }
 
   pop(text, gain, x, y, cls = '') {
@@ -159,7 +168,7 @@ export class UI {
   result(r) {
     const head = r.day ? t('Hari') + ' ' + r.day + ' ' + t('selesai') + '!' : r.won ? t('Sampai!') : r.why === 'orang' ? t('Dahulukan pejalan kaki') : t('Jatuh!');
     this.show('result', '<div class="shade"></div><div class="card ' + (r.won ? 'won' : '') + '"><h2 class="' + (head.length > 12 ? 'long' : '') + '">' + head + '</h2>' +
-      (r.m ? (r.won ? '<div class="row3">' + [1, 2, 4].map((b, i) => '<i class="' + (r.mask & b ? 'on' : '') + '" style="animation-delay:' + (0.25 + i * 0.22) + 's">' + ICONS.star + '</i>').join('') + '</div>' + this.goals(r.m, r.mask) : '<div class="track"><s style="width:' + Math.round(r.part * 100) + '%"></s><em>' + ICONS.finish + '</em></div>') : '<div class="huge">' + number(r.points) + '</div><p class="beat">' + (r.record ? t('Rekor baru!') : t('Terbaik') + ' ' + number(r.best)) + '</p>') +
+      (r.m ? (r.won ? '<div class="row3">' + [1, 2, 4].map((b, i) => '<i class="' + (r.mask & b ? 'on' : '') + '" style="animation-delay:' + (0.25 + i * 0.22) + 's">' + ICONS.star + '</i>').join('') + '</div>' + this.goals(r.m, r.mask) : '<div class="track"><s style="width:' + Math.round(r.part * 100) + '%"></s><em>' + ICONS.finish + '</em></div>') : '<div class="huge">' + number(r.points) + '</div><p class="beat">' + (r.record ? t('Rekor baru!') : t('Terbaik') + ' ' + number(r.best) + (r.gap ? '<small>' + (speaks() === 'en' ? number(r.gap) + ' to go' : 'kurang ' + number(r.gap)) + '</small>' : '')) + '</p>') +
       '<div class="facts"><span>' + ICONS.selip + r.selips + '</span><span>' + ICONS.combo + r.combo + '</span><span>' + (r.m ? ICONS.clock + clock(r.t) : ICONS.finish + km(r.far)) + '</span></div>' +
       '<div class="earn">+' + rupiah(r.cash) + (r.errand ? '<i>' + ICONS.check + '+' + number(r.errand) + '</i>' : '') + '</div>' +
       '<button class="big" data-act="' + (r.won && r.nextOpen ? 'next' : 'again') + '">' + (r.won && r.nextOpen ? t('Lanjut') : t('Lagi!')) + '</button>' +
