@@ -94,7 +94,7 @@ export class App {
 
   rise({ place }) {
     const { stage, sound, ui, sim } = this; stage.up(sim); stage.shake = 1; sound.play('sfx_burp', 1); sound.up(); sound.rate = 1; this.buzz('success'); this.slow = 0.55; this.shown = sim.kg; this.data.far = Math.max(this.data.far, place);
-    if (this.ending) { ui.say(say('ate'), 2300, 'huge'); sound.win(); sim.gran.wait = 7; this.bath = 2.4; this.ending = false; } else { ui.say(say('burp'), 1300, 'huge'); if (place === 2) sound.play('voice_big', 0.9); }
+    if (this.ending) { ui.say(say('ate') + '<small>' + say('goesOn') + '</small>', 2600, 'huge'); sound.win(); sim.gran.wait = 7; this.ending = false; } else if (sim.loop) { ui.say(say('round').replace('{n}', sim.loop + 1) + '<small>' + say('faster') + '</small>', 1800, 'huge'); } else { ui.say(say('burp'), 1300, 'huge'); if (place === 2) sound.play('voice_big', 0.9); }
     if (place >= 4 || sim.loop) this.progress.save();
   }
 

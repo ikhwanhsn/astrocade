@@ -38,7 +38,7 @@ export class UI {
   put(key, value, write) { if (this.old[key] !== value) { this.old[key] = value; write(value); } }
   tick(sim, kg) {
     const { e } = this; if (!e) return; this.put('kg', weight(kg), (v) => { e.text.textContent = v; e.kg.classList.toggle('long', v.length > 9); }); this.put('bar', Math.round(Math.min(1, sim.p) * 200) / 200, (v) => { e.bar.style.transform = 'scaleX(' + v + ')'; });
-    this.put('place', sim.place + ':' + !!sim.moon, () => { e.a.innerHTML = ICONS[icon(sim.place)]; e.b.innerHTML = ICONS[sim.place === LAST - 1 ? 'moon' : icon(sim.place + 1)]; }); this.put('near', sim.p > 0.82, (v) => e.b.classList.toggle('near', v));
+    this.put('place', sim.place + ':' + !!sim.moon + ':' + sim.loop, () => { e.a.innerHTML = ICONS[icon(sim.place)]; e.b.innerHTML = ICONS[sim.place === LAST - 1 ? 'moon' : icon(sim.place + 1)] + (sim.place === LAST ? '<b>×' + (sim.loop + 1) + '</b>' : ''); }); this.put('near', sim.p > 0.82, (v) => e.b.classList.toggle('near', v));
     this.put('gear', Object.entries(sim.power).join(), () => { e.gear.innerHTML = Object.entries(sim.power).map(([k, n]) => '<s data-k="' + k + '">' + ICONS[k] + (n > 1 ? '<b>' + n + '</b>' : '') + '</s>').join(''); this.old.pan = null; }); this.put('pan', sim.panIn > 0, (v) => { const s = e.gear.querySelector('[data-k=pan]'); if (s) s.className = v ? 'off' : ''; });
     this.put('lives', sim.hearts, (v) => e.lives.forEach((s, i) => { s.className = i < v ? '' : 'off'; }));
   }
