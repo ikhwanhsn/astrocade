@@ -1,6 +1,6 @@
 // Dye the Yeti! — App: the scene, the rules in motion, the interface and the save.
-import { Vat, TUBES, rgbToCss, matchOf, colourDistance, shade, seedOf, mulberry, recipeColour } from './paint.js';
-import { STAGES, WISHES_PER_STAGE, stageFor, wishFor, starsFor, pointsFor, dayString, defaultSave, cleanSave, matchOf as matchOfP } from './progress.js';
+import { Vat, rgbToCss, matchOf, shade, seedOf } from './paint.js';
+import { STAGES, WISHES_PER_STAGE, stageFor, wishFor, starsFor, pointsFor, dayString, defaultSave, cleanSave } from './progress.js';
 import { drawPlace } from './places.js';
 import { drawYeti, roundRect, star } from './yeti.js';
 import { Sound } from './sound.js';

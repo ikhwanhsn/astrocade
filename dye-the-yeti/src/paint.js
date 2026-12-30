@@ -6,7 +6,7 @@
  * orange, white makes pastels and black makes mud.  The conversion between RGB
  * and RYB follows the published Gossett & Chen painterly model.
  *
- * The vat is a small grid (48 x 48) of paint carried by a decaying velocity
+ * The vat is a small grid (64 x 64) of paint carried by a decaying velocity
  * field.  The thumb pushes the field; a semi-Lagrangian step carries the paint
  * along it; paint carries its own density so blobs keep their body until they
  * meet, then average.  A low-resolution image is smoothed up onto the screen,
@@ -350,8 +350,6 @@ export class Vat {
 }
 
 /* ---------- targets: colour recipes, names and generation ---------- */
-
-const WATER = [0.90, 0.955, 0.975];
 
 // Build the palette in RYB once.
 const PIG = TUBES.map((t) => ({ id: t.id, rgb: t.rgb, ryb: rgbToRyb(t.rgb[0], t.rgb[1], t.rgb[2]) }));

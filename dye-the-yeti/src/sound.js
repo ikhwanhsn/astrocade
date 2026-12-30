@@ -26,7 +26,8 @@ export class Sound {
     if (this.musicEl) return;
     const el = this.asset('music_main', true);
     if (!el) return;
-    el.volume = 0.55;
+    const mv = window.gameConfig && window.gameConfig.tuning && typeof window.gameConfig.tuning.music === 'number' ? window.gameConfig.tuning.music : 0.55;
+    el.volume = Math.max(0, Math.min(1, mv));
     this.musicEl = el;
   }
   apply() {
