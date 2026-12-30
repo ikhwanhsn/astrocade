@@ -320,6 +320,11 @@ export class App {
     if (stars > 0) {
       if (this.wish.daily && !this.save.dailyDone) { this.save.dailyDone = true; points += 500; dailyBonus = true; }
       this.save.score += points;
+      // the wish is done now, so even leaving from the reveal card cannot skip or repeat it
+      if (!this.wish.daily) {
+        if (this.save.wish + 1 >= WISHES_PER_STAGE) { this.save.wish = 0; this.save.stage = this.save.stage + 1; }
+        else this.save.wish++;
+      }
       if (m > prevBest + 0.003) { this.save.best = m; best = true; }
       else if (m > this.save.best) this.save.best = m;
       this.save.album.unshift({ name: this.wish.name, rgb: cur.avg.rgb.map((v) => Math.round(v * 255)), pose: this.stage.pose, place: this.stage.place, match: Math.round(m * 100) });
@@ -375,20 +380,8 @@ export class App {
     this.sound.click();
     const r = this.reveal;
     if (r.stars <= 0) { this.restartWish(); return; }
-    if (this.inDaily) { this.inDaily = false; this.startWish(); return; }
-    if (this.save.wish + 1 >= WISHES_PER_STAGE) {
-      this.save.wish = 0;
-      this.save.stage = this.save.stage + 1;
-      this.save.lapSalt = (this.save.lapSalt || 0);
-      this.startWish();
-      const st = this.stage;
-      if (st && st.unlock && st.unlock.length) {
-        setTimeout(() => { if (this.state !== 'edit') this.sound.unlock(); }, 350);
-      }
-    } else {
-      this.save.wish++;
-      this.startWish();
-    }
+    if (this.inDaily) this.inDaily = false;
+    this.startWish();
     this.persist();
     this.paintScore();
   }
