@@ -64,7 +64,7 @@ export class Round {
 
   down(id, x, y) {
     if (this.finger) {
-      if (!this.second && this.finger.mode === 'lift') this.second = { id, x, angle: this.finger.angle };
+      if (!this.second && !this.finger.released && this.finger.mode === 'lift') this.second = { id, x, angle: this.finger.angle };
       return;
     }
     if (this.tower.fallen || this.over || y < TRAY_TOP || y > 1200) return;
@@ -80,7 +80,7 @@ export class Round {
       return;
     }
     const f = this.finger;
-    if (!f || f.id !== id) return;
+    if (!f || f.id !== id || f.released) return;
     f.x = x;
     f.y = y;
     const dx = x - f.x0;
@@ -106,16 +106,24 @@ export class Round {
     }
     const f = this.finger;
     if (!f || f.id !== id) return;
-    this.finger = null;
     this.second = null;
     this.stage.showPlumb(null);
     if (f.mode === 'touch') {
+      this.finger = null;
       this.turning[f.slot] = this.angles[f.slot] - Math.PI / 6;
       this.sound.play('sfx_scrape', 0.12, 1.5);
       haptic('tick');
-    } else if (f.mode === 'turn') this.notify('turned');
-    else if (f.inPlane && f.y <= BACK) this.letGo(f);
-    else {
+    } else if (f.mode === 'turn') {
+      this.finger = null;
+      this.notify('turned');
+    } else if (f.inPlane && f.y <= BACK) {
+      this.finger = null;
+      this.letGo(f);
+    } else if (!f.inPlane && this.tower.waiting && f.y <= FREE + 80 && f.t >= 0.35) {
+      // The last stone is still settling, so this one stays in the air until the tower is ready and then sets down.
+      f.released = true;
+    } else {
+      this.finger = null;
       if (f.inPlane) this.tower.takeBack();
       this.angles[f.slot] = f.angle;
       this.turning[f.slot] = f.angle;
@@ -160,6 +168,10 @@ export class Round {
         f.inPlane = true;
         haptic({ intensity: 0.3, sharpness: 0.6 });
         this.notify('lifted');
+      }
+      if (f.released && f.inPlane) {
+        this.finger = null;
+        this.letGo(f);
       }
       return;
     }
