@@ -1,0 +1,15 @@
+{
+  "music_main": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Dye the Yeti! background loop",
+    "duration_secs": 31.99707482993197,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB2C2JKDVDVA1PY8RQ2DXGAV_85cb3dbc-7014-45c2-842c-bb145185d953_428995f2-a7de-464d-9760-754d36104ee0.ogg",
+    "prompt": "Playful, cozy, bouncy background loop for a cute craft game: pizzicato strings, marimba, soft ukulele, light claps and a warm bass, cheerful and a little silly, 120 bpm, seamless loop, no vocals",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB2C2JKDVDVA1PY8RQ2DXGAV_85cb3dbc-7014-45c2-842c-bb145185d953_428995f2-a7de-464d-9760-754d36104ee0.mp3"
+  }
+}
