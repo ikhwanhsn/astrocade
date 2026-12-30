@@ -1,0 +1,63 @@
+// Shaders: soft cartoon light, dark outlines, flat shadows, the floors and the walls.
+import * as T from '../vendor/three.js';
+
+const vec = (n = 3) => ({ value: n === 2 ? new T.Vector2() : new T.Vector3() });
+export const shared = { uTime: { value: 0 }, uSun: { value: new T.Vector3(-0.42, 0.86, 0.34) }, uSunC: vec(), uSky: vec(), uLow: vec(), uLine: { value: 0.035 }, uLook: { value: 0 }, uRoom: vec(2), uDark: { value: 0 } };
+export const noise = 'float hs(vec2 p){ p=mod(p,289.); return fract(sin(dot(p,vec2(41.3,89.1)))*4375.85); } float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }';
+const mat = (vertexShader, fragmentShader, more = {}) => { const { uniforms, ...rest } = more; return new T.ShaderMaterial({ uniforms: { ...shared, ...uniforms }, vertexShader, fragmentShader, ...rest }); };
+
+// aG = (glow, takes the tint, -); iA = (white flash, char, -, -); iT = tint
+export const toon = () => mat(
+  'attribute vec3 aC,aG,iT; attribute vec4 iA; varying vec3 vC,vN,vV; varying vec2 vF; varying float vG; void main(){ vec4 w=instanceMatrix*vec4(position,1.); mat3 m=mat3(instanceMatrix); vN=m*(normal/max(vec3(1e-6),vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2])))); vC=mix(aC,aC*iT,aG.y); vG=aG.x; vF=iA.xy; vV=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+  'uniform vec3 uSun,uSunC,uSky,uLow; varying vec3 vC,vN,vV; varying vec2 vF; varying float vG; void main(){ vec3 n=normalize(vN),v=normalize(vV),s=normalize(uSun); if(!gl_FrontFacing) n=-n; float d=dot(n,s); vec3 l=mix(uLow,uSky,n.y*.5+.5)+uSunC*smoothstep(-.05,.45,d); vec3 c=vC*l; float rim=pow(1.-max(0.,dot(n,v)),3.); c+=rim*uSky*.2*(.4+vC); float sp=pow(max(0.,dot(n,normalize(s+v))),46.); c+=sp*uSunC*.5; if(vG>2.5) c=vC*1.1; c=mix(c,vec3(.12,.09,.12),vF.y); c=mix(c,vec3(1.),clamp(vF.x,0.,1.)); gl_FragColor=vec4(c,1.); }', { side: T.DoubleSide });
+export const hull = () => mat('uniform float uLine; void main(){ vec4 w=instanceMatrix*vec4(position,1.); w.xyz+=normalize(mat3(instanceMatrix)*normal)*uLine; gl_Position=projectionMatrix*viewMatrix*w; }', 'void main(){ gl_FragColor=vec4(.19,.09,.2,1.); }', { side: 1 });
+// Flat on the floor; the stencil keeps overlapping shadows from darkening twice.
+export const shadow = () => mat('uniform vec3 uSun; varying float vY; void main(){ vec4 w=instanceMatrix*vec4(position,1.); float y=max(0.,w.y); vY=y; w.xz-=uSun.xz/uSun.y*y*.7; w.y=.02; gl_Position=projectionMatrix*viewMatrix*w; }', 'uniform float uK; varying float vY; void main(){ gl_FragColor=vec4(.08,.04,.2,uK*(1.-smoothstep(2.,9.,vY))); }',
+  { uniforms: { uK: { value: 0.26 } }, transparent: true, depthWrite: false, side: T.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: 517, stencilZPass: 7681 });
+
+const floors = noise + `
+  float ln(float x,float w){ return smoothstep(w+.03,w-.02,abs(x)); }
+  vec3 wood(vec2 p, vec3 a, vec3 b, float w){ float r=floor(p.y/w); float o=hs(vec2(r,3.))*4.; float c=floor((p.x+o)/3.); vec3 k=mix(a,b,hs(vec2(r,c))); k*=.95+.07*ns(vec2(p.x*1.2,p.y*14.)); float e=min(fract(p.y/w),1.-fract(p.y/w))*w; float f=abs(fract((p.x+o)/3.)-.5); return k*(1.-.2*smoothstep(.035,.0,e)-.2*smoothstep(.494,.5,f)); }
+  vec3 floorOf(float k, vec2 p){
+    if(k<.5){ vec3 a=wood(p,vec3(.86,.6,.38),vec3(.93,.69,.45),.62); float r=length((p-vec2(1.,.6))*vec2(1.,1.12)); vec3 g=mix(vec3(.2,.55,.56),vec3(.97,.86,.62),step(.5,fract(r*.78))); g=mix(g,vec3(.93,.38,.3),step(3.4,r)); return mix(g,a,smoothstep(3.78,3.82,r)); }
+    if(k<1.5){ vec2 t=floor(p/1.1); float c=mod(t.x+t.y,2.); vec3 a=mix(vec3(.98,.95,.9),vec3(.5,.68,.86),c); vec2 f=abs(fract(p/1.1)-.5); return a*(1.-.1*smoothstep(.47,.5,max(f.x,f.y))); }
+    if(k<2.5){ vec3 a=wood(p.yx,vec3(.95,.74,.46),vec3(.99,.8,.53),.45); float l=ln(length(p-vec2(0.,-2.4))-3.7,.07)+ln(abs(p.x)-5.2,.07)+ln(p.y-1.6,.07); return mix(a,vec3(.2,.42,.78),min(1.,l)); }
+    if(k<3.5){ vec3 a=mix(vec3(.45,.77,.36),vec3(.54,.85,.42),smoothstep(-.1,.1,sin(p.y*2.2)))+(ns(p*2.)-.5)*.06; a=mix(a,vec3(.99,.97,.94),smoothstep(1.35,1.3,abs(p.x))*.95); float b=step(.9,hs(floor(p*2.6)))*smoothstep(.34,.14,length(fract(p*2.6)-.5)); return mix(a,vec3(1.,.62,.75),b*.85); }
+    if(k<4.5){ vec2 q=p*1.15; float s=mod(floor(q.x)+floor(q.y),2.); vec2 u=s<.5?q:q.yx; float l=fract(u.x*3.); vec3 a=mix(vec3(.55,.34,.24),vec3(.66,.42,.29),hs(floor(q)+floor(u.x*3.))); a*=1.-.18*smoothstep(.1,.0,min(l,1.-l)); float r=max(abs(p.x)-1.4,abs(p.y+.5)-6.); return mix(mix(vec3(.62,.16,.22),vec3(.93,.72,.38),ln(r+.25,.06)),a,smoothstep(-.02,.02,r)); }
+    if(k<5.5){ vec2 q=vec2(p.x+mod(floor(p.y/.8),2.)*.8,p.y); vec2 t=floor(q/vec2(1.6,.8)); vec2 f=abs(fract(q/vec2(1.6,.8))-.5)*vec2(1.6,.8); vec3 a=mix(vec3(.4,.36,.56),vec3(.48,.42,.62),hs(t)); a=mix(a,vec3(.3,.25,.45),smoothstep(.04,.0,min(.8-f.x,.4-f.y))); float g=0.; for(int i=0;i<3;i++){ float z=3.4-float(i)*3.9; g+=exp(-dot(vec2(abs(p.x)-3.4,p.y-z),vec2(abs(p.x)-3.4,p.y-z))*.22); } return a+g*vec3(.48,.27,.05); }
+    if(k<6.5){ vec2 t=floor(p/2.); vec3 a=mix(vec3(.89,.87,.93),vec3(.8,.78,.88),mod(t.x+t.y,2.)); a+=(ns(p*1.3+ns(p*3.)*2.)-.5)*.07; vec2 f=abs(fract(p/2.)-.5); a*=1.-.13*smoothstep(.485,.5,max(f.x,f.y)); float r=max(abs(p.x)-1.1,-(p.y-1.2)); return mix(vec3(.8,.2,.28),a,smoothstep(-.02,.02,r)); }
+    if(k<7.5){ vec3 a=wood(p.yx,vec3(.62,.38,.26),vec3(.72,.46,.31),.5); float g=exp(-dot(p-vec2(0.,-.6),p-vec2(0.,-.6))*.03); return a*(.72+.5*g); }
+    if(k<8.5){ vec2 t=floor(p/1.4); vec3 a=mix(vec3(.45,.58,.7),vec3(.5,.64,.75),hs(t)); a+=(hs(floor(p*18.))-.5)*.05; vec2 f=abs(fract(p/1.4)-.5); a*=1.-.1*smoothstep(.48,.5,max(f.x,f.y)); return mix(vec3(.62,.75,.82),a,smoothstep(1.1,1.14,abs(p.x))); }
+    if(k>10.5){ float n=ns(p*.5)*.6+ns(p*1.7)*.3; vec3 a=mix(vec3(.62,.62,.7),vec3(.84,.83,.86),n); for(int i=0;i<3;i++){ vec2 g=p*(.24+float(i)*.17)+float(i)*7.3; vec2 q=fract(g)-.5; float h=hs(floor(g)+float(i)*3.); float r=length(q-(h-.5)*.3); float R=.12+.16*h; a*=1.-.16*smoothstep(R,R-.04,r); a+=.1*smoothstep(.045,.0,abs(r-R-.01)); } return a; }
+    if(k>9.5){ vec2 t=floor(p/1.6); vec3 a=mix(vec3(.86,.93,.95),vec3(.78,.88,.92),mod(t.x+t.y,2.)); vec2 f=abs(fract(p/1.6)-.5); a*=1.-.08*smoothstep(.48,.5,max(f.x,f.y)); float e=abs(abs(p.x)-.95); return mix(a,mix(vec3(1.,.8,.2),vec3(.25,.22,.3),step(.5,fract((p.x+p.y)*.9))),ln(e,.1)); }
+    vec3 a=mix(vec3(.72,.72,.77),vec3(.78,.78,.82),ns(p*.8)); vec2 q=p-vec2(0.,-3.4); float r=length(q); a=mix(a,mix(vec3(1.,.8,.2),vec3(.2,.18,.24),step(.5,fract((q.x+q.y)*.7))),ln(r-3.,.28)); a=mix(a,vec3(.98),ln(p.x,.08)*step(.5,fract(p.y*.5))*step(3.4,r)); return a;
+  }`;
+// The floor of the room, and beyond its edges the dark
+export const ground = () => mat('varying vec2 vP; void main(){ vP=position.xz; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
+  'uniform float uLook,uDark; uniform vec2 uRoom; uniform vec3 uEdge; varying vec2 vP;' + floors + 'void main(){ vec3 c=floorOf(uLook,vP); vec2 e=uRoom-abs(vP); float s=min(e.x,e.y+(vP.y>0.?2.5:0.)); c*=.8+.2*smoothstep(0.,1.1,s); if(uLook<2.5||uLook>3.5) c=mix(uEdge,c,smoothstep(-.06,.0,s)); gl_FragColor=vec4(c,1.); }', { uniforms: { uEdge: vec() }, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+// Wallpaper. vP.x runs along the wall, vP.y up it.
+export const wall = () => mat('varying vec2 vP; void main(){ vP=uv; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }',
+  'uniform float uLook,uTime,uSide; varying vec2 vP;' + noise + `
+  void main(){ vec2 p=vP; float k=uLook; vec3 c; float low=step(p.y,1.1);
+    if(k<.5){ c=mix(vec3(.38,.7,.68),vec3(.43,.75,.72),step(.5,fract(p.x*.8))); vec2 q=fract(p*vec2(.8,.9))-.5; c=mix(c,vec3(.98,.86,.6),smoothstep(.09,.07,length(q))*.7); c=mix(c,vec3(.98,.93,.84),low); }
+    else if(k<1.5){ c=mix(vec3(.98,.82,.76),vec3(.99,.87,.81),step(.5,fract(p.x*.55))); c=mix(c,vec3(.93,.98,.97),low); }
+    else if(k<2.5){ c=mix(vec3(.3,.5,.85),vec3(.36,.57,.9),step(.5,fract(p.x*.25+p.y*.25))); c=mix(c,vec3(1.,.8,.3),step(2.9,p.y)*step(p.y,3.1)); c=mix(c,vec3(.95),low); }
+    else if(k<3.5){ float b=ns(p*3.)*.6+ns(p*7.)*.4; c=mix(vec3(.25,.56,.3),vec3(.42,.74,.38),b); c=mix(c,vec3(1.,.75,.84),step(.9,hs(floor(p*3.2)))*smoothstep(.3,.2,length(fract(p*3.2)-.5))); low=0.; }
+    else if(k<4.5){ c=mix(vec3(.24,.42,.36),vec3(.28,.47,.4),step(.5,fract(p.x*.7))); c=mix(c,vec3(.5,.3,.2),low); }
+    else if(k<5.5){ c=mix(vec3(.96,.5,.42),vec3(.3,.2,.5),clamp(p.y/4.,0.,1.)); float b=step(p.y,1.+1.4*hs(vec2(floor(p.x*.9),2.))); c=mix(c,vec3(.2,.14,.36),b); float w=step(.62,hs(floor(p*vec2(3.6,3.))))*step(.25,fract(p.x*3.6))*step(.3,fract(p.y*3.)); c=mix(c,vec3(1.,.82,.4),b*w); low=0.; }
+    else if(k<6.5){ c=mix(vec3(.36,.3,.56),vec3(.4,.34,.61),step(.5,fract(p.x*.3))); c=mix(c,vec3(.9,.86,.8),low); }
+    else if(k<7.5){ float f=sin(p.x*5.+sin(p.x*1.7)*1.5); c=mix(vec3(.55,.08,.16),vec3(.85,.18,.24),f*.5+.5); c=mix(c,vec3(1.,.78,.3),step(p.y,.28)); low=0.; }
+    else if(k<8.5){ vec2 q=fract(p*vec2(.42,.36)); float g=step(.06,q.x)*step(q.x,.94)*step(.3,p.y); vec3 s=mix(vec3(.98,.84,.7),vec3(.5,.78,.96),clamp(p.y/4.,0.,1.)); float h=1.2+1.8*hs(vec2(floor(p.x*1.1),5.)); s=mix(s,vec3(.45,.55,.76),step(p.y,h)); c=mix(vec3(.93,.95,.98),s,g); low=0.; }
+    else if(k>10.5){ c=mix(vec3(.13,.1,.28),vec3(.03,.03,.1),clamp(p.y/3.,0.,1.)); float s=step(.95,hs(floor(p*9.)))*smoothstep(.4,.1,length(fract(p*9.)-.5)); c+=s*(.6+.4*sin(uTime*2.+hs(floor(p*9.))*90.)); float d=length(p-vec2(9.4,2.35)); vec3 e=mix(vec3(.2,.5,.95),vec3(.35,.78,.4),step(.55,ns(p*2.6))); e=mix(e,vec3(1.),step(.68,ns(p*vec2(2.,5.)+4.))); c=mix(c,e,smoothstep(.95,.92,d)*(1.-uSide)); float h=.45+ns(vec2(p.x*.6,2.))*.7; c=mix(c,vec3(.6,.6,.68),step(p.y,h)); low=0.; }
+    else if(k>9.5){ c=mix(vec3(.55,.83,.86),vec3(.62,.88,.9),step(.5,fract(p.x*.5))); c=mix(c,vec3(1.),step(abs(p.y-2.),.1)); c=mix(c,vec3(.95),low); }
+    else { c=mix(vec3(.99,.8,.62),vec3(.4,.72,.96),clamp(p.y/4.5,0.,1.)); float h=.8+ns(vec2(p.x*.35,1.))*1.6; c=mix(c,vec3(.86,.55,.42),step(p.y,h)); c=mix(c,vec3(.94,.68,.48),step(p.y,h*.6)); low=0.; }
+    c*=1.-.3*low*smoothstep(1.02,1.1,p.y); c*=mix(1.,.82,uSide); c*=.86+.14*smoothstep(0.,.7,p.y); gl_FragColor=vec4(c,1.); }`, { uniforms: { uSide: { value: 0 } }, side: T.DoubleSide });
+
+// Painted on the floor. iA = (strength, shape, fill, half angle). Shapes: 0 soft disc, 1 ring, 2 the fan a sneeze will cover, 3 the front of a sneeze
+export const mark = () => mat('attribute vec3 iT; attribute vec4 iA; varying vec2 vU; varying vec3 vT; varying vec4 vA; void main(){ vU=position.xz; vT=iT; vA=iA; gl_Position=projectionMatrix*viewMatrix*(instanceMatrix*vec4(position,1.)); }',
+  'uniform float uTime; varying vec2 vU; varying vec3 vT; varying vec4 vA; void main(){ float r=length(vU); float a=0.; if(vA.y<.5) a=pow(max(0.,1.-r),1.3); else if(vA.y<1.5) a=smoothstep(1.,.97,r)*smoothstep(vA.z-.04,vA.z,r); else { float t=abs(atan(vU.y,vU.x)); float in_=smoothstep(vA.w,vA.w-.03,t)*smoothstep(1.,.985,r)*smoothstep(.08,.14,r); if(vA.y<2.5){ float e=max(smoothstep(vA.w-.07,vA.w-.03,t),smoothstep(.95,.975,r)); a=in_*max(e*.95,.2+.22*step(.55,fract(r*5.-uTime*2.5))); } else a=in_*smoothstep(vA.z-.3,vA.z,r)*step(r,vA.z); } gl_FragColor=vec4(vT,a*vA.x); }', { transparent: true, depthWrite: false });
+
+export const dots = (additive) => mat('attribute vec4 aD; attribute vec3 aC; varying vec3 vC; varying vec3 vI; uniform float uPx; void main(){ vC=aC; vI=vec3(aD.xy,aD.w); vec4 v=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*v; gl_PointSize=min(420.,aD.z*uPx/-v.z); }',
+  // aD.w: 0 scrap, 1 puff, 2 drop, 3 bubble, 4 star
+  'varying vec3 vC; varying vec3 vI; void main(){ vec2 p=gl_PointCoord-.5; ' + (additive ? 'float r=length(p)*2.; float a=pow(max(0.,1.-r),2.)*vI.x; gl_FragColor=vec4(vC*a,1.);' : 'float r=length(p); float c=cos(vI.y),s=sin(vI.y); vec2 q=mat2(c,s,-s,c)*p; float a; vec3 k=vC; if(vI.z<.5) a=step(abs(q.x),.4)*step(abs(q.y)+abs(q.x)*.3,.32); else if(vI.z<1.5){ a=smoothstep(.5,.44,r); k*=.9+.14*smoothstep(.2,-.3,p.y+p.x*.4); } else if(vI.z<2.5){ a=smoothstep(.5,.42,r); k=mix(k,vec3(1.),smoothstep(.16,.08,length(p+vec2(.14,.16)))); } else if(vI.z<3.5){ a=smoothstep(.5,.47,r)*(.25+.6*smoothstep(.34,.48,r)); a=max(a,smoothstep(.1,.07,length(p+vec2(.17,.2)))); } else { float t=atan(q.y,q.x); a=step(r,.24+.2*cos(t*5.)); } if(a<.02) discard; gl_FragColor=vec4(k,a*vI.x);') + ' }',
+  { transparent: true, depthWrite: false, blending: additive ? T.AdditiveBlending : T.NormalBlending, uniforms: { uPx: { value: 1500 } } });

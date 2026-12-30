@@ -1,0 +1,5 @@
+{
+  "tuning": { "hearts": 3, "breath": 1, "recoil": 1, "reach": 1, "width": 1, "chase": 2.7, "daze": 1, "music": 0.45, "quality": "auto" },
+  "extra": {},
+  "persistent_storage_config": { "leaderboard": { "sort_ascending": false } }
+}
