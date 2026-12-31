@@ -338,7 +338,11 @@ export class App {
       }
     }
   }
-  pop(str, x, y, size, color, life) { this.pops.push({ str, x, y, size, color, age: 0, life: life || 0.8 }); }
+  pop(str, x, y, size, color, life) {
+    let dy = 0;
+    for (const p of this.pops) if (Math.abs((p.y0 === undefined ? p.y : p.y0) - y) < 44) dy += Math.round(size * 0.92);
+    this.pops.push({ str, x, y: y - dy, y0: y, size, color, age: 0, life: life || 0.8 });
+  }
   spawnCrumb(x, y) {
     this.crumbs.push({
       x, y, vx: (Math.random() - 0.5) * 320, vy: -Math.random() * 280 - 40, r: 4 + Math.random() * 6,
