@@ -16,7 +16,7 @@ You are Oyen, the fat orange cat who stole dinner. Run from Grandma, eat everyth
 
 Seven places: kitchen, garden, market, town, city, islands, space. Grandma: on foot, bicycle, scooter, fire engine, helicopter, robot, UFO. Eating the moon after the islands is the win; space then goes on, faster each time round, until she gets you. The result is a WANTED poster with the cat's weight and what it ate, which can be shared as a picture. The heaviest cat goes to the leaderboard, in kilograms.
 
-What carries over: bites add up over all runs and open seven more cats; an order of the day is shown while it counts up and gives 120 extra bites when it is done, with a cheer the moment it completes; from the third place on, a run can start one place before the furthest reached, up to the city.
+What carries over: bites add up over all runs and open seven more cats; the heaviest weight reached is shown on the title, and while a run is played the weight to beat is shown until the run passes it, which is cheered; an order of the day is shown while it counts up and gives 120 extra bites when it is done, with a cheer the moment it completes; from the third place on, a run can start one place before the furthest reached, up to the city.
 
 The game speaks English, or Indonesian when the device is set to it.
 

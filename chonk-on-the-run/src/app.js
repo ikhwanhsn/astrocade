@@ -16,7 +16,7 @@ export class App {
     this.mode = mode; this.config = window.gameConfig; this.progress = new Progress(); document_();
     this.sound = new Sound(this.config.tuning.music); this.ui = new UI(document.getElementById('ui'), (a, of) => this.act(a, of));
     this.input = new Input(document.getElementById('game'), (s) => this.ui.thumb(this.state === 'play' ? s : null)); this.input.tap = () => { if (this.state === 'home') { this.sound.start(); this.begin(); } };
-    this.state = 'load'; this.slow = 1; this.shown = 0; this.times = []; this.frame = this.frame.bind(this); this.strips = [];
+    this.state = 'load'; this.slow = 1; this.shown = 0; this.times = []; this.frame = this.frame.bind(this); this.strips = []; this.record = 0; this.beat = false;
   }
 
   async start() {
@@ -51,7 +51,7 @@ export class App {
   begin(start = 0) {
     this.quiet = 0;
     const p = this.data; this.first = !p.runs && !p.bites; this.sim = this.sim_({ start, taught: p.runs > 1, gift: !this.first, ease: p.ease, on: (type, d) => this.happen(type, d) }); this.lesson = this.first ? 1 : 0; this.strips = []; this.now = null; this.ending = false; this.calls = 0; this.eye = 0; this.orderDone = false;
-    this.state = 'play'; this.hold = 0; this.shown = this.sim.kg; this.slow = 1; this.stage.enter(this.sim); this.stage.zoom = 0.62; this.input.clear(); this.input.on = true; this.ui.play(this.sim); this.sound.scene(true); this.sound.rate = 1;
+    this.state = 'play'; this.hold = 0; this.shown = this.sim.kg; this.slow = 1; this.record = p.best || 0; this.beat = false; this.stage.enter(this.sim); this.stage.zoom = 0.62; this.input.clear(); this.input.on = true; this.ui.play(this.sim); this.sound.scene(true); this.sound.rate = 1;
     if (start === 0) { this.sound.play('voice_oyen', 0.95); if (this.first) this.ui.say(say('eat'), 2600); }
   }
 
@@ -155,6 +155,8 @@ export class App {
       const o = this.progress.order; const n = Math.min(o.need, o.n + (sim.eaten[o.type] || 0)); const done = o.done || n >= o.need;
       ui.today(say('today') + ': ' + (done ? say('done') : n + '/' + count(o.type, o.need)), done);
       if (done && !o.done && !this.orderDone) { this.orderDone = true; ui.say(say('orderdone') + '<br>+' + PRIZE + ' ' + say('bites'), 2200, 'huge'); this.sound.power(); this.buzz('success'); }
+      if (this.record > 0 && !this.beat && sim.kg > this.record) { this.beat = true; const [x, y] = this.at(sim, 3); ui.pop(say('best'), x, y, 'gold'); this.sound.power(); this.buzz('success'); }
+      ui.rec(this.record, this.beat);
     }
     if (this.state === 'result' && this.quiet > 0) this.quiet -= dt;
     if (this.state === 'fade') { speed = 0.25; this.wait -= dt; if (this.wait <= 0) this.show(); }
