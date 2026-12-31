@@ -1,0 +1,5 @@
+{
+  "tuning": { "power": 1, "foam": 1, "hole": 1, "music": 0.4, "quality": "auto" },
+  "extra": {},
+  "persistent_storage_config": { "leaderboard": { "sort_ascending": false } }
+}
