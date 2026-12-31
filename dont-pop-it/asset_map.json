@@ -1,0 +1,15 @@
+{
+  "music_main": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Original playful cheeky cartoon chase loop for a bubble-gum game: bouncy pizzicato strings, rubbery boing bass, a cheeky kazoo melody that keeps climbing, light shaker and hand claps, 124 BPM, silly and bright, escalating fun, catchy brand-new melody, no vocals, completely original.",
+    "duration_secs": 35.99092970521542,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB4Y49ZP9ABTVBRAWQQW2ZQ9_ecabf58b-1ad0-432f-ad76-686cc08bf590_2e247783-e54e-465a-a621-2f70296df3c3.ogg",
+    "prompt": "Original playful cheeky cartoon chase loop for a bubble-gum game: bouncy pizzicato strings, rubbery boing bass, a cheeky kazoo melody that keeps climbing, light shaker and hand claps, 124 BPM, silly and bright, escalating fun, catchy brand-new melody, no vocals, completely original.",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB4Y49ZP9ABTVBRAWQQW2ZQ9_ecabf58b-1ad0-432f-ad76-686cc08bf590_2e247783-e54e-465a-a621-2f70296df3c3.mp3"
+  }
+}

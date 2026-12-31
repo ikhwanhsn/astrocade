@@ -1,0 +1,13 @@
+{
+  "tuning": {
+    "grow": 1,
+    "hazards": 1,
+    "music": 0.35
+  },
+  "edit": {},
+  "persistent_storage_config": {
+    "leaderboard": {
+      "sort_ascending": false
+    }
+  }
+}
