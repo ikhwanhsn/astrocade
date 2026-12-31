@@ -17,7 +17,7 @@ Twelve places: bathroom, street, bakery, zoo, concert, clothes shop, funfair, ca
 
 Some holes have a will of their own: toasters, tubas, trunks and cannons shoot him on, bins, pelicans and helmets open and shut, doughnuts are eaten, clouds fall apart.
 
-Every place gives one of three upgrades and up to three stars. Stars open hats and swimsuits. The album collects everything he ever got stuck in. Once a day there is a set place with a twist and an upgrade as the prize. The leaderboard counts the points of one climb without a bath.
+Every place gives one of three upgrades and up to three stars. Stars open hats and swimsuits. The album collects everything he ever got stuck in. Once a day there is a set place with a twist and an upgrade as the prize. The leaderboard counts the points of one climb without a bath: the best climb shows under the score as the number to beat, and it flips to NEW BEST! the moment a climb passes it. Every place that opens shows the climb's points under its stars.
 
 The game speaks English, or Indonesian when the device is set to it.
 
