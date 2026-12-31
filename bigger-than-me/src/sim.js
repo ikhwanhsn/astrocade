@@ -200,7 +200,7 @@ export class Game {
       if (f.rar === 0) w = 1.5 * (1.5 - 0.8 * pw);
       else if (f.rar === 1) w = cat === 0 ? 12 : 2.6;
       else if (f.rar === 2) w = cat === 0 ? 0 : (cat === 1 ? 6.0 : 2.1) * (0.55 + 1.1 * pw + 0.3 * bait);
-      else if (f.rar === 4) w = bigCaught ? 0.3 : (cat >= this.bigNeed() ? (8.5 - this.spot * 0.6) * (0.55 + 1.0 * pw + 0.35 * bait) : 0);
+      else if (f.rar === 4) w = bigCaught ? 0.3 : (cat >= this.bigNeed() ? (14 - this.spot * 0.9) * (0.55 + 1.0 * pw + 0.35 * bait) : 0);
       if (w > 0) { list.push({ id, w }); total += w; }
     }
     if (!list.length) { const id = spot.fish[1]; return { id, fish: buildFish(id, this.spot) }; }
