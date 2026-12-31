@@ -49,7 +49,7 @@ export class Sim {
     out.push([{ id: place < 2 && this.bosses.length ? this.any(this.bosses) : spot.boss, boss: true }]); return out;
   }
   // How hard: how long the warning look lasts, and how often it comes.
-  warn(k) { const p = this.level; return Math.max(0.28, p < 9 ? 1.45 - p * 0.093 : p < 18 ? 0.7 - (p - 9) * 0.034 : 0.394 - (p - 18) * 0.01) * (k.warn || 1) * (1 + 0.16 * this.has('calm')) * this.quick; }
+  warn(k) { const p = this.level; const base = p < 9 ? 1.45 - p * 0.093 : p < 18 ? 0.7 - (p - 9) * 0.034 : 0.394 - (p - 18) * 0.01; return Math.max(0.28, base) * (p < 3 ? 1.3 : 1) * (k.warn || 1) * (1 + 0.16 * this.has('calm')) * this.quick; }
   gap(k) { const p = Math.min(12, this.level); const [a, b] = k.gap || [2.1, 3.9]; return (a + this.rand() * (b - a)) * (1 - p * 0.04); }
 
   seat(w, i, of) {

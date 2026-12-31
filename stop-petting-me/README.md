@@ -5,7 +5,7 @@ Fluffy animals with short tempers sit down on a spring stool to be petted. Rub t
 ## How to play
 
 - **Rub** the animal. The heart beside it fills; when it is full the animal melts, becomes a friend and joins the crowd at the back.
-- **Look at the face.** When it glares, let go. Rub on and it bonks the hand, which costs a plaster. Letting go at the last moment pays extra. Some only yawn or bluff.
+- **Look at the face.** When it glares, let go. Rub on and it bonks the hand, which costs a plaster. Letting go at the last moment pays extra. Some only yawn or bluff. In the first three places the glare lasts a third longer, to learn the faces.
 - **Find the spot.** Every kind has a favourite place and one it cannot stand: head, cheek, belly or feet. They are dealt anew each run, so what was learned on the first cat helps with the second.
 - **Every kind has its own temper.** Bunnies want it fast, sloths slowly, sheep fill with static and puffers with air, owls keep staring after the glare, geese bluff, foxes smile when they are angry.
 - **Not everyone is an animal.** Mops, cacti, wind-up toys and the player's boss in a wig sit down as well. Leave them alone or press NOPE to fire them off the stool.
