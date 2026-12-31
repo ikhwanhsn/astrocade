@@ -189,7 +189,7 @@ export class UI {
 
   flow(r) {
     this.show('ride flow ' + (r.won ? 'won' : ''), '<div class="card"><h2 class="' + (r.why === 'orang' && !r.won ? 'long' : '') + '">' + (r.won ? t('Sampai!') : r.why === 'orang' ? t('Dahulukan pejalan kaki') : t('Jatuh!')) + '</h2>' +
-      (r.won ? '<div class="row3">' + [1, 2, 4].map((b, i) => '<i class="' + (r.mask & b ? 'on' : '') + '" style="animation-delay:' + (0.1 + i * 0.16) + 's">' + ICONS.star + '</i>').join('') + '</div>' : '<div class="track"><s style="width:' + Math.round(r.part * 100) + '%"></s><em>' + ICONS.finish + '</em></div>') +
+      (r.won ? '<div class="row3">' + [1, 2, 4].map((b, i) => '<i class="' + (r.mask & b ? 'on' : '') + '" style="animation-delay:' + (0.1 + i * 0.16) + 's">' + ICONS.star + '</i>').join('') + '</div>' + this.goals(r.m, r.mask) : '<div class="track"><s style="width:' + Math.round(r.part * 100) + '%"></s><em>' + ICONS.finish + '</em></div>') +
       '<div class="earn">+' + rupiah(r.cash) + (r.errand ? '<i>' + ICONS.check + '+' + number(r.errand) + '</i>' : '') + '</div>' + this.wish(r.wish, r.purse) +
       '<button class="big on" data-act="' + (r.won ? 'next' : 'again') + '"><s></s><b>' + (r.won ? t('Lanjut') : t('Lagi!')) + '</b>' + (r.won ? '<small>' + r.up + '</small>' : '') + '</button>' +
       '<div class="row">' + btn('home', 'home', 'Pulang') + (r.won ? btn('again', 'retry', 'Ulang') : '') + btn('map', 'map', 'Antaran') + btn('garage', 'bike', 'Garasi') + '</div>' + this.photo(r) + '</div>');

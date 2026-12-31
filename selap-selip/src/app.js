@@ -12,7 +12,7 @@ import { choose, number, t } from './words.js';
 const NAMES = { selip: 'Selip', tipis: 'Tipis!', jepit: 'Jepit!', lawan: 'Nekat!' };
 const SIGNS = { polisi: 'bump', zebra: 'people', nyebrang: 'people', sekolah: 'school', palang: 'train', galian: 'dig', banjir: 'flood', gerimis: 'rain', konvoi: 'horn' };
 // Seconds before the next ride starts by itself.
-const FLOW = { won: 3.4, lost: 2.4 };
+const FLOW = { won: 4.2, lost: 2.4 };
 const FEEL = [0.6, 0.8, 1, 1.25, 1.55];
 const VIEW_NAMES = { belakang: 'Belakang', setang: 'Setang', atas: 'Atas', sinema: 'Sinema' };
 const haptic = (on, e) => { if (on) window.lib.haptics?.play?.(e); };
