@@ -124,8 +124,9 @@ export class Screens {
 
   result({ mode, cm, record, last, photo, finds, next, shelf, bar, opened, goals, medal, left, all, streak, tomorrow, canShare }) {
     const again = mode === 'free' || left > 0;
+    const off = !record && last ? last - cm : 0;
     const node = el(`<div class="screen result">
-      <div class="print"><div class="frame"></div><div class="cap"><b>${cm}<em>cm</em></b>${record && last ? '<i>BEST</i>' : ''}</div></div>
+      <div class="print"><div class="frame"></div><div class="cap"><div class="score"><b>${cm}<em>cm</em></b>${record && last ? '<i>BEST</i>' : ''}</div>${!record && last ? `<small>${off > 0 ? `${off} cm off your best ${last} cm` : `Matched your best ${last} cm`}</small>` : ''}</div></div>
       ${mode === 'daily' ? `<div class="panel daily">${pebbles(medal, goals)}${left > 0 ? tries(left, all) : ''}</div>` : ''}
       ${finds.length ? `<div class="finds">${finds.map((f) => `<div class="find" data-gem="${f}"></div>`).join('')}</div>` : ''}
       ${mode === 'daily' && !left ? `<div class="panel tomorrow"><div class="find dark" data-gem="${tomorrow}"></div><div><span>${ICONS.flame}${streak}</span><b class="countdown"></b></div></div>` : ''}
