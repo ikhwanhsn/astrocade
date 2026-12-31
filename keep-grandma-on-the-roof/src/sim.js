@@ -133,7 +133,7 @@ export class Sim {
     if (k.soft !== undefined) { o.hit = true; const eat = this.has('goat') || this.car.soft; if (!eat) { this.v *= 1 - 0.14 * k.soft; this.stack.forEach((p, i) => { p.wv += 0.9 * k.soft * (0.3 + i * 0.1); p.uv += (this.rand() - 0.5) * 1.1 * k.soft; p.gv += 1.2; }); } else this.coins += 2; this.on('soft', { o, eat }); return; }
     if (this.safe > 0) return; o.hit = true; this.hits++; this.neat = false; if (this.streak > 1) this.streak--; this.v *= 0.55; this.safe = 1.5; const side = Math.sign(this.x - o.x) || 1; this.stack.forEach((p, i) => { p.wv += 1.6; p.uv += side * (0.8 + i * 0.1); }); this.on('hit', { o });
     if (this.car.armor && !this.dent) { this.dent = true; this.on('armor'); return; }
-    if (this.mode === 'tow') { this.tow.hold -= this.trip < 2 ? 0.25 : 0.62; if (this.tow.hold <= 0) this.crash('rope'); return; }
+    if (this.mode === 'tow') { this.tow.hold *= 2 / 3; this.tow.climb *= 0.75; return; }
     // The rider under Grandma flies off and she drops down a place
     if (this.pile.length) { const p = this.pile[this.pile.length - 1]; if (p.tough > 0) { p.tough--; this.on('tough', { id: p.id }); return; } this.pile.pop(); this.toss(p, side); this.top.g = 0.5; this.top.u *= 0.6; this.top.uv *= 0.5; } else this.slip('hit');
   }
