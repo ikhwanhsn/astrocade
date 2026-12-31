@@ -1,0 +1,15 @@
+{
+  "music_main": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Cheerful bouncy cartoon fishing game loop: ukulele, pizzicato strings, marimba, light shaker, tuba bass, 116 bpm, playful and cheeky, seamless loop, no vocals",
+    "duration_secs": 29.326984126984126,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB4Y606YBDM4Z0GZ98WTQ926_1202d31e-507c-4c53-b414-3c5b437487fb_9dc011c0-1314-45bd-9ac4-fb7b7ef0682a.ogg",
+    "prompt": "Cheerful bouncy cartoon fishing game loop: ukulele, pizzicato strings, marimba, light shaker, tuba bass, 116 bpm, playful and cheeky, seamless loop, no vocals",
+    "subtype": "music",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB4Y606YBDM4Z0GZ98WTQ926_1202d31e-507c-4c53-b414-3c5b437487fb_9dc011c0-1314-45bd-9ac4-fb7b7ef0682a.mp3"
+  }
+}
