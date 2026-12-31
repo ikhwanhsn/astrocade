@@ -150,7 +150,8 @@ export class Round {
     const { stage, tower } = this;
     const stone = this.tray[f.slot];
     // The next stone can be picked up at once, but hovers in front until the last one has settled.
-    const want = Math.max(0, Math.min(tower.waiting ? 0.8 : 1, (f.y0 - f.y) / Math.max(60, f.y0 - FREE)));
+    // One let go during that wait sets down as soon as the tower is ready, however far it was lifted.
+    const want = f.released ? (tower.waiting ? 0.8 : 1) : Math.min(tower.waiting ? 0.8 : 1, Math.max(0, (f.y0 - f.y) / Math.max(60, f.y0 - FREE)));
     f.t = (f.t || 0) + Math.max(-dt * 7, Math.min(dt * 7, want - (f.t || 0)));
     const p = stage.point(f.x, Math.min(f.y, FREE + 60) - ABOVE);
     if (!f.inPlane) {
