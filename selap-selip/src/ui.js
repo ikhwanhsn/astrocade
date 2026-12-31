@@ -41,7 +41,7 @@ export class UI {
 
   stop() { window.removeEventListener('pointerup', this.lift); window.removeEventListener('pointercancel', this.drop); this.root.onclick = this.root.oninput = null; this.root.innerHTML = ''; }
 
-  show(name, html) { this.name = name; this.root.className = 'screen ' + name; this.root.innerHTML = html; this.refs = null; }
+  show(name, html) { this.name = name; this.root.className = 'screen ' + name; this.root.removeAttribute('data-act'); this.root.innerHTML = html; this.refs = null; }
   q(s) { return this.root.querySelector(s); }
 
   home(p, missions) {
@@ -168,12 +168,18 @@ export class UI {
   result(r) {
     const head = r.day ? t('Hari') + ' ' + r.day + ' ' + t('selesai') + '!' : r.won ? t('Sampai!') : r.why === 'orang' ? t('Dahulukan pejalan kaki') : t('Jatuh!');
     this.show('result', '<div class="shade"></div><div class="card ' + (r.won ? 'won' : '') + '"><h2 class="' + (head.length > 12 ? 'long' : '') + '">' + head + '</h2>' +
-      (r.m ? (r.won ? '<div class="row3">' + [1, 2, 4].map((b, i) => '<i class="' + (r.mask & b ? 'on' : '') + '" style="animation-delay:' + (0.25 + i * 0.22) + 's">' + ICONS.star + '</i>').join('') + '</div>' + this.goals(r.m, r.mask) : '<div class="track"><s style="width:' + Math.round(r.part * 100) + '%"></s><em>' + ICONS.finish + '</em></div>') : '<div class="huge">' + number(r.points) + '</div><p class="beat">' + (r.record ? t('Rekor baru!') : t('Terbaik') + ' ' + number(r.best) + (r.gap ? '<small>' + (speaks() === 'en' ? number(r.gap) + ' to go' : 'kurang ' + number(r.gap)) + '</small>' : '')) + '</p>') +
+      (r.m ? (r.won ? (r.days ? this.days(r) : '<div class="row3">' + [1, 2, 4].map((b, i) => '<i class="' + (r.mask & b ? 'on' : '') + '" style="animation-delay:' + (0.25 + i * 0.22) + 's">' + ICONS.star + '</i>').join('') + '</div>') + this.goals(r.m, r.mask) : '<div class="track"><s style="width:' + Math.round(r.part * 100) + '%"></s><em>' + ICONS.finish + '</em></div>') : '<div class="huge">' + number(r.points) + '</div><p class="beat">' + (r.record ? t('Rekor baru!') : t('Terbaik') + ' ' + number(r.best) + (r.gap ? '<small>' + (speaks() === 'en' ? number(r.gap) + ' to go' : 'kurang ' + number(r.gap)) + '</small>' : '')) + '</p>') +
       '<div class="facts"><span>' + ICONS.selip + r.selips + '</span><span>' + ICONS.combo + r.combo + '</span><span>' + (r.m ? ICONS.clock + clock(r.t) : ICONS.finish + km(r.far)) + '</span></div>' +
       '<div class="earn">+' + rupiah(r.cash) + (r.errand ? '<i>' + ICONS.check + '+' + number(r.errand) + '</i>' : '') + '</div>' +
-      '<button class="big" data-act="' + (r.won && r.nextOpen ? 'next' : 'again') + '">' + (r.won && r.nextOpen ? t('Lanjut') : t('Lagi!')) + '</button>' +
+      '<button class="big' + (r.day && r.nextOpen ? ' with' : '') + '" data-act="' + (r.won && r.nextOpen ? 'next' : 'again') + '">' + (r.won && r.nextOpen ? (r.day ? '<b>' + t('Lanjut') + '</b><small>' + t('Hari') + ' ' + (r.day + 1) + ' · ' + r.up + '</small>' : t('Lanjut')) : t('Lagi!')) + '</button>' +
       '<div class="row">' + (r.won && r.nextOpen ? btn('again', 'retry', 'Ulang') : '') + btn('home', 'home', 'Pulang') + (r.won && r.nextOpen ? '' : btn('garage', 'bike', 'Garasi')) + (r.m ? btn('map', 'map', 'Antaran') : btn('board', 'trophy', 'Papan skor')) + btn('share', 'share', 'Bagikan') + '</div>' + this.photo(r) + '</div>');
     this.paste(r);
+  }
+
+  // The whole day at the end of it: its six errands with the stars each one earned.
+  days(r) {
+    return '<div class="days">' + r.days.map((d) => '<span class="dt" style="--a:' + d.a + ';--b:' + d.b + '"><b>' + d.n + '</b>' + stars(d.s) + '</span>').join('') + '</div>' +
+      '<p class="daytotal">' + ICONS.star.replace('<svg', '<svg class="gold"') + '<b>' + r.dayStars + '</b>/' + r.days.length * 3 + '</p>';
   }
 
   // The ride's best moment, as a print that can be sent on.
@@ -193,6 +199,8 @@ export class UI {
       '<div class="earn">+' + rupiah(r.cash) + (r.errand ? '<i>' + ICONS.check + '+' + number(r.errand) + '</i>' : '') + '</div>' + this.wish(r.wish, r.purse) +
       '<button class="big on" data-act="' + (r.won ? 'next' : 'again') + '"><s></s><b>' + (r.won ? t('Lanjut') : t('Lagi!')) + '</b>' + (r.won ? '<small>' + r.up + '</small>' : '') + '</button>' +
       '<div class="row">' + btn('home', 'home', 'Pulang') + (r.won ? btn('again', 'retry', 'Ulang') : '') + btn('map', 'map', 'Antaran') + btn('garage', 'bike', 'Garasi') + '</div>' + this.photo(r) + '</div>');
+    // The card rolls on by itself; a tap anywhere on the screen takes it at once.
+    this.root.dataset.act = r.won ? 'next' : 'again';
     this.paste(r);
   }
   flowing(k) { const s = this.q('.big.on s'); if (s) s.style.transform = 'scaleX(' + Math.max(0, Math.min(1, k)).toFixed(3) + ')'; }

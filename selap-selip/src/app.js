@@ -363,7 +363,10 @@ export class App {
     const place = m ? p.place(this.index) : 0;
     const next = m ? this.after(this.index) : undefined;
     if (m) this.fails = won ? 0 : (this.fails || 0) + 1;
-    this.last_ = { m, won, mask, points, best: d.best, record, gap, why: sim.why, part: m ? sim.s / m.len : 0, selips: sim.selips, combo: sim.best, t: sim.t, far: sim.s, cash, errand, nextOpen: next !== undefined, shot: this.print(), wish: p.wish, purse: d.cash, day: first && place % 6 === 5 ? (place + 1) / 6 : 0, up: next === undefined ? '' : p.place(next) + 1 + ' · ' + t(this.config.missions[next].name) };
+    const day = first && place % 6 === 5 ? (place + 1) / 6 : 0;
+    // The day just finished: its six errands with the stars each one now holds.
+    const strip = day ? Array.from({ length: 6 }, (_, k) => { const i = p.order[(day - 1) * 6 + k]; const { top, fog } = AREAS[this.config.missions[i].area]; return { a: top, b: fog, n: (day - 1) * 6 + k + 1, s: p.starsOf(i), c: p.count(i) }; }) : null;
+    this.last_ = { m, won, mask, points, best: d.best, record, gap, why: sim.why, part: m ? sim.s / m.len : 0, selips: sim.selips, combo: sim.best, t: sim.t, far: sim.s, cash, errand, nextOpen: next !== undefined, shot: this.print(), wish: p.wish, purse: d.cash, day, days: strip, dayStars: strip ? strip.reduce((n, e) => n + e.c, 0) : 0, up: next === undefined ? '' : p.place(next) + 1 + ' · ' + t(this.config.missions[next].name) };
     // Errands roll on by themselves; the end of a day, the last errand and an endless ride stop to look back.
     if (m && (!won || (next !== undefined && !this.last_.day))) { this.state = 'flow'; this.input.between = true; this.span = this.auto_ = won ? FLOW.won : FLOW.lost; this.ui.flow(this.last_); } else { this.state = 'result'; this.ui.result(this.last_); }
     if (won) [1, 2, 4].forEach((b, i) => { if (mask & b) this.sound.coin(0.3 + i * 0.22); });
