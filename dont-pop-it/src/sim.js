@@ -74,7 +74,7 @@ export class Sim {
     if (this.pins && this.pins[kind] && !inside) kind = kinds[Math.floor(rng() * kinds.length)];
     const r2 = THINGS[kind].r * this.itemScale;
     let x, y, vx = 0, vy = 0, mode;
-    if (inside) { mode = rng() < 0.6 ? 'cross' : 'bob'; }
+    if (inside) { mode = 'bob'; }
     else mode = rng() < 0.66 ? 'cross' : 'bob';
     if (mode === 'cross') {
       const side = rng() < 0.5 ? -1 : 1;
