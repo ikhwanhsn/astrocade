@@ -561,8 +561,8 @@ export function createApp(lib, mode) {
     ctx.fillStyle = 'rgba(255,250,235,0.94)'; ctx.fill(); ctx.strokeStyle = '#2a140d'; ctx.lineWidth = 6; ctx.stroke();
     // boss ribbon or recipe name
     if (o.boss) {
-      A.roundRect(ctx, b.x + 14, b.y + b.h - 52, 182, 38, 16); ctx.fillStyle = '#ffb41f'; ctx.fill(); ctx.strokeStyle = '#2a140d'; ctx.lineWidth = 5; ctx.stroke();
-      A.txt(ctx, w('boss'), b.x + 105, b.y + b.h - 32, 19, '#3a1a08', { stroke: false });
+      A.roundRect(ctx, b.x + 12, b.y + 8, 172, 34, 14); ctx.fillStyle = '#ffb41f'; ctx.fill(); ctx.strokeStyle = '#2a140d'; ctx.lineWidth = 5; ctx.stroke();
+      A.txt(ctx, w('boss'), b.x + 98, b.y + 26, 17, '#3a1a08', { stroke: false });
     }
     A.txt(ctx, recipeName(o.recipeId), b.x + b.w - 20, b.y + 28, 26, '#3a1a08', { align: 'right', stroke: false });
     // ingredient icons
