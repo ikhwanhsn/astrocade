@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 const { chromium } = await import('playwright-core');
 const what = process.argv[2] || 'screens';
-const out = process.argv[5] || process.argv[3] && isNaN(Number(process.argv[3])) ? process.argv[4] || '/tmp/shots' : '/tmp/shots';
+const out = what === 'screens' ? (process.argv[3] || '/tmp/shots') : (process.argv[5] || '/tmp/shots');
 fs.mkdirSync(out, { recursive: true });
 const URL = 'http://127.0.0.1:' + (process.env.PORT || 4173) + '/';
 
