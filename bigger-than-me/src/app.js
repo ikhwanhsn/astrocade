@@ -22,7 +22,7 @@ export class App {
     this.sheet = null; this.sheetArg = null;
     this.celeb = null; this.gaugeFade = 0; this.pendingUnlock = -1;
     this.lastCatch = null; this.rippleT = 0; this.ambient = this.makeAmbient();
-    this.lookCardT = 0; this.toastT = 0; this.toastMsg = '';
+    this.lookCardT = 0; this.toastT = 0; this.toastMsg = ''; this.camNoteT = 0; this.camPermission = null;
     this.saveT = 0; this.hudT = 0;
   }
 
@@ -241,6 +241,14 @@ export class App {
   }
 
   // ---------------- camera look ----------------
+  // The camera is opened only to read a colour and how bright the room is, on the phone. Frames are drawn to a
+  // tiny in-memory canvas, only brightness and one hue are kept, and the camera is stopped as soon as the look is chosen.
+  stopCamera() {
+    this.camNoteT = 0;
+    const wasOn = this.camState === 'granted';
+    try { const cam = window.lib && window.lib.camera; if (cam && cam.stop) cam.stop(); } catch (e) {}
+    if (wasOn) this.camState = 'stopped';
+  }
   requestCamera() {
     if (this.camTried) return; this.camTried = true;
     const cam = window.lib && window.lib.camera;
@@ -252,6 +260,9 @@ export class App {
     }).catch(() => { this.camState = 'unavailable'; this.lookFallback(true); });
   }
   startScan() {
+    this.camPermission = 'granted';
+    this.camState = 'granted';
+    this.camNoteT = 4.2;
     this.scan = { t0: performance.now(), best: null, sw: 32, sh: 24 };
     const cv = document.createElement('canvas'); cv.width = 32; cv.height = 24;
     this.scan.cv = cv; this.scan.c = cv.getContext('2d', { willReadFrequently: true });
@@ -271,13 +282,19 @@ export class App {
       } catch (e) {}
     }
     if (now - s.t0 > 1100 && (s.best || now - s.t0 > 2600)) {
-      this.scan = null;
       const sense = s.best ? s.best.sense : null;
+      this.closeScan();
       this.applyLook(lookFromSense(sense), true);
     }
   }
-  lookFallback(withToast) {
+  closeScan() {
+    const s = this.scan;
+    if (s && s.cv) { try { s.cv.width = 0; s.cv.height = 0; } catch (e) {} }
     this.scan = null;
+    this.stopCamera();
+  }
+  lookFallback(withToast) {
+    this.closeScan();
     this.lookCardT = 2.4;
     if (withToast) this.toast(this.T('lookOff', { name: this.look.name }), 2.6);
   }
@@ -291,11 +308,10 @@ export class App {
   }
   newLook() {
     const cam = window.lib && window.lib.camera;
-    if (cam && this.camState === 'granted') { this.startScan(); this.closeSheet(); return; }
-    if (cam && cam.supported && (this.camState === 'idle' || this.camState === 'denied')) {
-      // ask again: the player chose this, so the tap on the button is the gesture
+    if (cam && cam.start && (this.camPermission === 'granted' || (cam.supported && this.camState !== 'unavailable' && this.camState !== 'stopped'))) {
+      // the player's tap on this button is the gesture: open the camera, read the colours, stop it again
       this.camState = 'asking';
-      Promise.resolve().then(() => cam.start({ once: true, facing: 'user', width: 160, height: 120, frameRate: 5 })).then((res) => {
+      Promise.resolve().then(() => cam.start(this.camPermission ? { facing: 'user', width: 160, height: 120, frameRate: 5 } : { once: true, facing: 'user', width: 160, height: 120, frameRate: 5 })).then((res) => {
         this.camState = res;
         if (res === 'granted') { this.startScan(); this.closeSheet(); } else { this.applyLook(randomLook(Math.random), false); this.openSheet('menu'); }
       }).catch(() => { this.applyLook(randomLook(Math.random), false); this.openSheet('menu'); });
@@ -522,6 +538,7 @@ export class App {
     this.texts = this.texts.filter((q) => q.t < q.life);
     if (this.celeb) { this.celeb.t += dt; }
     if (this.lookCardT > 0) this.lookCardT -= dt;
+    if (this.camNoteT > 0) this.camNoteT -= dt;
     if (this.toastT > 0) this.toastT -= dt;
     for (const a of this.ambient) { a.x += a.v * dt; if (a.x < -120) a.x = 820; if (a.x > 820) a.x = -120; a.ph += dt; }
     this.hudT -= dt;
@@ -643,6 +660,7 @@ export class App {
 
     // look card
     if (this.lookCardT > 0) this.drawLookCard(c);
+    if (this.camNoteT > 0) this.drawCamNote(c);
     // toast
     if (this.toastT > 0) {
       const a = Math.min(1, this.toastT / 0.3);
@@ -781,6 +799,21 @@ export class App {
     // little pointer to the angler
     c.fillStyle = 'rgba(255,255,255,0.95)';
     c.beginPath(); c.arc(368, 360, 12, 0, 6.2832); c.fill();
+    c.restore();
+  }
+
+  drawCamNote(c) {
+    const a = Math.min(1, this.camNoteT / 0.3);
+    c.save(); c.globalAlpha = a;
+    const msg = this.T('camNote');
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '26px "Titan One", sans-serif';
+    let tw = c.measureText(msg).width;
+    if (tw > 600) { c.font = Math.max(17, Math.floor(26 * 600 / tw)) + 'px "Titan One", sans-serif'; tw = c.measureText(msg).width; }
+    const w = Math.min(680, tw + 52);
+    roundRect(c, 360 - w / 2, 192, w, 60, 30); c.fillStyle = 'rgba(18,10,36,0.88)'; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#fff'; c.fillText(msg, 360, 223);
     c.restore();
   }
 

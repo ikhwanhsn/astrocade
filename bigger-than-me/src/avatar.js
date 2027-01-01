@@ -32,7 +32,8 @@ export function themeForHue(hue) {
 
 export function makeLook(themeKey, dark, fromCamera, rgb) {
   const th = THEMES[themeKey] || THEMES.classic;
-  return { theme: themeKey in THEMES ? themeKey : 'classic', name: 'Captain ' + th.name, outfit: th.outfit, outfitDark: th.dark, accent: th.accent, hat: th.hat, dark: !!dark, fromCamera: !!fromCamera, rgb: rgb || null };
+  // only the theme word, a day/night flag and where it came from are kept; no pixel or colour sample is stored
+  return { theme: themeKey in THEMES ? themeKey : 'classic', name: 'Captain ' + th.name, outfit: th.outfit, outfitDark: th.dark, accent: th.accent, hat: th.hat, dark: !!dark, fromCamera: !!fromCamera };
 }
 
 export function randomLook(rand) {

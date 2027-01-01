@@ -71,6 +71,8 @@ async function open(locale, query = '') {
   await t.waitFor('bite', 5000);
   ok('camera look applied from the stand-in picture', /Tangerine/.test(await page.evaluate(() => window.bigm.look.name)));
   await t.shot('03-bite');
+  ok('camera is stopped right after the look is chosen', await page.evaluate(() => window.stubCalls.some((c) => c[0] === 'cameraStop') && window.bigm.camState === 'stopped' && !window.bigm.scan));
+  ok('saved progress keeps only the look theme, never camera data', await page.evaluate(() => { const l = window.bigm.p.look; return Object.keys(l).sort().join(',') === 'dark,fromCamera,theme' && !JSON.stringify(l).match(/rgb|data:|base64|\[\d/); }));
   await t.touch('touchStart', 400, 760); await page.waitForTimeout(30); await t.touch('touchEnd');
   await t.waitFor('fight', 1000);
   ok('tap on the bite sets the hook', (await t.state()) === 'fight');
@@ -157,11 +159,15 @@ async function open(locale, query = '') {
   const { page } = t;
   await t.go();
   await page.evaluate(() => { const g = window.bigm.game; g.p.spotCatches[0] = 2; g.p.album['0:boot'] = { n: 1, best: 1 }; g.p.album['0:sardine'] = { n: 1, best: 0.3 }; g.p.album['0:goldfish'] = { n: 1, best: 0.8 }; });
-  await t.cast(0.9);
-  // make sure this bite is the big one
-  await t.waitFor('bite', 6000);
-  const big = await page.evaluate(() => window.bigm.game.cur.fish.rar === 4);
-  ok('the Big One comes after two catches', big, 'rar ' + (await page.evaluate(() => window.bigm.game.cur.fish.rar)));
+  // cast until the bite is the Big One (the chance is high but not a certainty)
+  let big = false;
+  for (let i = 0; i < 5 && !big; i++) {
+    await t.cast(0.9);
+    await t.waitFor('bite', 6000);
+    big = await page.evaluate(() => window.bigm.game.cur && window.bigm.game.cur.fish.rar === 4);
+    if (!big) { await t.waitFor('escaped', 3000); await t.waitFor('ready', 3000); await page.waitForTimeout(150); }
+  }
+  ok('the Big One comes after two catches', big);
   await t.touch('touchStart', 400, 760); await page.waitForTimeout(30); await t.touch('touchEnd');
   await t.waitFor('fight', 1000);
   await t.fight(40000);

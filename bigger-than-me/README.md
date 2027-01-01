@@ -4,7 +4,7 @@ Your phone's camera reads the colours in front of it and turns **you** into a ch
 
 The game is fully playable by touch with no camera at all: without it you get a classic angler, and the **New look** button in the menu gives you a random one instead.
 
-Everything the camera sees stays on the phone. A few small frames are read locally only to pick the angler's outfit, hat and look from the dominant colour and brightness; nothing is recorded, saved, sent anywhere or judged. No face is recognised. Draw names are made from colour words under simple rules.
+Everything the camera sees stays on the phone. When the camera opens the game shows the line **“Camera stays on your phone. Nothing is saved.”** (*“Kamera tetap di HP kamu. Tidak ada yang disimpan.”* in Indonesian). A few small frames are drawn on a tiny in-memory canvas only to pick the angler's outfit, hat and look from average brightness and the dominant colour; no frame, pixel or image is recorded, drawn into the share picture, saved with the player's progress, sent to any server or model, or kept between sessions. As soon as the look is chosen the game calls `lib.camera.stop()` and drops the frames; nothing of the camera is kept on screen. No face is recognised; look names and rules use colour words only.
 
 ## How to play
 

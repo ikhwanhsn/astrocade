@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core';
+const out = process.env.SHOTS;
+const browser = await chromium.launch({ executablePath: '/usr/local/bin/google-chrome', args: ['--no-sandbox','--enable-unsafe-swiftshader'] });
+const ctx = await browser.newContext({ viewport:{width:720,height:1280}, hasTouch:true, locale:'en-US' });
+const page = await ctx.newPage();
+await page.goto('http://127.0.0.1:4173/?cam=granted');
+await page.waitForFunction(() => window.bigm && window.bigm.game && !document.getElementById('wait').className);
+await page.waitForTimeout(250);
+const cdp = await ctx.newCDPSession(page);
+await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x:360,y:700}] });
+await page.waitForTimeout(50);
+await page.screenshot({ path: out + '/02a-camera-note.png' });
+await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+console.log(await page.evaluate(() => ({ state: window.bigm.camState, note: window.bigm.camNoteT > 0 })));
+await browser.close();
