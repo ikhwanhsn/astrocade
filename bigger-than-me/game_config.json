@@ -1,0 +1,5 @@
+{
+  "tuning": { "biteWindow": 1, "reelPower": 1, "music": 0.5 },
+  "layout": { "ax": 178, "ay": 1152, "spot": 0 },
+  "persistent_storage_config": { "leaderboard": { "sort_ascending": false } }
+}
