@@ -25,7 +25,9 @@ export class UI {
     this.names = Array.from({ length: 3 }, () => { const d = document.createElement('div'); d.className = 'name out'; d.innerHTML = '<div></div>'; this.arrows.append(d); return d; });
   }
 
-  title(p, order) { this.hud.innerHTML = ''; this.say(''); this.screen.innerHTML = '<div class="logo"><b>CHONK</b>on the Run</div>' + round('settings', 'gear', say('settings'), 'tr') + (p.best ? '<div class="best">' + say('record') + ' ' + weight(p.best) + '</div>' : '') + (p.runs ? round('cats', portrait(p.coat), say('cats'), 'corner left pic') + round('board', 'cup', say('board'), 'corner right') : '') + '<div class="finger">' + ICONS.hand + '</div><div class="start out">' + say('hold') + '</div>' + (p.runs ? this.order(order) : ''); }
+  // One tap back to one place before the furthest reached, the same start the poster offers.
+  jump(p) { const from = p.runs ? Math.min(4, (p.far || 0) - 1) : 0; return from > 0 ? '<button class="jump" data-act="from" data-of="' + from + '">' + say('from') + ' ' + place(PLACES[from].id) + '</button>' : ''; }
+  title(p, order) { this.hud.innerHTML = ''; this.say(''); this.screen.innerHTML = '<div class="logo"><b>CHONK</b>on the Run</div>' + round('settings', 'gear', say('settings'), 'tr') + (p.best ? '<div class="best">' + say('record') + ' ' + weight(p.best) + '</div>' : '') + (p.runs ? round('cats', portrait(p.coat), say('cats'), 'corner left pic') + round('board', 'cup', say('board'), 'corner right') : '') + '<div class="finger">' + ICONS.hand + '</div><div class="start out">' + say('hold') + '</div>' + (p.runs ? this.order(order) : '') + this.jump(p); }
   order(o) { return '<div class="order">' + say('today') + ': ' + (o.done ? say('done') + ' +' + PRIZE + ' 🐾' : (o.n || 0) + '/' + count(o.type, o.need)) + '</div>'; }
 
   play(sim) {
