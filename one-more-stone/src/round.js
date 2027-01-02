@@ -119,8 +119,8 @@ export class Round {
     } else if (f.inPlane && f.y <= BACK) {
       this.finger = null;
       this.letGo(f);
-    } else if (!f.inPlane && this.tower.waiting && f.y <= FREE + 80 && f.t >= 0.35) {
-      // The last stone is still settling, so this one stays in the air until the tower is ready and then sets down.
+    } else if (!f.inPlane && f.y <= FREE + 80 && f.t >= 0.35) {
+      // Let go on its way up, or while the last stone settles: it finishes rising to where it was let go and sets down.
       f.released = true;
     } else {
       this.finger = null;
@@ -150,7 +150,7 @@ export class Round {
     const { stage, tower } = this;
     const stone = this.tray[f.slot];
     // The next stone can be picked up at once, but hovers in front until the last one has settled.
-    // One let go during that wait sets down as soon as the tower is ready, however far it was lifted.
+    // One let go on its way up, or during that wait, keeps rising and sets down as soon as the tower is ready.
     const want = f.released ? (tower.waiting ? 0.8 : 1) : Math.min(tower.waiting ? 0.8 : 1, Math.max(0, (f.y0 - f.y) / Math.max(60, f.y0 - FREE)));
     f.t = (f.t || 0) + Math.max(-dt * 7, Math.min(dt * 7, want - (f.t || 0)));
     const p = stage.point(f.x, Math.min(f.y, FREE + 60) - ABOVE);
