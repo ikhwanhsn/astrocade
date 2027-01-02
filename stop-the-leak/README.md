@@ -99,7 +99,10 @@ platform's settings panel holds the water pressure slider (`tuning.pressure`, 0.
   fairness and pacing.
 - `node test/gallery.cjs` — one screenshot per vessel; `node test/record.cjs <folder> <seconds> <skill>` —
   gameplay video; `node test/perf.mjs` — gzipped size and frame time.
-- These tests use `playwright-core` and a local Chromium; set `PLAYWRIGHT` / `CHROME` to point at them.
+- These test scripts use `playwright-core` and a local Chromium; set `PLAYWRIGHT` / `CHROME` to point at them.
+- Measured: 13 files, 118.7 KB raw, 42.2 KB gzipped. In headless Chromium at 720 x 1280 on a cloud machine
+  without a GPU (software canvas), three leaks on the Mega Whale: frame time 16.7 ms median and p90. No phone
+  was measured.
 
 ## Assets and licences
 
