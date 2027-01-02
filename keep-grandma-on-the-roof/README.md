@@ -11,7 +11,7 @@ Grandma has twelve wishes and a very small car. She rides in her armchair on top
 - Close calls, jumps and rescues fill Grandma's joy. When it is full she goes **turbo** and nothing can stop the car.
 - **Clean driving pays.** Every gate reached without a bump or a fall raises the coin multiplier, up to ×5. A bump takes one off, a fall takes it back to ×1. Later worlds are wobblier, and Grandma's grip on the line, shown in the bar while she skis, runs out sooner each time she falls. Each time she climbs back onto the roof she gets half of that grip back, so a saved fall does not make the next one hopeless.
 
-Twelve wishes: the hills, a mountain pass, the jungle, a canyon, snow, a volcano, the city at night, a fun park, dinosaurs, the sea, the clouds and the Moon. After that they come round again, longer and faster. Each trip has three stars, and "never fell" is the hard one. The leaderboard keeps the longest ride without dropping her. Coins buy eight vehicles, and a trip of the day has one kind of passenger.
+Twelve wishes: the hills, a mountain pass, the jungle, a canyon, snow, a volcano, the city at night, a fun park, dinosaurs, the sea, the clouds and the Moon. After that they come round again, longer and faster. Each trip has three stars, and "never fell" is the hard one. The leaderboard keeps the longest ride without dropping her. Coins buy eight vehicles, and the trip of the day has one kind of passenger and pays 50 coins more for each day in a row that you come back for it, up to 350.
 
 A trip ends as a postcard that can be shared as a picture. The game speaks English, or Indonesian when the device is set to it.
 

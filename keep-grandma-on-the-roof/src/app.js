@@ -2,7 +2,7 @@
 import { Editor } from './editor.js';
 import { KINDS, pickHat } from './hats.js';
 import { Input } from './input.js';
-import { DAILY, Progress } from './progress.js';
+import { Progress } from './progress.js';
 import { CARS, RIDERS } from './riders.js';
 import { Sim } from './sim.js';
 import { Sound } from './sound.js';
@@ -32,12 +32,12 @@ export class App {
 
   // A new trip. Everyone from the last one stays at the sight; Grandma always finds someone to sit on.
   make(daily = null) {
-    const d = this.data; const trip = daily ? daily.trip : d.trip; this.daily = daily; const crew = daily ? [daily.only, daily.only, daily.only] : [d.runs ? ['grandpa', 'hen', 'goat', 'strong', 'sumo'][(trip + d.runs) % Math.min(5, 1 + trip)] : 'grandpa']; if (!daily && lapOf(trip)) crew.push('goat');
+    const d = this.data; const trip = daily ? daily.trip : this.trip ?? d.trip; this.trip = null; this.daily = daily; const crew = daily ? [daily.only, daily.only, daily.only] : [d.runs ? ['grandpa', 'hen', 'goat', 'strong', 'sumo'][(trip + d.runs) % Math.min(5, 1 + trip)] : 'grandpa']; if (!daily && lapOf(trip)) crew.push('goat');
     this.sim = new Sim({ trip, seed: daily ? daily.seed : 1 + ((trip * 3 + (d.stars[trip] ? d.runs : 0)) % 97), tuning: this.config.tuning, car: d.car, start: crew, extra: this.config.extra[worldOf(trip).id] || [], ride: daily ? 0 : d.ride, only: daily ? daily.only : null, streak: daily ? 1 : d.streak, hats: daily ? [] : d.tower, on: (type, x) => this.happen(type, x) }); this.sim.base = d.wear; this.drops = 0; this.stage.enter(this.sim); this.beat = this.sim.ride >= this.data.best; this.mark_ = this.beat ? 0 : this.data.best;
   }
   home() { this.state = 'home'; this.input.on = false; this.make(); this.ui.home(this.data, this.progress.today); this.sound.scene(false, true); this.sound.rate = 1; this.slow = 1; this.sound.motor(0); }
   // From standing to driving without a cut: the first touch is already the drive.
-  go(voice = 'voice_whee') { this.state = 'play'; this.sim.go = true; this.input.clear(); this.input.on = true; this.ui.play(this.sim, this.mark_); this.sound.scene(true); this.sound.horn(); this.sound.play(voice, 0.8, 0); this.buzz('success'); this.slow = 1; this.since = 0; const { met } = this.data; this.lesson = !met.includes('under'); }
+  go(voice = 'voice_whee') { this.state = 'play'; this.sim.go = true; this.input.clear(); this.input.on = true; this.input.resume(); this.ui.play(this.sim, this.mark_); this.sound.scene(true); this.sound.horn(); this.sound.play(voice, 0.8, 0); this.buzz('success'); this.slow = 1; this.since = 0; const { met } = this.data; this.lesson = !met.includes('under'); }
   pop(text, s, x, y = 2, cls = '') { const p = this.stage.spotOn(s, x, y); if (p[2] < 1) this.ui.pop(text, p[0], p[1], cls); }
   popCar(text, cls = 'gold') { this.pop(text, this.sim.s, this.sim.x, 3 + this.sim.tall * 0.8, cls); }
 
@@ -88,8 +88,8 @@ export class App {
 
   arrived() {
     const { sim, data, stage } = this; this.state = 'arrive'; this.since = 0; this.input.clear(); this.input.on = false; this.sound.win(); this.sound.play('sfx_cheer', 0.9); this.sound.play('voice_made', 1, 0); this.sound.rate = 1; this.ui.hint(''); this.ui.wish(null); this.ui.say(say('arrived'), 1800, 'huge'); this.buzz('success'); if (sim.mode !== 'roof') { sim.mode = 'roof'; sim.top = sim.layer('grandma'); } sim.turbo = 0; stage.party = 1; for (let i = 0; i < 5; i++) { const [x, y, z] = stage.at(sim.s + 6 + i * 4, (i % 2 ? 1 : -1) * 4, 3); stage.burst(x, y, z, 24, { speed: 8, colors: CONFETTI, size: 0.36, life: 2.2, drop: 7, drag: 1.4 }); }
-    const trip = sim.trip; const stars = 1 | (sim.pile.length >= 3 ? 2 : 0) | (this.drops || sim.falls ? 0 : 4); const fare = sim.pile.reduce((n, p) => n + (p.id === 'grandpa' ? 25 : 10), 0) * sim.streak; const earned = sim.coins + fare + (this.daily ? DAILY : 0); this.record(); data.coins += earned; data.runs++; if (this.daily) data.day = this.daily.on; else { data.stars[trip] = (data.stars[trip] || 0) | stars; data.far = Math.max(data.far, trip + 1); data.trip = trip + 1; data.ride = Math.floor(sim.ride); data.streak = sim.streak; data.tower = sim.hats.slice(-99); }
-    this.outcome = { kind: 'card', trip, stars, earned, coins: data.coins, car: this.progress.nextCar(), riders: sim.pile.length, daily: !!this.daily, ride: Math.floor(sim.ride) }; this.progress.save();
+    const trip = sim.trip; const stars = 1 | (sim.pile.length >= 3 ? 2 : 0) | (this.drops || sim.falls ? 0 : 4); const fare = sim.pile.reduce((n, p) => n + (p.id === 'grandpa' ? 25 : 10), 0) * sim.streak; const earned = sim.coins + fare + (this.daily ? this.daily.pay : 0); this.record(); data.coins += earned; data.runs++; if (this.daily) { data.days = this.daily.day; data.day = this.daily.on; } else { data.stars[trip] = (data.stars[trip] || 0) | stars; data.far = Math.max(data.far, trip + 1); if (trip >= data.trip) data.trip = trip + 1; data.ride = Math.floor(sim.ride); data.streak = sim.streak; data.tower = sim.hats.slice(-99); }
+    this.outcome = { kind: 'card', trip, stars, earned, coins: data.coins, car: this.progress.nextCar(), riders: sim.pile.length, daily: !!this.daily, ride: Math.floor(sim.ride), days: data.days, nextTrip: data.trip }; this.progress.save();
   }
   // Copies the scene out of the canvas in the same breath as it is drawn
   snap(w, h, cx = 0.5, cy = 0.5, k = 1) { this.stage.draw(this.sim, 0, NOTHING); const g = this.stage.gl.domElement; const c = document.createElement('canvas'); c.width = w; c.height = h; const fit = Math.min(g.width / w, g.height / h) * k; const sw = w * fit; const sh = h * fit; c.getContext('2d').drawImage(g, Math.max(0, Math.min(g.width - sw, g.width * cx - sw / 2)), Math.max(0, Math.min(g.height - sh, g.height * cy - sh / 2)), sw, sh, 0, 0, w, h); return c; }
@@ -98,11 +98,11 @@ export class App {
   act(a, of) {
     if (!a) return; this.sound.start(); this.sound.tap(); this.buzz('tick'); if (this.editor) { this.editor.act(a, of); return; } this.still = true;
     if (a === 'pause') this.pause();
-    if (a === 'resume') { this.ui.play(this.sim, this.mark_); this.ui.wish(this.sim.whim); this.state = 'play'; this.input.clear(); this.input.on = true; this.sound.scene(true); this.hold = 0.5; }
+    if (a === 'resume') { this.ui.play(this.sim, this.mark_); this.ui.wish(this.sim.whim); this.state = 'play'; this.input.clear(); this.input.on = true; this.input.resume(); this.sound.scene(true); this.hold = 0.5; }
     if (a === 'again') { this.sim.again(); this.beat = !this.data.best; this.mark_ = this.data.best; this.stage.fresh(); this.go('voice_again'); }
-    if (a === 'next') { if (this.outcome.daily) this.home(); else this.begin(); } if (a === 'retry') { const { trip } = this.sim; if (this.daily) this.begin(this.daily); else { if (this.state === 'pause') { this.data.ride = 0; this.data.streak = 1; this.data.tower = []; } this.data.trip = trip; this.begin(); } }
+    if (a === 'next') { if (this.outcome.daily) this.home(); else this.begin(); } if (a === 'retry') { const { trip } = this.sim; if (this.daily) this.begin(this.daily); else { if (this.state === 'pause') { this.data.ride = 0; this.data.streak = 1; this.data.tower = []; } this.trip = trip; this.begin(); } }
     if (a === 'hats') { this.leave(); this.state = 'menu'; this.sheet = this.stage.sheet(KINDS.filter((id) => this.data.hats.includes(id)), 4, 140); this.ui.hats(this.data, this.sheet); } if (a === 'wear') { this.data.wear = this.data.wear === of ? '' : of; this.sim.base = this.data.wear; this.progress.save(); this.ui.hats(this.data, this.sheet); this.ui.screen.querySelector('.panel').classList.add('still'); this.ui.screen.querySelector('.veil').classList.add('still'); }
-    if (a === 'daily') this.begin(this.progress.today); if (a === 'trip') { this.data.trip = Number(of); this.begin(); }
+    if (a === 'daily') this.begin(this.progress.today); if (a === 'trip') { this.trip = Number(of); this.begin(); }
     if (a === 'home') this.home(); if (a === 'settings') { this.from = 'home'; this.state = 'menu'; this.ui.pause(this.data.set, false); }
     if (a === 'flip') { this.data.set[of] = !this.data.set[of]; this.apply(); this.progress.save(); this.ui.pause(this.data.set, this.state === 'pause', true); if (of === 'buzz') this.buzz('thud'); }
     if (a === 'garage') { this.leave(); this.state = 'garage'; this.show = this.progress.nextCar() && this.data.coins >= CARS[this.progress.nextCar()].price ? this.progress.nextCar() : this.data.car; this.garage(); } if (a === 'look') { this.show = of; this.garage(); } if (a === 'drive') { this.data.car = of; this.progress.save(); this.home(); }
