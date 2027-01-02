@@ -1,0 +1,12 @@
+{
+  "home": {
+    "x": 360,
+    "y": 540,
+    "place": 0
+  },
+  "persistent_storage_config": {
+    "leaderboard": {
+      "sort_ascending": false
+    }
+  }
+}
