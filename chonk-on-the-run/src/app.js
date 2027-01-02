@@ -40,7 +40,7 @@ export class App {
   // Behind the title the chase is already on.
   home() {
     this.state = 'home'; this.input.on = false; this.sim = this.sim_({ seed: 7, powers: false, on: (type, d) => { if (type === 'eat') this.stage.gulp(d.o, d.crumb); if (type === 'land') this.stage.puff(this.sim.x, this.sim.z, 8); } }); this.sim.h = Math.PI / 2; Object.assign(this.sim.gran, { x: 0.5, z: -4.6, h: Math.PI / 2 }); this.stage.enter(this.sim); this.stage.zoom = 0.62;
-    this.ui.title(this.data, this.progress.order); this.sound.scene(false, true); this.sound.rate = 1; this.slow = 1;
+    this.ui.title(this.data, this.progress.order, this.progress.fire); this.sound.scene(false, true); this.sound.rate = 1; this.slow = 1;
   }
   demo(dt) {
     const s = this.sim; s.things = s.things.filter((o) => o.big < 3); s.hearts = 3; s.safe = 1; s.by = null; if (s.p > 0.75) s.p = 0.75; const g = s.gran; let best = 0; let dir = null;
@@ -102,9 +102,9 @@ export class App {
   tally(eaten) { const o = this.progress.order; const d = this.data.day; if (d.done) return 0; d.n += eaten[o.type] || 0; if (d.n < o.need) return 0; d.done = true; return PRIZE; }
 
   done() {
-    const p = this.data; const { sim } = this; const before = p.bites; const best = p.best; const kg = sim.peak; p.bites += sim.total + this.tally(sim.eaten); p.runs++; p.ease = Math.max(0.72, Math.min(1, p.ease + (sim.place >= 4 && !sim.start ? 0.06 : sim.place < 2 ? -0.03 : 0))); p.best = Math.max(best, kg); p.far = Math.max(p.far, sim.place);
+    const p = this.data; const { sim } = this; const before = p.bites; const best = p.best; const kg = sim.peak; const bonus = this.progress.markDay(); p.bites += sim.total + this.tally(sim.eaten) + bonus; p.runs++; p.ease = Math.max(0.72, Math.min(1, p.ease + (sim.place >= 4 && !sim.start ? 0.06 : sim.place < 2 ? -0.03 : 0))); p.best = Math.max(best, kg); p.far = Math.max(p.far, sim.place);
     const news = Object.keys(COATS).filter((k) => COATS[k].from > before && COATS[k].from <= p.bites); if (news.length) p.coat = news[news.length - 1];
-    this.outcome = { kg, best, eaten: sim.eaten, bites: p.bites, before, news, from: Math.min(4, p.far - 1), order: this.ui.order(this.progress.order), wins: sim.won, power: { ...sim.power }, fat: Math.min(1, 0.15 + sim.place * 0.16) };
+    this.outcome = { kg, best, eaten: sim.eaten, bites: p.bites, before, news, from: Math.min(4, p.far - 1), order: this.ui.order(this.progress.order), wins: sim.won, power: { ...sim.power }, fat: Math.min(1, 0.15 + sim.place * 0.16), bonus, fire: p.streak.n };
     this.state = 'fade'; this.wait = 0.85; this.input.clear(); this.input.on = false; this.strips = []; this.now = null; this.ui.strip(null); this.sound.over(); this.sound.scene(false, true); this.sound.rate = 1; this.ui.say(say('got'), 0, 'huge'); this.progress.save();
     this.ranked = null; Promise.resolve().then(() => window.lib.addPlayerScoreToLeaderboard(Math.round(kg))).then((r) => { this.ranked = r && r.userRank; if (this.state === 'result') this.ui.rank(this.ranked); }).catch((e) => window.lib.log('score not sent: ' + e.message));
   }

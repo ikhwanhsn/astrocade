@@ -3,7 +3,7 @@ import { ICONS } from './icons.js';
 import { COATS } from './models.js';
 import { KINDS, LAST, PLACES } from './places.js';
 import { PRIZE } from './progress.js';
-import { comma, count, place, power, say, strip, weight } from './words.js';
+import { comma, count, fireDay, fireNow, place, power, row, say, strip, weight } from './words.js';
 
 const safe = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const round = (act, icon, label, cls = '', of = '') => '<button class="round ' + cls + '" data-act="' + act + '" data-of="' + of + '" aria-label="' + label + '">' + (ICONS[icon] || icon) + '</button>';
@@ -27,7 +27,7 @@ export class UI {
 
   // One tap back to one place before the furthest reached, the same start the poster offers.
   jump(p) { const from = p.runs ? Math.min(4, (p.far || 0) - 1) : 0; return from > 0 ? '<button class="jump" data-act="from" data-of="' + from + '">' + say('from') + ' ' + place(PLACES[from].id) + '</button>' : ''; }
-  title(p, order) { this.hud.innerHTML = ''; this.say(''); this.screen.innerHTML = '<div class="logo"><b>CHONK</b>on the Run</div>' + round('settings', 'gear', say('settings'), 'tr') + (p.best ? '<div class="best">' + say('record') + ' ' + weight(p.best) + '</div>' : '') + (p.runs ? round('cats', portrait(p.coat), say('cats'), 'corner left pic') + round('board', 'cup', say('board'), 'corner right') : '') + '<div class="finger">' + ICONS.hand + '</div><div class="start out">' + say('hold') + '</div>' + (p.runs ? this.order(order) : '') + this.jump(p); }
+  title(p, order, fire) { this.hud.innerHTML = ''; this.say(''); this.screen.innerHTML = '<div class="logo"><b>CHONK</b>on the Run</div>' + round('settings', 'gear', say('settings'), 'tr') + (p.best ? '<div class="best">' + (fire?.on ? '<b>🔥 ' + row(fire.n) + (fire.on === 'yesterday' ? fireNow() : '') + '</b>' : '') + say('record') + ' ' + weight(p.best) + '</div>' : '') + (p.runs ? round('cats', portrait(p.coat), say('cats'), 'corner left pic') + round('board', 'cup', say('board'), 'corner right') : '') + '<div class="finger">' + ICONS.hand + '</div><div class="start out">' + say('hold') + '</div>' + (p.runs ? this.order(order) : '') + this.jump(p); }
   order(o) { return '<div class="order">' + say('today') + ': ' + (o.done ? say('done') + ' +' + PRIZE + ' 🐾' : (o.n || 0) + '/' + count(o.type, o.need)) + '</div>'; }
 
   play(sim) {
@@ -57,13 +57,13 @@ export class UI {
   say(html, ms = 1800, cls = '') { this.said?.remove(); clearTimeout(this.st); if (!html) return; const d = (this.said = document.createElement('div')); d.className = 'say out ' + cls; d.innerHTML = html; this.pops.append(d); if (ms) this.st = setTimeout(() => d.remove(), ms); }
   strip(type, more = '') { this.stripe?.remove(); this.stripe = null; if (!type) return; this.say(''); const d = (this.stripe = document.createElement('div')); d.className = 'strip out'; d.innerHTML = '<div>' + (more || strip(type)) + '</div>'; this.pops.append(d); }
 
-  result({ kg, best, eaten, bites, before, news, from, order, wins }) {
+  result({ kg, best, eaten, bites, before, news, from, order, wins, bonus, fire }) {
     this.hud.innerHTML = ''; this.e = null; this.say(''); this.strip(null); this.point([]); this.label([]); this.thumb(null); this.pops.innerHTML = '';
     const ids = Object.keys(COATS); const next = ids.find((k) => COATS[k].from > bites); const last = Math.max(...ids.filter((k) => COATS[k].from <= bites).map((k) => COATS[k].from)); const got = news[news.length - 1]; const l = brag(eaten);
     const row = got ? '<div class="next new"><span>' + portrait(got) + '</span><div>' + say('fresh') + ' ' + COATS[got].name + '</div></div>' : next ? '<div class="next"><span style="filter:brightness(.3)">' + portrait(next) + '</span><div>' + say('next') + ': ' + COATS[next].name + ' · ' + comma(COATS[next].from - bites) + ' ' + say('more') + '<em><u style="transform:scaleX(' + Math.max(0, (before - last) / (COATS[next].from - last)).toFixed(3) + ')"></u></em></div></div>' : '';
-    this.screen.innerHTML = '<div class="poster"><div class="hole"></div><h1>' + say('wanted') + '</h1><div class="w">' + weight(kg) + '</div><div class="b ' + (kg > best && best ? 'new' : '') + '" data-x="' + (kg > best && best ? say('best') : best ? say('togo') + ' ' + weight(Math.max(kg, best)) : '') + '">' + (kg > best && best ? say('best') : best ? say('togo') + ' ' + weight(Math.max(kg, best)) : say('reward')) + '</div><div class="ate"><div>' + say('for') + ' ' + list(l) + '</div></div>' + (wins ? '<div class="stamp">' + (count('moon', 1)).toUpperCase() + '!</div>' : '') + row +
+    this.screen.innerHTML = '<div class="poster"><div class="hole"></div><h1>' + say('wanted') + '</h1><div class="w">' + weight(kg) + '</div><div class="b ' + (kg > best && best ? 'new' : '') + '" data-x="' + (kg > best && best ? say('best') : best ? say('togo') + ' ' + weight(Math.max(kg, best)) : '') + '">' + (kg > best && best ? say('best') : best ? say('togo') + ' ' + weight(Math.max(kg, best)) : say('reward')) + '</div><div class="ate"><div>' + say('for') + ' ' + list(l) + (bonus ? '<em>🔥 ' + fireDay(fire, bonus) + '</em>' : '') + '</div></div>' + (wins ? '<div class="stamp">' + (count('moon', 1)).toUpperCase() + '!</div>' : '') + row +
       '<button class="btn again" data-act="again">' + say('again') + '</button><div class="foot">' + round('cats', portrait(got || this.coat || 'oyen'), say('cats'), 'pic' + (news.length ? ' dot' : '')) + (from > 0 ? '<button class="from" data-act="from" data-of="' + from + '">' + say('from') + ' ' + place(PLACES[from].id) + '</button>' : order) + round('board', 'cup', say('board')) + round('share', 'share', 'Share') + '</div></div>';
-    const u = this.screen.querySelector('.next em u'); if (u) requestAnimationFrame(() => requestAnimationFrame(() => { u.style.transform = 'scaleX(' + Math.max(0.02, (bites - last) / (COATS[next].from - last)).toFixed(3) + ')'; }));
+    const u = this.screen.querySelector('.next em u'); if (u) requestAnimationFrame(() => requestAnimationFrame(() => { u.style.transform = 'scaleX(' + Math.max(0.02, (bites - last) / (COATS[next].from - last)).toFixed(3) + ')'; })); const ate = this.screen.querySelector('.ate'); if (ate && ate.firstChild.getBoundingClientRect().height > 84) ate.classList.add('tight');
   }
   rank(n) { const r = this.screen.querySelector('.poster .b'); if (r && n) r.textContent = (r.dataset.x || '') + (r.dataset.x ? ' · ' : '') + say('rank') + ' ' + comma(n); }
 

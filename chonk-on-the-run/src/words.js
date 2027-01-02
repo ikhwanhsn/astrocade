@@ -33,6 +33,10 @@ const THING = {
   rock: ['asteroid', 'asteroids', 'asteroid'], sat: ['satellite', 'satellites', 'satelit'], planet: ['planet', 'planets', 'planet'], pink: ['pink planet', 'pink planets', 'planet pink'], ringed: ['ringed planet', 'ringed planets', 'planet cincin'], gas: ['gas giant', 'gas giants', 'planet raksasa'], sun: ['star', 'stars', 'bintang'], moon: ['moon', 'moons', 'bulan'],
 };
 export const count = (type, n) => { const t = THING[type]; return (type === 'moon' && !ID ? 'the moon' : n + ' ' + (ID ? t[2] : t[n === 1 ? 0 : 1])); };
+// Days played in a row, and the bites they pay.
+export const row = (n) => ID ? n + ' hari beruntun' : n + (n === 1 ? ' day' : ' days') + ' in a row';
+export const fireDay = (n, b) => (ID ? 'Hari ke-' + n + ' beruntun! +' + b + ' gigitan' : 'Day ' + n + ' in a row! +' + b + ' bites');
+export const fireNow = () => (ID ? ' — main hari ini!' : ' — play today!');
 export const comma = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ID ? '.' : ',');
 export const weight = (kg) => { const t = ID ? ' ton' : ' tons'; const dot = (x) => (ID ? String(x).replace('.', ',') : String(x)); if (kg < 10) return dot(kg.toFixed(1)) + ' kg'; if (kg < 1000) return Math.round(kg) + ' kg'; const n = kg / 1000; if (n < 10) return dot(n.toFixed(1)) + t; if (n < 1e6) return comma(n) + t; const m = n / 1e6; if (m < 1000) return dot(m < 10 ? m.toFixed(1) : Math.round(m)) + (ID ? ' juta ton' : 'M tons'); return comma(m / 1000) + (ID ? ' miliar ton' : 'B tons'); };
 export const document_ = () => { if (ID) document.documentElement.lang = 'id'; };
