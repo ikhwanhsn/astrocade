@@ -238,7 +238,7 @@ export class App {
 
   hudTick() {
     const s = this.sim;
-    if (!s) return;
+    if (!s || this.state !== 'play') return;
     this.ui.hud({ on: true, hearts: s.hearts, maxHearts: s.maxHearts, score: s.score, vesselName: vesselLabel(s.vesselIndex, getLang()), total: s.total, done: s.done });
   }
 
@@ -374,8 +374,7 @@ export class App {
       for (const l of s.leaks) if (!l.sealed) live++;
       this.sound.setHiss(Math.min(1, live * 0.26) * (0.4 + s.pressure / 160));
       if (this.tut < 90) this.tut += dt;
-      if (s.state === 'card' && s.stateT < 0.1 && s.vesselIndex > 0) this.ui.hud({ on: true, hearts: s.hearts, maxHearts: s.maxHearts, score: s.score, vesselName: vesselLabel(s.vesselIndex, getLang()), total: 0, done: 0 });
-      else this.hudTick();
+      this.hudTick();
     }
     this.shake = Math.max(0, this.shake - dt * 60);
     this.flash = Math.max(0, this.flash - dt * 2.4);
