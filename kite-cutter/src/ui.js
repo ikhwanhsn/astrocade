@@ -154,7 +154,7 @@ export class UIMethods {
       for (let i = 0; i < f.maxHp; i++) {
         ctx.fillStyle = i < f.hp ? '#ffe066' : 'rgba(0,0,0,0.35)';
         ctx.beginPath();
-        ctx.arc(f.x - (f.maxHp - 1) * 12 + i * 24, f.y - 92, 9, 0, 6.3);
+        ctx.arc(f.x - (f.maxHp - 1) * 12 + i * 24, f.y - 132, 10, 0, 6.3);
         ctx.fill();
       }
     } else if (f.kind === 'armor') {
@@ -261,9 +261,8 @@ export class UIMethods {
       const sc = 1 + Math.max(0, 0.3 - c.t) * 2;
       this.text(ctx, t(this.lang, 'clear'), 360, 560, 84 * sc, '#ffd166', 'rgba(24,12,40,0.9)');
       this.text(ctx, pl.name, 360, 660, 64, '#ffffff', 'rgba(24,12,40,0.9)');
-      this.text(ctx, '+1', 360, 760, 52, '#ff6b8a', 'rgba(24,12,40,0.9)');
-      const hx = 320;
-      this.heart(ctx, hx + 40, 742, 1.0);
+      this.heart(ctx, 268, 744, 1.05);
+      this.text(ctx, '+1', 308, 766, 58, '#ff6b8a', 'rgba(24,12,40,0.9)', 'left');
     } else {
       const y = 250;
       this.text(ctx, pl.name, 360, y, 92, '#ffffff', 'rgba(24,12,40,0.85)');
