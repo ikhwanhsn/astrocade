@@ -1,0 +1,58 @@
+// Shaders: fur in shells that parts under the thumb, painted eyes and mouths, soft toy light.
+import * as T from '../vendor/three.js';
+
+const vec = (x = 0, y = 0, z = 0) => ({ value: new T.Vector3(x, y, z) });
+export const shared = { uTime: { value: 0 }, uSun: { value: new T.Vector3(-0.5, 0.75, 0.65).normalize() }, uSunC: vec(0.62, 0.58, 0.5), uSky: vec(0.62, 0.66, 0.74), uLow: vec(0.5, 0.42, 0.45) };
+const mat = (vertexShader, fragmentShader, more = {}) => { const { uniforms, ...rest } = more; return new T.ShaderMaterial({ uniforms: { ...shared, ...uniforms }, vertexShader, fragmentShader, ...rest }); };
+const LIGHT = 'uniform vec3 uSun,uSunC,uSky,uLow; vec3 lit(vec3 c,vec3 n,vec3 v){ float d=dot(n,uSun); vec3 l=mix(uLow,uSky,n.y*.5+.5)+uSunC*smoothstep(-.25,.9,d); float rim=pow(1.-max(0.,dot(n,v)),3.); return c*l+rim*.22*uSky*(.5+c); }';
+// What a stroking thumb does to a body: presses it in, drags the skin along and combs the hair. uT = (place, strength), uD = drag.
+export const TOUCH = 4;
+export const press = () => ({ uT: { value: Array.from({ length: TOUCH }, () => new T.Vector4(0, 0, 9, 0)) }, uD: { value: Array.from({ length: TOUCH }, () => new T.Vector3()) }, uFlash: { value: 0 }, uTintC: vec(1, 1, 1), uTintA: { value: 0 }, uSwell: { value: 0 }, uShells: { value: 12 } });
+const BEND = `uniform vec4 uT[${TOUCH}]; uniform vec3 uD[${TOUCH}]; vec3 comb; float dent; vec3 bend(vec3 w){ vec3 o=vec3(0.); comb=vec3(0.); dent=0.; for(int i=0;i<${TOUCH};i++){ vec3 e=w-uT[i].xyz; float a=exp(-dot(e,e)*7.)*uT[i].w; comb+=uD[i]*a; if(i==0){ o+=uD[i]*a*.22; o.z-=a*.2; float ring=exp(-dot(e,e)*2.2)*uT[i].w; o+=vec3(e.xy,0.)*(ring-a)*.12; dent=a; } } return w+o; }`;
+
+export const fur = (own, { len = 0.1, curl = 0, dense = 34, glow = 0 } = {}) => mat(
+  `attribute vec3 aC; attribute float aF; uniform float uLen,uShells,uTime,uSwell; varying vec3 vC,vN,vV,vB; varying float vH,vF; ${BEND}
+  void main(){ float h=uShells<1.5?0.:float(gl_InstanceID)/(uShells-1.); vec3 p=position+normal*uSwell*max(0.,aF-.3); vec4 w=modelMatrix*vec4(p,1.); vec3 n=normalize(mat3(modelMatrix)*normal); float s=length(modelMatrix[1].xyz); w.xyz=bend(w.xyz); float l=uLen*aF*s; vec3 lean=vec3(0.,-.55,0.)+comb*4.; lean.x+=.1*sin(uTime*1.7+position.y*3.+position.x*2.); vec3 dir=normalize(n+lean*h*.75); w.xyz+=dir*l*h*(1.-dent*.35); vH=h; vF=aF*uLen; vC=aC; vN=n; vB=position; vV=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  `uniform float uDense,uCurl,uFlash,uTintA,uGlow; uniform vec3 uTintC; varying vec3 vC,vN,vV,vB; varying float vH,vF; ${LIGHT} float hs(vec3 p){ return fract(sin(dot(p,vec3(41.3,89.1,57.7)))*4375.85); }
+  void main(){ vec3 q=vB*uDense; q+=sin(q.yzx*.9+vec3(0.,1.7,3.1))*.55+sin(q.zxy*.37)*.8; if(uCurl>.5) q+=sin(q.yzx*.7)*.9; vec3 c=floor(q); float r=hs(c); if(vH>0.){ if(vF<.004) discard; vec3 f=fract(q)-.5; float e=length(f)*1.25; if(vH>(1.-e*.85)*(.45+.55*r)*1.12) discard; }
+    vec3 n=normalize(vN),v=normalize(vV); float deep=vF<.004?1.:mix(.62,1.12,vH); vec3 k=vC*deep*(.94+.12*r*step(.004,vF)); k=mix(k,uTintC*(.75+.35*dot(n,v)),uTintA); k=lit(k,n,v); if(vF<.02){ float sp=pow(max(0.,dot(n,normalize(uSun+v))),38.); k+=sp*.35; } k+=vC*uGlow; k=mix(k,vec3(1.),uFlash); gl_FragColor=vec4(k,1.); }`,
+  { uniforms: { ...own, uLen: { value: len }, uDense: { value: dense }, uCurl: { value: curl }, uGlow: { value: glow } } });
+
+// Hard bits: beaks, horns, props. aG.x: 1 shines by itself
+export const solid = (own = press()) => mat(`attribute vec3 aC,aG; varying vec3 vC,vN,vV; varying float vG; ${BEND} void main(){ vec4 w=modelMatrix*vec4(position,1.); w.xyz=bend(w.xyz); vN=mat3(modelMatrix)*normal; vC=aC; vG=aG.x; vV=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  `uniform float uFlash,uTintA; uniform vec3 uTintC; varying vec3 vC,vN,vV; varying float vG; ${LIGHT} void main(){ vec3 n=normalize(vN),v=normalize(vV); if(!gl_FrontFacing) n=-n; vec3 k=mix(vC,uTintC,uTintA*.6); k=lit(k,n,v); k+=pow(max(0.,dot(n,normalize(uSun+v))),40.)*.4; if(vG>.5) k=vC*1.05; k=mix(k,vec3(1.),uFlash); gl_FragColor=vec4(k,1.); }`, { side: T.DoubleSide, uniforms: own });
+
+// One ball draws a whole eye: lids, slant, pupil, shine, and the happy curve.
+export const eye = (own, { iris, lid, slit = 0 }) => mat(`varying vec3 vN,vV; ${BEND} void main(){ vec4 w=modelMatrix*vec4(position,1.); w.xyz=bend(w.xyz); vN=normal; vV=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  `uniform vec2 uLook; uniform float uLid,uLowLid,uTilt,uSide,uBig,uSlit,uHappy,uFlash; uniform vec3 uIris,uLidC; varying vec3 vN,vV; ${LIGHT}
+  void main(){ vec3 n=normalize(vN); vec2 p=n.xy; float aa=.035; vec3 c=vec3(1.,.99,.97)*(.82+.2*n.z); vec2 q=p-uLook*.42; float r=length(q);
+    vec3 ir=uIris*(.75+.5*smoothstep(.5,-.4,q.y)); c=mix(c,ir*.45,smoothstep(.66+aa,.66,r)); c=mix(c,ir,smoothstep(.6+aa,.6,r)); vec2 s=uSlit>1.5?vec2(.75,1.7):uSlit>.5?vec2(mix(2.2,1.,smoothstep(.3,.52,uBig)),1.):vec2(1.); float pr=length(q*s); c=mix(c,vec3(.05,.03,.06),smoothstep(uBig+aa,uBig,pr));
+    c=mix(c,vec3(1.),smoothstep(.17,.13,length(q-vec2(-.2,.24)))); c=mix(c,vec3(1.),.8*smoothstep(.09,.06,length(q-vec2(.2,-.2))));
+    float up=1.05-uLid*1.95+uTilt*p.x*uSide*1.; float lo=-1.08+uLowLid*1.2-p.x*p.x*.25; float lid=max(smoothstep(up-.03,up+.01,p.y),smoothstep(lo+.03,lo-.01,p.y)); float edge=max(smoothstep(.1,.05,abs(p.y-up)),smoothstep(.07,.03,abs(p.y-lo))*step(.05,uLowLid));
+    vec3 l=lit(uLidC,n,vec3(0.,0.,1.)); c=mix(c,l,lid); vec3 ink=dot(uLidC,vec3(.33))<.36?vec3(1.,.93,.86):vec3(.1,.05,.09); c=mix(c,vec3(.1,.05,.09),edge*.9*step(n.z,.99)); if(uHappy>.01){ float y=.32-p.x*p.x*1.15; vec3 h=mix(l,ink,smoothstep(.13,.08,abs(p.y-y))*step(abs(p.x),.78)); c=mix(c,h,smoothstep(.4,.6,uHappy)); }
+    c=mix(c,vec3(1.),uFlash); gl_FragColor=vec4(c,1.); }`,
+  { uniforms: { ...own, uLook: { value: new T.Vector2() }, uLid: { value: 0 }, uLowLid: { value: 0 }, uTilt: { value: 0 }, uSide: { value: 1 }, uBig: { value: 0.42 }, uSlit: { value: slit }, uHappy: { value: 0 }, uIris: vec(...iris), uLidC: vec(...lid) } });
+
+// A mouth on a small curved card: smile, open, cat curl, fangs, tongue, wobble.
+export const mouth = (own) => mat(`varying vec2 vU; ${BEND} void main(){ vU=position.xy; vec4 w=modelMatrix*vec4(position.xy,-dot(position.xy,position.xy)*.16,1.); w.xyz=bend(w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }`,
+  `uniform float uSmile,uOpen,uCat,uFang,uTongue,uWide,uShake,uTime,uTeeth; uniform vec3 uInk; varying vec2 vU; void main(){ float x=vU.x,y=vU.y-.35; float w=uWide; float a=abs(x)/w; if(a>1.12) discard; float c=uSmile*(a*a-.35)*.42; c-=uCat*.2*sin(min(1.,a)*3.1416); c+=uShake*.06*sin(x*22.+uTime*30.); float o=uOpen*sqrt(max(0.,1.-a*a)); float lo=c-o*1.15; float t=.055;
+    float ink=smoothstep(t+.03,t,abs(y-c)); ink=max(ink,smoothstep(t+.03,t,abs(y-lo))); ink*=smoothstep(1.06,1.,a); float in_=step(lo,y)*step(y,c)*step(a,1.); vec3 k=uInk; float al=ink; if(in_>.5&&o>.03){ al=1.; k=vec3(.45,.08,.16); float g=length(vec2(x/(w*.62),(y-lo+.12)/(.42))); if(uTongue>0.) k=mix(k,vec3(1.,.48,.55),smoothstep(1.,.93,g)); float f=uFang; if(f>.5){ float e=f>1.5?.8:0.; float up=abs(a-.55); if(y>c-(.3-up*1.6)*min(1.,uOpen*3.)) k=vec3(1.,.98,.92); if(e>0.&&y<lo+(.3-abs(a-.35)*1.6)*uOpen*1.2) k=vec3(1.,.98,.92); if(f>2.5){ float s=abs(fract(a*4.)-.5); if(y>c-.3*uOpen*(1.-s*1.6)||y<lo+.26*uOpen*(1.-s*1.6)) k=vec3(1.,.98,.92); } } k=mix(k,uInk,ink); }
+    if(uTeeth>.5&&a<.3/w*.8&&y<c&&y>c-.3&&abs(x)>.018){ k=vec3(1.); al=1.; if(abs(x)>.2||y<c-.27) k=vec3(.4,.3,.35); } if(al<.03) discard; gl_FragColor=vec4(k,al); }`,
+  { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -40, polygonOffsetUnits: -400, uniforms: { ...own, uSmile: { value: 0.5 }, uOpen: { value: 0 }, uCat: { value: 0 }, uFang: { value: 0 }, uTongue: { value: 1 }, uWide: { value: 0.7 }, uShake: { value: 0 }, uTeeth: { value: 0 }, uInk: vec(0.13, 0.05, 0.09) } });
+
+export const flat = () => mat('uniform float uR; varying vec2 vU; void main(){ vU=position.xz; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }', 'uniform float uA; varying vec2 vU; void main(){ float r=length(vU); gl_FragColor=vec4(.12,.05,.16,uA*smoothstep(1.,.2,r)); }', { transparent: true, depthWrite: false, uniforms: { uA: { value: 0.4 } } });
+
+export const backdrop = () => mat('varying vec2 vU; void main(){ vU=position.xy; gl_Position=vec4(position.xy,.9999,1.); }',
+  `uniform vec3 uTop,uBot,uHill,uHill2,uGround,uGround2; uniform float uKind,uTime,uSlide,uHor; varying vec2 vU; float hs(vec2 p){ return fract(sin(dot(p,vec2(41.3,89.1)))*4375.85); } float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
+  void main(){ vec2 p=vec2(vU.x*.5625,vU.y); float x=p.x+uSlide; float h=uHor; vec3 c=mix(uBot,uTop,smoothstep(h,1.,p.y)); vec2 s=vec2(p.x-.26,p.y-.66); 
+    if(uKind<1.5){ vec2 q=vec2(x*1.4+uTime*.008,p.y*3.); float k=ns(q*2.2)*.6+ns(q*5.)*.4; c=mix(c,vec3(1.),smoothstep(.55,.72,k)*.75*smoothstep(h+.1,h+.35,p.y)); }
+    else { vec2 q=vec2(x,p.y)*13.; float st=step(.86,hs(floor(q)))*smoothstep(.13,.02,length(fract(q)-.5)); c+=st*(.5+.5*sin(uTime*2.+hs(floor(q))*40.)); }
+    float r=length(s); if(uKind<.5) c=mix(c,vec3(1.,.97,.8),smoothstep(.115,.105,r)); else if(uKind<1.5) c=mix(c,vec3(1.,.86,.6),smoothstep(.17,.16,r)); else if(uKind<2.5) c=mix(c,vec3(1.,.96,.82),smoothstep(.1,.092,r)*(1.-smoothstep(.1,.092,length(s-vec2(.05,.03))))); else { vec3 e=mix(vec3(.2,.5,.95),vec3(.35,.78,.4),step(.55,ns(p*9.+3.))); c=mix(c,mix(e,vec3(1.),step(.68,ns(p*vec2(6.,17.)))),smoothstep(.155,.147,r)); }
+    float m=h+.08+.16*ns(vec2(x*2.2+uSlide,1.)); c=mix(c,uHill,smoothstep(m+.004,m-.004,p.y)); m=h+.01+.12*ns(vec2(x*3.6+uSlide*1.6+7.,4.)); c=mix(c,uHill2,smoothstep(m+.004,m-.004,p.y));
+    if(p.y<h){ float d=(h-p.y); float u=(p.x)/(d+.25)+uSlide*3.; float v=1./(d+.12); c=mix(uGround2,uGround,smoothstep(0.,.5,d)); c*=.95+.09*step(.5,ns(vec2(u*3.,v*1.5))); } gl_FragColor=vec4(c,1.); }`,
+  { depthTest: false, depthWrite: false, uniforms: { uTop: vec(), uBot: vec(), uHill: vec(), uHill2: vec(), uGround: vec(), uGround2: vec(), uKind: { value: 0 }, uSlide: { value: 0 }, uHor: { value: -0.12 } } });
+
+export const dots = () => mat('attribute vec4 aD; attribute vec3 aC; varying vec3 vC; varying vec3 vI; uniform float uPx; void main(){ vC=aC; vI=vec3(aD.xy,aD.w); vec4 v=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*v; gl_PointSize=min(420.,aD.z*uPx/-v.z); }',
+  // aD.w: 0 confetti, 1 puff, 2 drop, 3 ring, 4 star, 5 heart
+  'varying vec3 vC; varying vec3 vI; void main(){ vec2 p=gl_PointCoord-.5; float r=length(p); float c=cos(vI.y),s=sin(vI.y); vec2 q=mat2(c,s,-s,c)*p; float a; vec3 k=vC; if(vI.z<.5) a=step(abs(q.x),.4)*step(abs(q.y)+abs(q.x)*.3,.28); else if(vI.z<1.5){ a=smoothstep(.5,.42,r); k*=.92+.14*smoothstep(.2,-.3,p.y); } else if(vI.z<2.5){ a=smoothstep(.5,.42,r); k=mix(k,vec3(1.),smoothstep(.16,.08,length(p+vec2(.14,.16)))); } else if(vI.z<3.5){ a=smoothstep(.5,.47,r)*(.25+.6*smoothstep(.34,.48,r)); } else if(vI.z<4.5){ float t=atan(q.y,q.x); a=step(r,mix(.21,.48,pow(abs(cos(t*2.5)),2.6))); } else { vec2 h=vec2(abs(q.x),-q.y)*2.4; h.y+=.5; float d=h.y+h.x>1.?length(h-vec2(.25,.75))-.3536:min(length(h-vec2(0.,1.)),length(h-.5*max(h.x+h.y,0.)))*sign(h.x-h.y); a=smoothstep(.03,-.03,d); k=mix(k,vec3(1.),.55*smoothstep(.13,.07,length(q+vec2(.13,.14)))); } if(a<.02) discard; gl_FragColor=vec4(k,a*vI.x); }',
+  { transparent: true, depthWrite: false, uniforms: { uPx: { value: 1300 } } });

@@ -1,0 +1,5 @@
+// node test/bots.mjs [runs] [place] : whole runs by four simulated players.
+import { SKILLS, run } from './brain.mjs';
+const n = Number(process.argv[2] || 100); const place = Number(process.argv[3] || 0); const q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
+for (const name of Object.keys(SKILLS)) { const all = Array.from({ length: n }, (_, i) => run(name, i + 1, { place })); const why = {}; for (const r of all) for (const k in r.why) why[k] = (why[k] || 0) + r.why[k]; const reach = Array.from({ length: 12 }, (_, i) => Math.round((100 * all.filter((r) => r.place > i).length) / n)); const get = (k) => all.map((r) => r[k]);
+  console.log(name.padEnd(9), 'seconds p10/50/90', [0.1, 0.5, 0.9].map((p) => Math.round(q(get('t'), p))).join('/'), '| place', [0.1, 0.5, 0.9].map((p) => q(get('place'), p) + 1).join('/'), '| score', [0.1, 0.5, 0.9].map((p) => q(get('score'), p)).join('/'), '| friends', q(get('friends'), 0.5), '| cleared %', reach.join(' '), '|', Object.entries(why).map(([k, v]) => k + ' ' + (v / n).toFixed(1)).join(', ')); }
