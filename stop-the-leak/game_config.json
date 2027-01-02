@@ -1,0 +1,15 @@
+{
+  "tuning": {
+    "pressure": 1
+  },
+  "edit": {
+    "vessel": 1,
+    "dx": 0,
+    "dy": 0
+  },
+  "persistent_storage_config": {
+    "leaderboard": {
+      "sort_ascending": false
+    }
+  }
+}
