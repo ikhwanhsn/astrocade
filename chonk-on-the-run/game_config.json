@@ -1,0 +1,316 @@
+{
+ "tuning": {
+  "speed": 7.6,
+  "appetite": 1,
+  "grandma": 1,
+  "music": 0.4,
+  "quality": "auto"
+ },
+ "firstRoom": [
+  {
+   "type": "sausage",
+   "x": 0.0,
+   "z": -2.2
+  },
+  {
+   "type": "sausage",
+   "x": 0.5,
+   "z": -3.35
+  },
+  {
+   "type": "sausage",
+   "x": 0.7,
+   "z": -4.5
+  },
+  {
+   "type": "sausage",
+   "x": 0.47,
+   "z": -5.65
+  },
+  {
+   "type": "sausage",
+   "x": -0.04,
+   "z": -6.8
+  },
+  {
+   "type": "sausage",
+   "x": -0.53,
+   "z": -7.95
+  },
+  {
+   "type": "sausage",
+   "x": -0.7,
+   "z": -9.1
+  },
+  {
+   "type": "donut",
+   "x": -4.2,
+   "z": -1.0
+  },
+  {
+   "type": "donut",
+   "x": -3.78,
+   "z": -2.2
+  },
+  {
+   "type": "donut",
+   "x": -3.75,
+   "z": -3.4
+  },
+  {
+   "type": "donut",
+   "x": -4.13,
+   "z": -4.6
+  },
+  {
+   "type": "donut",
+   "x": -4.58,
+   "z": -5.8
+  },
+  {
+   "type": "donut",
+   "x": -4.68,
+   "z": -7.0
+  },
+  {
+   "type": "egg",
+   "x": 4.2,
+   "z": -1.0
+  },
+  {
+   "type": "egg",
+   "x": 4.62,
+   "z": -2.2
+  },
+  {
+   "type": "egg",
+   "x": 4.65,
+   "z": -3.4
+  },
+  {
+   "type": "egg",
+   "x": 4.27,
+   "z": -4.6
+  },
+  {
+   "type": "egg",
+   "x": 3.82,
+   "z": -5.8
+  },
+  {
+   "type": "egg",
+   "x": 3.72,
+   "z": -7.0
+  },
+  {
+   "type": "drumstick",
+   "x": 0,
+   "z": -11.2
+  },
+  {
+   "type": "prawn",
+   "x": 2.1,
+   "z": -11.2
+  },
+  {
+   "type": "prawn",
+   "x": 1.05,
+   "z": -9.55
+  },
+  {
+   "type": "prawn",
+   "x": -1.05,
+   "z": -9.55
+  },
+  {
+   "type": "prawn",
+   "x": -2.1,
+   "z": -11.2
+  },
+  {
+   "type": "prawn",
+   "x": -1.05,
+   "z": -12.84
+  },
+  {
+   "type": "prawn",
+   "x": 1.05,
+   "z": -12.85
+  },
+  {
+   "type": "table",
+   "x": -9.8,
+   "z": -6
+  },
+  {
+   "type": "fridge",
+   "x": 9.8,
+   "z": -10.5
+  },
+  {
+   "type": "stool",
+   "x": -8,
+   "z": -1.8
+  },
+  {
+   "type": "rice",
+   "x": 8.2,
+   "z": -5
+  },
+  {
+   "type": "cake",
+   "x": -5.4,
+   "z": -10.8
+  },
+  {
+   "type": "chickenroast",
+   "x": 5.6,
+   "z": -10.8
+  },
+  {
+   "type": "drumstick",
+   "x": -9.5,
+   "z": 2.6
+  },
+  {
+   "type": "drumstick",
+   "x": -8.2,
+   "z": 3.1
+  },
+  {
+   "type": "drumstick",
+   "x": -6.9,
+   "z": 3.15
+  },
+  {
+   "type": "drumstick",
+   "x": -5.6,
+   "z": 2.68
+  },
+  {
+   "type": "drumstick",
+   "x": -4.3,
+   "z": 2.15
+  },
+  {
+   "type": "drumstick",
+   "x": -3.0,
+   "z": 2.02
+  },
+  {
+   "type": "sausage",
+   "x": 3.0,
+   "z": 3.6
+  },
+  {
+   "type": "sausage",
+   "x": 4.3,
+   "z": 3.32
+  },
+  {
+   "type": "sausage",
+   "x": 5.6,
+   "z": 2.75
+  },
+  {
+   "type": "sausage",
+   "x": 6.9,
+   "z": 2.41
+  },
+  {
+   "type": "sausage",
+   "x": 8.2,
+   "z": 2.61
+  },
+  {
+   "type": "sausage",
+   "x": 9.5,
+   "z": 3.17
+  },
+  {
+   "type": "fish",
+   "x": -4,
+   "z": 6.5
+  },
+  {
+   "type": "cake",
+   "x": 6.5,
+   "z": 7.5
+  },
+  {
+   "type": "stool",
+   "x": -10,
+   "z": 8
+  },
+  {
+   "type": "table",
+   "x": 1.5,
+   "z": 10.6
+  },
+  {
+   "type": "rice",
+   "x": -6.4,
+   "z": 11
+  },
+  {
+   "type": "egg",
+   "x": 9.0,
+   "z": 4.5
+  },
+  {
+   "type": "egg",
+   "x": 9.59,
+   "z": 5.8
+  },
+  {
+   "type": "egg",
+   "x": 9.64,
+   "z": 7.1
+  },
+  {
+   "type": "egg",
+   "x": 9.1,
+   "z": 8.4
+  },
+  {
+   "type": "egg",
+   "x": 8.47,
+   "z": 9.7
+  },
+  {
+   "type": "donut",
+   "x": -11.8,
+   "z": -11.5
+  },
+  {
+   "type": "donut",
+   "x": -11.35,
+   "z": -10.4
+  },
+  {
+   "type": "donut",
+   "x": -12.18,
+   "z": -9.3
+  },
+  {
+   "type": "donut",
+   "x": -11.94,
+   "z": -8.2
+  },
+  {
+   "type": "donut",
+   "x": -11.31,
+   "z": -7.1
+  },
+  {
+   "type": "fish",
+   "x": 2.6,
+   "z": -7.2
+  }
+ ],
+ "persistent_storage_config": {
+  "leaderboard": {
+   "sort_ascending": false
+  }
+ }
+}
