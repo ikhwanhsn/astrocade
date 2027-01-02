@@ -44,8 +44,10 @@
     .gas b { font: 400 98px/.9 Shrikhand, Georgia, serif; color: #fff; text-shadow: 0 5px 0 #7c110d; } .gas span { font-size: 34px; color: #ffe39a; }
     .tile { flex: 1; height: 142px; border-radius: 30px; display: grid; place-items: center; align-content: center; gap: 6px; font-size: 31px; background: var(--green); border: 5px solid var(--cream); box-shadow: 0 8px 0 var(--ink); }
     .tile:nth-child(2) { background: var(--blue); } .tile:nth-child(3) { background: #c9761a; } .tile svg { width: 58px; height: 58px; }
-    .errand { height: 96px; border-radius: 48px; padding: 0 32px 0 26px; display: flex; align-items: center; gap: 20px; background: rgba(42, 20, 16, .8); color: var(--cream); text-align: left; cursor: default; }
-    .errand span { flex: 1; font-size: 28px; } .errand u { height: 12px; margin-top: 4px; border-radius: 6px; background: rgba(255, 255, 255, .22); overflow: hidden; } .errand s { height: 12px; border-radius: 6px; background: var(--gold); }
+    .errand { height: 108px; border-radius: 40px; padding: 0 32px 0 26px; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; align-content: center; column-gap: 20px; background: rgba(42, 20, 16, .8); color: var(--cream); text-align: left; cursor: default; }
+    .errand .tag { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; height: 30px; font-size: 23px; line-height: 30px; color: var(--gold); white-space: nowrap; }
+    .errand .tag b { display: flex; align-items: center; gap: 8px; font-weight: 400; } .errand .tag svg { width: 26px; height: 26px; } .errand .tag em { font-size: 23px; color: #ffe39a; } .errand.done .tag { color: #7fe0a8; } .errand.done .tag em { color: #bff3d2; }
+    .errand .what { font-size: 28px; } .errand u { height: 12px; margin-top: 4px; border-radius: 6px; background: rgba(255, 255, 255, .22); overflow: hidden; } .errand s { height: 12px; border-radius: 6px; background: var(--gold); }
     .errand em { font-size: 28px; } .errand strong { font: 400 28px/1 'Titan One', sans-serif; color: var(--gold); } .errand.done strong { opacity: .4; } .errand.done em { color: #7fe0a8; }
 
     .map { background: #14655a; } .garage header, .map header { position: absolute; left: 24px; right: 24px; top: 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; z-index: 2; }

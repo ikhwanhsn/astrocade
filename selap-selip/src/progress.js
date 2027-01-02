@@ -38,7 +38,9 @@ export class Progress {
     this.data.day = { id, n: 0, done: false, streak: day.done && day.id === id - 1 ? day.streak : 0 };
   }
 
-  get errand() { const [type, n, icon] = ERRANDS[this.data.day.id % ERRANDS.length]; return { type, n, icon, pay: 5000 + Math.min(6, this.data.day.streak) * 1500 }; }
+  get errand() { const [type, n, icon] = ERRANDS[this.data.day.id % ERRANDS.length]; return { type, n, icon, pay: this.pay(this.data.day.streak) }; }
+  // What the daily errand pays on a given streak.
+  pay(streak) { return 5000 + Math.min(6, streak) * 1500; }
 
   errandAdd(tally) {
     const { day } = this.data;

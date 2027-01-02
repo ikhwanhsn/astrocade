@@ -9,7 +9,7 @@ const EN = {
   Belakang: 'Behind', Setang: 'Handlebar', Atas: 'Above', Sinema: 'Low',
   Rehat: 'Paused', Lanjut: 'Next', Teruskan: 'Resume', Ulang: 'Restart', Pulang: 'Home', Bagikan: 'Share', 'Lagi!': 'Again!',
   'Sampai!': 'Delivered!', 'Jatuh!': 'You fell!', 'Dahulukan pejalan kaki': 'People go first', 'Rekor baru!': 'New record!', Terbaik: 'Best', 'Sampai tujuan': 'Arrive', Sebelum: 'Within', 'Klakson maks': 'Honks, at most', 'Tanpa jatuh': 'No falls', 'Tanpa senggol': 'No scrapes', selip: 'close passes', jepit: 'squeezes',
-  Hari: 'Day', selesai: 'done', 'Helm cadangan': 'Spare helmet', Beli: 'Buy', Dipakai: 'Wearing', Pakai: 'Wear', Motor: 'Bike', Cat: 'Paint', Helm: 'Helmet', Batik: 'Batik',
+  Hari: 'Day', selesai: 'done', 'Misi harian': 'Daily errand', 'Misi harian selesai!': 'Daily errand done!', 'Besok balik lagi': 'Come back tomorrow', 'hari beruntun': 'days in a row', 'Helm cadangan': 'Spare helmet', Beli: 'Buy', Dipakai: 'Wearing', Pakai: 'Wear', Motor: 'Bike', Cat: 'Paint', Helm: 'Helmet', Batik: 'Batik',
   'Kepekaan geser': 'Steering', Tombol: 'Buttons', Kiri: 'Left', Kanan: 'Right', Kamera: 'Camera', 'Mode santai': 'Relaxed mode', 'Kurangi guncangan': 'Less shake', Suara: 'Sound', Musik: 'Music', Getar: 'Vibration', Grafis: 'Graphics', Otomatis: 'Auto', Hemat: 'Light', Bagus: 'Full', Bahasa: 'Language',
   'Belum ada skor': 'No scores yet', Pemain: 'Player',
   Bebek: 'Underbone', Matik: 'Scooter', 'Skuter Klasik': 'Classic', Trail: 'Trail', Merah: 'Red', Kuning: 'Yellow', Biru: 'Blue', Hijau: 'Green', Putih: 'White', Ungu: 'Purple', Hitam: 'Black', Polos: 'Plain', Retro: 'Retro', Penuh: 'Full face', Semangka: 'Watermelon', Jago: 'Rooster', Caping: 'Straw hat', Sogan: 'Sogan', Emas: 'Gold',

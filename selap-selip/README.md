@@ -19,7 +19,7 @@ A 3D motorbike game set in Indonesian traffic jams. The throttle looks after its
 - **Surprises**: a convoy of buses that answer the horn, a flock of chickens, a sudden shower, the level crossing.
 - **Bebas**: endless, one area flowing into the next every 700 m, faster and denser as it goes. The best score goes to the leaderboard. A chip under the score shows the record you are chasing and turns green the moment you pass it; the card afterwards says how far short you fell.
 - **Garasi**: four bikes that ride differently, seven paints, six helmets and five batik shirts, bought with money earned riding.
-- One errand a day pays extra, more on a streak.
+- One errand a day pays extra, more on a streak. The pill on the home screen names it as the daily errand, shows the streak and, once it is done, says what it pays tomorrow; the card that pays it labels the bonus.
 
 ## Comfort
 
