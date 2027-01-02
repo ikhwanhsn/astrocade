@@ -125,7 +125,7 @@ export class App {
     const down = (ev) => {
       this.sound.unlock();
       if (this.state !== 'play' || !this.sim) return;
-      if (this.sim.state === 'card') { this.sim.skipCard(); return; }
+      if (this.sim.state === 'card' || this.sim.state === 'clear') { this.sim.skipCard(); return; }
       const p = pos(ev);
       this.sim.pointerDown(p.x, p.y);
       this.fingerOn = true;

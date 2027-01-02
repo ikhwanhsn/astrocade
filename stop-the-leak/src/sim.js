@@ -137,13 +137,13 @@ export class Sim {
     this.stateT += dt;
     this.finger.t += dt;
     if (this.state === 'card') {
-      if (this.stateT > 1.2) { this.state = 'play'; this.stateT = 0; this.loadAct(0); this.emit({ type: 'go' }); }
+      if (this.stateT > 0.95) { this.state = 'play'; this.stateT = 0; this.loadAct(0); this.emit({ type: 'go' }); }
       this.updateSealedOnly(dt);
       return;
     }
     if (this.state === 'clear') {
       this.updateSealedOnly(dt);
-      if (this.stateT > 1.6) this.nextVessel();
+      if (this.stateT > 1.05) this.nextVessel();
       return;
     }
     if (this.state !== 'play') { this.updateSealedOnly(dt); return; }
@@ -328,5 +328,6 @@ export class Sim {
 
   skipCard() {
     if (this.state === 'card') { this.state = 'play'; this.stateT = 0; this.loadAct(0); this.emit({ type: 'go' }); }
+    else if (this.state === 'clear') { this.nextVessel(); }
   }
 }

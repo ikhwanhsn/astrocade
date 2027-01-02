@@ -97,7 +97,7 @@ async function touch(p, type, pts) {
   await p.waitForTimeout(500);
   s = await st();
   ok(s.simState === 'clear', 'vessel clears when every leak is sealed', s);
-  await p.waitForTimeout(1800);
+  await p.waitForTimeout(1400);
   s = await st();
   ok(s.vessel === 1, 'the next vessel rolls in', s);
   ok(s.furthest >= 1, 'furthest vessel is saved', s);
