@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: '/usr/local/bin/google-chrome', args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'] });
+const ctx = await browser.newContext({ viewport: { width: 720, height: 1280 }, hasTouch: true, locale: 'en-US' });
+const page = await ctx.newPage();
+const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', (e) => errors.push(e.stack));
+await page.goto('http://127.0.0.1:4173/');
+await page.waitForFunction(() => window.kite && window.kite.raf, null, { timeout: 10000 });
+await page.waitForTimeout(1200);
+await page.screenshot({ path: '/tmp/shot-start.png' });
+await page.waitForTimeout(4000);
+await page.screenshot({ path: '/tmp/shot-4s.png' });
+console.log('errors', JSON.stringify(errors));
+console.log(await page.evaluate(() => ({ state: window.kite.state, t: window.kite.t, foes: window.kite.sim.foes.length, phase: window.kite.sim.phase, log: window.kite.log.slice(0,6) })));
+await browser.close();
